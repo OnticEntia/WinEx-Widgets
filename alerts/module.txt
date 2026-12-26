@@ -1,0 +1,23 @@
+format=12
+name=Alerts
+kind=widget
+author=WinEx
+version=1.0
+description=Lists every widget on the desktop that is calling for attention right now, and which of its alerts it is. Says "All clear" otherwise.
+category=System
+entry=alerts.hlsl
+size=260x170
+anchor=top-right
+offset=460,40
+
+option=tint,colour,Rim and labels,accent
+option=glass,slider,Glass,0.8,0,1
+
+text=16,12,11,left,semibold,option:tint,Alerts
+text=244,12,10,right,regular,option:tint?alerts:1,{alerts:count}
+text=130,82,12,center,regular,dim?!alerts:1,All clear
+text=18,46,11,left,regular,white?alerts:1,{alerts:1}
+text=18,70,11,left,regular,white?alerts:2,{alerts:2}
+text=18,94,11,left,regular,white?alerts:3,{alerts:3}
+text=18,118,11,left,regular,white?alerts:4,{alerts:4}
+text=18,142,11,left,regular,white?alerts:5,{alerts:5}

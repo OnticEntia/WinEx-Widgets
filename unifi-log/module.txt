@@ -1,8 +1,8 @@
-format=11
+format=12
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.1
+version=1.2
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -76,6 +76,16 @@ value=w5,ev,5.smartDetectTypes.0|5.type,text,ring
 value=t5,ev,5.start,time,1781704620000
 value=c5,ev,5.camera,text
 words=k5,w5,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+# A doorbell ring or a person in the last two minutes, for the alerts
+# below; each only while its kind is switched on above.
+fetch=fresh,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+where=fresh,$,start,within,2
+where=fresh,$,camera,is,{net:camid}
+where=fresh,$,type+smartDetectTypes,among,person:{opt:person}|ring:{opt:ring}|*:off
+value=hot,fresh,0.id,text
+value=hotkind,fresh,0.smartDetectTypes.0|0.type,text
+words=ringing,hotkind,ring:yes|*:
+words=someone,hotkind,person:yes|*:
 
 text=16,12,11,left,semibold,option:tint,Protect events
 text=324,12,10,right,regular,option:tint,{net:status}
@@ -98,4 +108,9 @@ text=324,154,11,right,regular,option:tint?net:w4,{net:n4}
 text=30,181,11,left,regular,dim?net:w5,{net:t5}
 text=96,181,11,left,semibold,white?net:w5,{net:k5}
 text=324,181,11,right,regular,option:tint?net:w5,{net:n5}
+
+# It calls for attention once for each event: a ring of the doorbell, or a
+# person seen. (Mute it under Access in the widget's own window.)
+alert=doorbell,blue,once:net:hot,net:ringing
+alert=person,option:tint,once:net:hot,net:someone
 click=options

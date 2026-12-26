@@ -1,8 +1,8 @@
-format=10
+format=12
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.5
+version=1.6
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -45,6 +45,10 @@ where=now,$,camera,is,{net:camid}
 where=now,$,type+smartDetectTypes,has,{opt:show}
 where=now,$,metadata.zonesStatus.{net:zoneid}.status,not,none
 value=livecam,now,0.camera,text
+value=liveid,now,0.id,text
+value=livekind,now,0.smartDetectTypes.0|0.type,text
+words=ringing,livekind,ring:yes|*:
+words=someone,livekind,person:yes|*:
 # That camera's name and the name of its medium stream, which is a pass to
 # the stream and so kept in memory only.
 fetch=live,60s,https://{device:console}/proxy/protect/api/cameras/{net:livecam}
@@ -82,4 +86,9 @@ text=380,221,10,right,regular,white?net:picture&!net:livecam,{net:kind} {net:sma
 text=200,196,12,center,regular,dim?!net:picture&!net:livecam,Waiting for activity
 text=380,220,11,right,semibold,white?net:livecam,LIVE
 text=20,36,11,left,regular,option:tint,{net:status}
+
+# It calls for attention once for each event: a ring of the doorbell, or a
+# person seen. (Mute it under Access in the widget's own window.)
+alert=doorbell,blue,once:net:liveid,net:ringing
+alert=person,option:tint,once:net:liveid,net:someone
 click=options

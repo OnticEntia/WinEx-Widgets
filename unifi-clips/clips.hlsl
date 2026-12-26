@@ -53,6 +53,7 @@ float4 widget(float2 uv, float2 px)
     }
 
     color = wx_over(color, opt_tint * (0.45 + lit), wx_stroke(frame, 1.0, soft) * 0.6);
-    color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
+    // The rim takes the colour of an alert while one holds.
+    color = wx_over(color, lerp(opt_tint, wx_alert.rgb, wx_alert.w) * (0.55 + lit), wx_stroke(card, 1.6, soft));
     return color;
 }
