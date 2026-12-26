@@ -1,0 +1,54 @@
+format=7
+name=UniFi Events
+kind=widget
+author=WinEx
+version=1.0
+description=The latest event from your UniFi Protect console (motion, a detection, the doorbell) with its picture, camera and time. Signs in with a local account you give it; it only reads. Ctrl+click it for its options.
+category=Cameras
+entry=events.hlsl
+size=420x150
+anchor=top-right
+offset=40,640
+
+# The console is a device on your own network: you type its address, and
+# WinEx asks it nothing until you have trusted the certificate it shows
+# (Library, Widgets, Online access).
+option=console,device,Console address,
+# A local account on the console, best one made for this with view-only
+# rights. The password is kept encrypted and goes to the console alone.
+option=user,text,Local account,
+option=pass,secret,Password,
+option=tint,colour,Rim and labels,accent
+option=number,colour,Event,highlight
+option=glass,slider,Glass,0.8,0,1
+
+# Events are not in the console's key-based API, so this module signs in.
+# The user agrees to that apart from everything else.
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The newest events first.
+fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=10
+value=id,ev,0.id,text
+value=type,ev,0.type,text,smartDetectZone
+value=smart,ev,0.smartDetectTypes.0,text,person
+value=when,ev,0.start,time,1781706720000
+value=cam,ev,0.camera,text
+value=type2,ev,1.type,text,motion
+value=when2,ev,1.start,time,1781704200000
+words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+words=kind2,type2,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+
+# The camera it happened at, for its name; and the event's picture, which
+# the console makes once the event is over.
+fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
+value=name,camera,name,text,Front door
+image=thumb,60s,https://{device:console}/proxy/protect/api/events/{net:id}/thumbnail?w=640
+
+text=250,14,11,left,semibold,option:tint,EVENTS
+text=250,32,24,left,light,option:number,{net:kind}
+text=250,66,12,left,regular,dim,{net:smart}
+text=250,86,13,left,regular,white,{net:name}
+text=250,104,12,left,regular,dim,{net:when}
+text=250,126,10,left,regular,dim,Before: {net:kind2} {net:when2}
+text=22,118,11,left,regular,option:tint,{net:status}
+click=options
