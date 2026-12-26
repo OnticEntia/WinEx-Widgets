@@ -1,7 +1,7 @@
 // UniFi Sensor: a glass card for one Protect sensor. The numbers are text
 // lines; the shader draws the card, a dot for whether the sensor is
-// connected, its battery as a thin bar along the bottom, and an amber
-// pulsing rim past a limit or with a leak.
+// connected, its battery as a thin bar along the bottom, and a pulsing
+// rim in the alert's colour while one of its alerts holds.
 
 float4 widget(float2 uv, float2 px)
 {
@@ -13,14 +13,10 @@ float4 widget(float2 uv, float2 px)
     float card = wx_box(q, size * 0.5, size * 0.5 - 3.0, 16.0);
     float lit = wx_hover() * 0.35;
 
-    // Past a warning level set in Protect (each kind only if it is
-    // switched on there, each mark only if it is set), or with a leak:
-    // amber, and slowly pulsing.
-    float warm = net_has_temp * net_ton * (net_has_thi * step(net_thi, net_temp) + net_has_tlo * step(net_temp, net_tlo));
-    float damp = net_has_hum * net_hon * (net_has_hhi * step(net_hhi, net_hum) + net_has_hlo * step(net_hum, net_hlo));
-    float lit_up = net_has_lux * net_lon * (net_has_lhi * step(net_lhi, net_lux) + net_has_llo * step(net_lux, net_llo));
-    float alert = saturate(warm + damp + lit_up + net_has_leak);
-    float3 rim = lerp(opt_tint, float3(1.0, 0.6, 0.1), alert);
+    // While one of the module's alerts holds (see alert= in module.txt)
+    // the rim takes the alert's colour and slowly pulses.
+    float alert = wx_alert.w;
+    float3 rim = lerp(opt_tint, wx_alert.rgb, alert);
     float pulse = lerp(1.0, 0.78 + 0.22 * sin(time * 3.0), alert);
     color = wx_over(color, float3(0.02, 0.02, 0.03), wx_fill(card, soft) * opt_glass);
 
