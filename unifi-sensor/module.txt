@@ -2,11 +2,11 @@ format=11
 name=UniFi Sensor
 kind=widget
 author=WinEx
-version=1.2
+version=1.3
 description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. The card turns amber past the warning levels set for the sensor in Protect. Add another from the Library for a second sensor. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=sensor.hlsl
-size=220x150
+size=220x174
 anchor=top-right
 offset=460,560
 
@@ -46,13 +46,19 @@ value=mount,sensors,name={opt:sensor}.mountType|0.mountType,text,
 value=ton,sensors,name={opt:sensor}.temperatureSettings.isEnabled|0.temperatureSettings.isEnabled,number:1,1
 value=tlo,sensors,name={opt:sensor}.temperatureSettings.lowThreshold|0.temperatureSettings.lowThreshold,number:1,10
 value=thi,sensors,name={opt:sensor}.temperatureSettings.highThreshold|0.temperatureSettings.highThreshold,number:1,30
-value=hon,sensors,name={opt:sensor}.humiditySettings.isEnabled|0.humiditySettings.isEnabled,number:1,0
-value=hlo,sensors,name={opt:sensor}.humiditySettings.lowThreshold|0.humiditySettings.lowThreshold,number:1,
-value=hhi,sensors,name={opt:sensor}.humiditySettings.highThreshold|0.humiditySettings.highThreshold,number:1,
+value=hon,sensors,name={opt:sensor}.humiditySettings.isEnabled|0.humiditySettings.isEnabled,number:1,1
+value=hlo,sensors,name={opt:sensor}.humiditySettings.lowThreshold|0.humiditySettings.lowThreshold,number:0,
+value=hhi,sensors,name={opt:sensor}.humiditySettings.highThreshold|0.humiditySettings.highThreshold,number:0,70
 value=lon,sensors,name={opt:sensor}.lightSettings.isEnabled|0.lightSettings.isEnabled,number:1,0
 value=llo,sensors,name={opt:sensor}.lightSettings.lowThreshold|0.lightSettings.lowThreshold,number:1,
 value=lhi,sensors,name={opt:sensor}.lightSettings.highThreshold|0.lightSettings.highThreshold,number:1,
+value=tlof,sensors,name={opt:sensor}.temperatureSettings.lowThreshold|0.temperatureSettings.lowThreshold,number:1*1.8+32,50
+value=thif,sensors,name={opt:sensor}.temperatureSettings.highThreshold|0.temperatureSettings.highThreshold,number:1*1.8+32,86
 map=moving,motion,1:Motion|*:All clear
+# Words only while a warning is switched on in Protect, so the lines that
+# show its marks can ask for them.
+map=twarn,ton,1:on|*:
+map=hwarn,hon,1:on|*:
 map=door,open,1:Open|*:Closed
 words=what,mount,door:Door|window:Window|garage:Garage|*:
 
@@ -64,10 +70,16 @@ text=16,38,22,left,semibold,white?!net:temp&!net:open,{net:moving}
 text=16,38,22,left,semibold,white?!net:temp&net:open,{net:what} {net:door}
 text=204,40,12,right,semibold,white?net:temp&net:open,{net:what} {net:door}
 text=204,58,11,right,semibold,white?net:leak,Leak {net:leak}
-text=16,78,11,left,regular,dim?net:hum,Humidity {net:hum}%
-text=124,78,11,left,regular,dim?net:lux,{net:lux} lux
-text=16,96,11,left,regular,dim?net:aqi,Air quality {net:aqi}
-text=124,96,11,left,regular,dim?net:co2,CO2 {net:co2}
-text=16,118,10,left,regular,dim?net:batt,Battery {net:batt}%
-text=204,118,10,right,regular,dim?net:moved,moved {net:moved}
+text=16,70,10,left,regular,option:tint?net:twarn&net:tlo&!unit,min {net:tlo}°
+text=16,70,10,left,regular,option:tint?net:twarn&net:tlof&unit,min {net:tlof}°
+text=84,70,10,left,regular,option:tint?net:twarn&net:thi&!unit,max {net:thi}°
+text=84,70,10,left,regular,option:tint?net:twarn&net:thif&unit,max {net:thif}°
+text=16,90,11,left,regular,dim?net:hum,Humidity {net:hum}%
+text=16,106,10,left,regular,option:tint?net:hwarn&net:hlo,min {net:hlo}%
+text=84,106,10,left,regular,option:tint?net:hwarn&net:hhi,max {net:hhi}%
+text=124,90,11,left,regular,dim?net:lux,{net:lux} lux
+text=16,124,11,left,regular,dim?net:aqi,Air quality {net:aqi}
+text=124,124,11,left,regular,dim?net:co2,CO2 {net:co2}
+text=16,144,10,left,regular,dim?net:batt,Battery {net:batt}%
+text=204,144,10,right,regular,dim?net:moved,moved {net:moved}
 click=options
