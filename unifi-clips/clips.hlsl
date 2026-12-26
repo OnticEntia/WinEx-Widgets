@@ -1,5 +1,6 @@
-// UniFi Clips: the clip of the latest event that fits, looping. Each
-// picture of it arrives as `wallpaper` while net_picture is 1. With no
+// UniFi Clips: the camera live while an event that fits is going on, then
+// the event's clip, looping. Either arrives as `wallpaper` while
+// net_picture is 1. With no
 // event that fits there is a quiet waiting screen.
 
 float4 widget(float2 uv, float2 px)
@@ -38,6 +39,13 @@ float4 widget(float2 uv, float2 px)
             color = wx_over(color, opt_tint, wx_fill(ring, soft) * (1.0 - phase) * 0.55 * inside);
         }
         color = wx_over(color, opt_tint, wx_fill(wx_circle(q, float2(200.0, 96.0), 4.0), soft) * 0.8 * inside);
+    }
+
+    // Live: a red dot at the corner of the picture, pulsing.
+    if (net_has_livecam > 0.5)
+    {
+        float dot = wx_circle(q, float2(374.0, 26.0), 4.0);
+        color = wx_over(color, float3(1.0, 0.2, 0.15), wx_fill(dot, soft) * (0.65 + 0.35 * sin(time * 4.0)));
     }
 
     color = wx_over(color, opt_tint * (0.45 + lit), wx_stroke(frame, 1.0, soft) * 0.6);

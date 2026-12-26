@@ -2,8 +2,8 @@ format=10
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.1
-description=Plays the clip of the latest UniFi Protect event that fits what you choose: which camera, which zone, what was seen, and how recent. With nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
+version=1.2
+description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip in a loop. With nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=Cameras
 entry=clips.hlsl
 size=400x250
@@ -35,8 +35,25 @@ list=zone,cams,name={opt:camera}.smartDetectZones,name,Any zone
 value=camid,cams,name={opt:camera}.id,text
 value=zoneid,cams,name={opt:camera}.smartDetectZones.name={opt:zone}.id,number:0
 
+# An event that fits and is still going on: its camera is shown live.
+# Asked every few seconds, since events are short.
+fetch=now,5s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+where=now,$,end,unset
+where=now,$,start,within,10
+where=now,$,camera,is,{net:camid}
+where=now,$,type+smartDetectTypes,has,{opt:show}
+where=now,$,metadata.zonesStatus.{net:zoneid}.status,not,none
+value=livecam,now,0.camera,text
+# That camera's name and the name of its medium stream, which is a pass to
+# the stream and so kept in memory only.
+fetch=live,60s,https://{device:console}/proxy/protect/api/cameras/{net:livecam}
+value=livename,live,name,text
+value=alias,live,channels.name=Medium.rtspAlias,text
+stream=rtsps://{device:console}:7441/{net:alias}
+
 # The latest events, newest first, narrowed to those that are over (a clip
-# needs an end) and fit what was chosen. The first left is the one shown.
+# needs an end) and fit what was chosen. The first left is the one shown
+# whenever nothing is live.
 fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
 where=ev,$,end,set
 where=ev,$,camera,is,{net:camid}
@@ -61,5 +78,6 @@ clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={ne
 text=20,222,12,left,semibold,white?net:id,{net:name}
 text=376,223,10,right,regular,option:tint?net:id,{net:kind} {net:smart} {net:start}
 text=200,180,12,center,regular,dim?!net:id,Waiting for activity
+text=30,42,11,left,semibold,white?net:livecam,LIVE  {net:livename}
 text=20,24,11,left,regular,option:tint,{net:status}
 click=options
