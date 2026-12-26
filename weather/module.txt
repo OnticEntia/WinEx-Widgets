@@ -2,7 +2,7 @@ format=4
 name=Weather
 kind=widget
 author=WinEx
-version=2.1
+version=2.2
 description=The weather for a place you type, with rain and snow across the desktop. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.
 entry=weather.hlsl
 size=320x160
@@ -53,5 +53,5 @@ text=132,10,58,left,light,option:number,{net:temp}°
 text=134,80,17,left,semibold,option:tint,{net:condition}{net:status}
 text=134,104,13,left,regular,dim?details,Feels {net:feels}° · {net:town}
 # The service asks for this credit next to its data.
-text=14,141,9.5,left,regular,dim,Weather data by Open-Meteo.com
+text=14,141,9.5,left,regular,option:tint,Weather data by Open-Meteo.com
 click=options
