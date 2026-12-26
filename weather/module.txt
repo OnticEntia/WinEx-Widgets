@@ -1,26 +1,51 @@
-format=3
+format=4
 name=Weather
 kind=widget
 author=WinEx
-version=1.0
-description=The weather where you are, on a glass card. It shows what WinEx reads once you switch Weather on under Personalize, Online. Ctrl+click it for its options.
+version=2.0
+description=The weather for a place you type, with rain and snow across the desktop. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.
 entry=weather.hlsl
 size=320x160
 anchor=top-right
 offset=40,600
+# Besides its card, the shader draws across the whole desktop (desktop()).
+desktop=on
+
 # What the user can change (from the gear on the module's card in the
-# Library); the shader reads each one as opt_<key>.
+# Library, or Ctrl+click on the widget).
+option=place,text,Place,
+option=units,choice,Temperature,celsius,celsius|fahrenheit
+option=falling,toggle,Rain and snow across the desktop,on
+option=sky,choice,Try a sky,live,live|rain|snow|fog|storm|hail
 option=tint,colour,Rim and condition,accent
-option=number,colour,Temperature,highlight
+option=number,colour,Number colour,highlight
 option=glass,slider,Glass,0.74,0,1
-option=details,toggle,Feels like and wind,on
-option=place,toggle,Place name,on
-# {temp}, {feels}, {wind}, {condition} and {place} come from the weather
-# reading; without one they read -- and say why.
-text=132,10,58,left,light,option:number,{temp}
-text=134,80,17,left,semibold,option:tint,{condition}
-text=134,104,13,left,regular,dim?details,Feels {feels} · wind {wind}
-text=134,123,12,left,regular,dim?place,{place}
+option=details,toggle,Feels like and place,on
+
+# Going online. Nothing is asked until the user allows this module, and
+# then only of these two sites.
+site=geocoding-api.open-meteo.com
+site=api.open-meteo.com
+# The place the user typed, looked up once a week. The coordinates are kept
+# to two decimals (about a kilometre), which is also how they are sent on.
+fetch=where,7d,https://geocoding-api.open-meteo.com/v1/search?name={opt:place}&count=1&language=en&format=json
+value=lat,where,results.0.latitude,number:2,48.85
+value=lon,where,results.0.longitude,number:2,2.35
+value=town,where,results.0.name,text,Paris
+# The weather there, twice an hour. The last part of a value is the sample
+# shown in previews.
+fetch=now,30m,https://api.open-meteo.com/v1/forecast?latitude={net:lat}&longitude={net:lon}&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&temperature_unit={opt:units}
+value=temp,now,current.temperature_2m,number:0,18
+value=feels,now,current.apparent_temperature,number:0,16
+value=code,now,current.weather_code,number:0,2
+value=day,now,current.is_day,number:0,1
+value=wind,now,current.wind_speed_10m,number:0,14
+map=condition,code,0:Clear|1:Mostly clear|2:Partly cloudy|3:Overcast|45:Fog|48:Freezing fog|51:Light drizzle|53:Drizzle|55:Heavy drizzle|56:Freezing drizzle|57:Freezing drizzle|61:Light rain|63:Rain|65:Heavy rain|66:Freezing rain|67:Freezing rain|71:Light snow|73:Snow|75:Heavy snow|77:Snow grains|80:Light showers|81:Showers|82:Heavy showers|85:Snow showers|86:Heavy snow showers|95:Thunderstorm|96:Thunderstorm, hail|97:Heavy thunderstorm|99:Thunderstorm, hail|*:Weather
+
+# {net:status} is empty while the reading is live, and says why otherwise.
+text=132,10,58,left,light,option:number,{net:temp}°
+text=134,80,17,left,semibold,option:tint,{net:condition}{net:status}
+text=134,104,13,left,regular,dim?details,Feels {net:feels}° · {net:town}
 # The service asks for this credit next to its data.
 text=14,141,9.5,left,regular,dim,Weather data by Open-Meteo.com
 click=options

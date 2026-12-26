@@ -1,17 +1,57 @@
-// Weather: a glass card with a picture of the sky. The numbers and words
-// come from the text= lines in module.txt; this shader draws the card and
-// the picture, from the `weather` and `sky` readings:
+// Weather: a glass card with a picture of the sky, and rain, snow, fog and
+// storms across the desktop behind it. The numbers and words on the card
+// come from the text= lines in module.txt; this shader draws the pictures.
 //
-//   weather.x  0 none, 1 clear, 2 cloud, 3 fog, 4 drizzle, 5 rain,
-//              6 freezing rain, 7 snow, 8 storm, 9 hail
-//   weather.y  how hard, or how thick the cloud: 0 to 1
-//   sky.x      1 by day, 0 by night
+// What it knows comes from the values module.txt reads from Open-Meteo:
+// net_code (the WMO weather code), net_day (1 by day) and net_wind (km/h).
+// Until those are known (net_has_code is 0) it draws the outline of a cloud
+// and nothing over the desktop. The "Try a sky" option stands in for them.
 
 static const float3 SUN = float3(1.0, 0.78, 0.26);
 static const float3 MOON = float3(0.86, 0.89, 1.0);
 static const float3 CLOUD = float3(0.90, 0.92, 0.96);
-static const float3 WATER = float3(0.45, 0.72, 1.0);
+static const float3 DROP = float3(0.45, 0.72, 1.0);
+static const float3 WATER = float3(0.74, 0.82, 0.93);
 static const float3 ICE = float3(0.80, 0.94, 1.0);
+static const float3 SNOW = float3(0.96, 0.97, 1.00);
+static const float3 MIST = float3(0.72, 0.75, 0.80);
+static const float3 GLOOM = float3(0.02, 0.03, 0.06);
+
+// The sky as a kind and a strength (0 to 1: how hard it falls, or how thick
+// the cloud is). Kinds: 0 unknown, 1 clear, 2 cloud, 3 fog, 4 drizzle,
+// 5 rain, 6 freezing rain, 7 snow, 8 storm, 9 hail.
+float2 sky_now()
+{
+    // opt_sky is the place of the choice: live, rain, snow, fog, storm, hail.
+    if (opt_sky > 4.5) return float2(9.0, 0.9);
+    if (opt_sky > 3.5) return float2(8.0, 0.9);
+    if (opt_sky > 2.5) return float2(3.0, 0.8);
+    if (opt_sky > 1.5) return float2(7.0, 0.7);
+    if (opt_sky > 0.5) return float2(5.0, 0.7);
+    if (net_has_code < 0.5) return float2(0.0, 0.0);
+    float c = net_code;
+    if (c < 1.5) return float2(1.0, 0.0);
+    if (c < 2.5) return float2(2.0, 0.45);
+    if (c < 3.5) return float2(2.0, 1.0);
+    if (c < 50.0) return float2(3.0, 0.8);
+    if (c < 55.5) return float2(4.0, 0.3 + 0.175 * (c - 51.0));
+    if (c < 57.5) return float2(6.0, 0.5);
+    if (c < 65.5) return float2(5.0, 0.35 + 0.1625 * (c - 61.0));
+    if (c < 67.5) return float2(6.0, c < 66.5 ? 0.6 : 1.0);
+    if (c < 75.5) return float2(7.0, 0.35 + 0.1625 * (c - 71.0));
+    if (c < 78.0) return float2(7.0, 0.35);
+    if (c < 82.5) return float2(5.0, 0.35 + 0.325 * (c - 80.0));
+    if (c < 86.5) return float2(7.0, c < 85.5 ? 0.65 : 1.0);
+    if (c < 95.5) return float2(8.0, 0.7);
+    if (c < 96.5) return float2(9.0, 0.6);
+    if (c < 97.5) return float2(8.0, 1.0);
+    return float2(9.0, 1.0);
+}
+
+bool day_now()
+{
+    return opt_sky > 0.5 || net_has_day < 0.5 || net_day > 0.5;
+}
 
 float cloud_shape(float2 p, float2 c, float s)
 {
@@ -36,8 +76,9 @@ float4 widget(float2 uv, float2 px)
     color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 0.008, soft));
 
-    float kind = weather.x;
-    bool day = sky.x > 0.5;
+    float2 now = sky_now();
+    float kind = now.x;
+    bool day = day_now();
     float2 c = float2(0.40, 0.40);
 
     if (kind < 0.5)
@@ -49,7 +90,7 @@ float4 widget(float2 uv, float2 px)
 
     // The sun or the moon: alone in a clear sky, behind the cloud in a
     // partly cloudy one.
-    bool partly = kind > 1.5 && kind < 2.5 && weather.y < 0.7;
+    bool partly = kind > 1.5 && kind < 2.5 && now.y < 0.7;
     if (kind < 1.5 || partly)
     {
         float2 at = partly ? c + float2(0.08, -0.07) : c;
@@ -124,7 +165,7 @@ float4 widget(float2 uv, float2 px)
     {
         // Drizzle, rain and freezing rain: slanted drops, more of them and
         // longer the harder it rains.
-        float3 drop = kind > 5.5 ? ICE : WATER;
+        float3 drop = kind > 5.5 ? ICE : DROP;
         float reach = kind < 4.5 ? 0.035 : 0.06;
         for (int i = 0; i < 4; i++)
         {
@@ -136,4 +177,133 @@ float4 widget(float2 uv, float2 px)
         }
     }
     return color;
+}
+
+// One layer of falling streaks. `cell` is a streak's lane width in pixels,
+// `tall` how many lane widths a streak's cell is high, `share` the part of
+// the cells that hold a drop.
+float streaks(float2 px, float cell, float tall, float speed, float slant, float share, float seed)
+{
+    float2 p = px / cell;
+    p.x += p.y * slant;
+    float lane = floor(p.x);
+    float shift = hash(float2(lane, seed));
+    float y = p.y / tall - time * speed * (0.75 + 0.5 * shift) + shift * 43.0;
+    float row = floor(y);
+    float t = frac(y);
+    float there = step(hash(float2(lane + seed * 7.0, row)), share);
+    float side = (frac(p.x) - 0.5) + (hash(float2(row, lane + seed)) - 0.5) * 0.6;
+    float thin = exp(-sq(side / 0.07));
+    // Bright at the head (the lower end), fading up the tail.
+    float along = t * t * smoothstep(1.0, 0.93, t);
+    return there * thin * along;
+}
+
+// One layer of drifting flakes (or, small and fast, hailstones).
+float flakes(float2 px, float cell, float speed, float sway, float size, float share, float seed)
+{
+    float2 p = px / cell;
+    p.y -= time * speed;
+    p.x += sin(time * 0.6 + floor(p.y) * 1.7 + seed) * sway + seed * 3.1;
+    float2 id = floor(p);
+    float2 f = frac(p) - 0.5;
+    float2 off = float2(hash(id + seed), hash(id.yx + seed * 2.0 + 5.0)) - 0.5;
+    float there = step(hash(id * 1.3 + seed * 11.0), share);
+    float d = length(f - off * 0.6);
+    float r = size * (0.6 + 0.8 * hash(id + 31.0 + seed));
+    return there * smoothstep(r, r * 0.35, d);
+}
+
+void lay(inout float4 sum, float3 color, float amount)
+{
+    amount = saturate(amount);
+    sum.rgb += color * amount;
+    sum.a += amount;
+}
+
+// Across the whole desktop, over the background and under the widgets.
+float4 desktop(float2 uv, float2 px)
+{
+    float2 now = sky_now();
+    float kind = now.x;
+    float strength = saturate(now.y);
+    if (opt_falling < 0.5 || kind < 2.5)
+    {
+        return float4(0.0, 0.0, 0.0, 0.0);
+    }
+    float wind = net_has_wind > 0.5 ? net_wind : 14.0;
+    float unit = max(resolution.y, 1.0) / 1080.0;
+    // Wind leans whatever falls: about 25 degrees in a gale.
+    float lean = 0.06 + min(wind, 70.0) / 150.0;
+    float4 sum = 0.0;
+
+    if (kind > 2.5 && kind < 3.5)
+    {
+        // Fog: a slow veil, thicker towards the ground.
+        float2 q = px / (420.0 * unit);
+        float veil = fbm(q + float2(time * 0.015, 0.0)) * 0.6 + fbm(q * 2.3 - float2(time * 0.02, 0.01 * time)) * 0.4;
+        lay(sum, MIST, strength * (0.16 + 0.34 * veil) * (0.65 + 0.35 * uv.y));
+    }
+    else if (kind > 3.5 && kind < 4.5)
+    {
+        // Drizzle: fine and short.
+        float fall = streaks(px, 15.0 * unit, 5.0, 1.5, lean, 0.20 + 0.25 * strength, 1.0)
+                   + streaks(px, 22.0 * unit, 5.0, 1.2, lean, 0.15 + 0.20 * strength, 2.0) * 0.7;
+        lay(sum, WATER, fall * (0.16 + 0.10 * strength));
+        lay(sum, MIST, 0.05 * strength);
+    }
+    else if (kind > 4.5 && kind < 6.5)
+    {
+        // Rain, and freezing rain in a colder colour with a glint.
+        bool freezing = kind > 5.5;
+        float3 color = freezing ? ICE : WATER;
+        float share = 0.22 + 0.38 * strength;
+        float fall = streaks(px, 20.0 * unit, 9.0, 1.9, lean, share, 1.0)
+                   + streaks(px, 30.0 * unit, 9.0, 1.5, lean, share, 2.0) * 0.75
+                   + streaks(px, 46.0 * unit, 9.0, 1.2, lean, share * 0.8, 3.0) * 0.5;
+        lay(sum, color, fall * (0.20 + 0.18 * strength));
+        lay(sum, GLOOM, 0.06 + 0.10 * strength);
+        if (freezing)
+        {
+            float glint = flakes(px, 60.0 * unit, 0.0, 0.0, 0.05, 0.25, 9.0) * (0.5 + 0.5 * sin(time * 3.0 + px.x * 0.05));
+            lay(sum, ICE, glint * 0.35);
+        }
+    }
+    else if (kind > 6.5 && kind < 7.5)
+    {
+        // Snow: three depths, the near flakes larger and faster.
+        float share = 0.25 + 0.5 * strength;
+        float sway = 0.25 + min(wind, 60.0) / 120.0;
+        float fall = flakes(px, 34.0 * unit, 0.9, sway, 0.11, share, 1.0) * 0.55
+                   + flakes(px, 58.0 * unit, 0.75, sway, 0.10, share, 2.0) * 0.8
+                   + flakes(px, 96.0 * unit, 0.6, sway, 0.09, share * 0.8, 3.0);
+        lay(sum, SNOW, fall * (0.55 + 0.25 * strength));
+        lay(sum, MIST, 0.04 + 0.06 * strength);
+    }
+    else if (kind > 7.5)
+    {
+        // Thunderstorm: hard rain under a dark sky, lit now and then.
+        float fall = streaks(px, 20.0 * unit, 10.0, 2.3, lean + 0.08, 0.6, 1.0)
+                   + streaks(px, 30.0 * unit, 10.0, 1.9, lean + 0.08, 0.6, 2.0) * 0.75
+                   + streaks(px, 46.0 * unit, 10.0, 1.5, lean + 0.08, 0.5, 3.0) * 0.5;
+        lay(sum, WATER, fall * 0.34);
+        lay(sum, GLOOM, 0.16 + 0.14 * strength);
+        if (kind > 8.5)
+        {
+            // Hail: small, bright and quick.
+            float stones = flakes(px, 44.0 * unit, 4.5, 0.05, 0.07, 0.18 + 0.25 * strength, 5.0)
+                         + flakes(px, 70.0 * unit, 3.6, 0.05, 0.06, 0.18 + 0.25 * strength, 6.0);
+            lay(sum, ICE, stones * 0.8);
+        }
+        // One flash in each stretch of nine seconds, at a time of its own,
+        // with a flicker; brighter towards the top of the screen.
+        float stretch = floor(time / 9.0);
+        float into = time - stretch * 9.0;
+        float at = 1.0 + hash(float2(stretch, 3.0)) * 6.0;
+        float since = into - at;
+        float flash = since > 0.0 ? exp(-since * 5.0) * (0.55 + 0.45 * sin(since * 55.0)) : 0.0;
+        lay(sum, float3(0.86, 0.90, 1.0), flash * strength * (0.30 - 0.18 * uv.y));
+    }
+
+    return float4(sum.rgb / max(sum.a, 0.0001), saturate(sum.a));
 }
