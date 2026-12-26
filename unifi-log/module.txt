@@ -1,0 +1,89 @@
+format=11
+name=UniFi Event Log
+kind=widget
+author=WinEx
+version=1.0
+description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera and the kind of event it watches. Signs in with a local account and only reads.
+category=UniFi Protect
+entry=log.hlsl
+size=340x220
+anchor=top-right
+offset=460,300
+
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+# What it watches. Each narrows the list only if something is chosen.
+option=camera,text,Camera,
+option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
+option=tint,colour,Rim and labels,accent
+option=glass,slider,Glass,0.8,0,1
+
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The cameras: to choose one from, and for the names beside the events.
+fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
+list=camera,cams,$,name,Any camera
+value=camid,cams,name={opt:camera}.id,text
+value=n0,cams,id={net:c0}.name,text,Front Right
+value=n1,cams,id={net:c1}.name,text,Back Left
+value=n2,cams,id={net:c2}.name,text,Front Right
+value=n3,cams,id={net:c3}.name,text,Side Back
+value=n4,cams,id={net:c4}.name,text,Back Left
+value=n5,cams,id={net:c5}.name,text,Front Left
+
+# The latest events, newest first, narrowed to what was chosen.
+fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+where=ev,$,camera,is,{net:camid}
+where=ev,$,type+smartDetectTypes,has,{opt:show}
+value=w0,ev,0.smartDetectTypes.0|0.type,text,person
+value=t0,ev,0.start,time,1781706720000
+value=c0,ev,0.camera,text
+words=k0,w0,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+value=w1,ev,1.smartDetectTypes.0|1.type,text,motion
+value=t1,ev,1.start,time,1781706300000
+value=c1,ev,1.camera,text
+words=k1,w1,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+value=w2,ev,2.smartDetectTypes.0|2.type,text,vehicle
+value=t2,ev,2.start,time,1781705880000
+value=c2,ev,2.camera,text
+words=k2,w2,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+value=w3,ev,3.smartDetectTypes.0|3.type,text,person
+value=t3,ev,3.start,time,1781705460000
+value=c3,ev,3.camera,text
+words=k3,w3,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+value=w4,ev,4.smartDetectTypes.0|4.type,text,motion
+value=t4,ev,4.start,time,1781705040000
+value=c4,ev,4.camera,text
+words=k4,w4,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+value=w5,ev,5.smartDetectTypes.0|5.type,text,ring
+value=t5,ev,5.start,time,1781704620000
+value=c5,ev,5.camera,text
+words=k5,w5,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+
+text=16,12,11,left,semibold,option:tint,Protect events
+text=324,12,10,right,regular,option:tint,{net:status}
+text=170,104,11,center,regular,dim?!net:w0,Nothing yet
+text=30,46,11,left,regular,dim?net:w0,{net:t0}
+text=96,46,11,left,semibold,white?net:w0,{net:k0}
+text=324,46,11,right,regular,option:tint?net:w0,{net:n0}
+text=30,73,11,left,regular,dim?net:w1,{net:t1}
+text=96,73,11,left,semibold,white?net:w1,{net:k1}
+text=324,73,11,right,regular,option:tint?net:w1,{net:n1}
+text=30,100,11,left,regular,dim?net:w2,{net:t2}
+text=96,100,11,left,semibold,white?net:w2,{net:k2}
+text=324,100,11,right,regular,option:tint?net:w2,{net:n2}
+text=30,127,11,left,regular,dim?net:w3,{net:t3}
+text=96,127,11,left,semibold,white?net:w3,{net:k3}
+text=324,127,11,right,regular,option:tint?net:w3,{net:n3}
+text=30,154,11,left,regular,dim?net:w4,{net:t4}
+text=96,154,11,left,semibold,white?net:w4,{net:k4}
+text=324,154,11,right,regular,option:tint?net:w4,{net:n4}
+text=30,181,11,left,regular,dim?net:w5,{net:t5}
+text=96,181,11,left,semibold,white?net:w5,{net:k5}
+text=324,181,11,right,regular,option:tint?net:w5,{net:n5}
+click=options

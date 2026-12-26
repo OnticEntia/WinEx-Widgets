@@ -1,0 +1,54 @@
+format=11
+name=UniFi Sensor
+kind=widget
+author=WinEx
+version=1.0
+description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, motion where it does not, and its battery. Add another from the Library for a second sensor. Signs in with a local account and only reads.
+category=UniFi Protect
+entry=sensor.hlsl
+size=220x150
+anchor=top-right
+offset=460,560
+
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+# Which sensor; the first one until another is chosen.
+option=sensor,text,Sensor,
+option=unit,choice,Temperature in,C,C|F
+option=tint,colour,Rim and labels,accent
+option=glass,slider,Glass,0.8,0,1
+
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+fetch=sensors,30s,https://{device:console}/proxy/protect/api/sensors
+list=sensor,sensors,$,name
+value=label,sensors,name={opt:sensor}.name|0.name,text,Garage
+value=temp,sensors,name={opt:sensor}.stats.temperature.value|0.stats.temperature.value,number:1,21.4
+value=tempf,sensors,name={opt:sensor}.stats.temperature.value|0.stats.temperature.value,number:1*1.8+32,70.5
+value=hum,sensors,name={opt:sensor}.stats.humidity.value|0.stats.humidity.value,number:0,46
+value=lux,sensors,name={opt:sensor}.stats.light.value|0.stats.light.value,number:0,120
+value=aqi,sensors,name={opt:sensor}.airQuality.aqi.value|0.airQuality.aqi.value,number:0,
+value=co2,sensors,name={opt:sensor}.airQuality.co2.value|0.airQuality.co2.value,number:0,
+value=batt,sensors,name={opt:sensor}.batteryStatus.percentage|0.batteryStatus.percentage,number:0,88
+value=on,sensors,name={opt:sensor}.isConnected|0.isConnected,number,1
+value=motion,sensors,name={opt:sensor}.isMotionDetected|0.isMotionDetected,number,0
+value=moved,sensors,name={opt:sensor}.motionDetectedAt|0.motionDetectedAt,time,1781706720000
+map=moving,motion,1:Motion|*:All clear
+
+text=30,11,11,left,semibold,option:tint,{net:label}
+text=204,11,10,right,regular,option:tint,{net:status}
+text=16,32,30,left,semibold,white?net:temp&!unit,{net:temp}°C
+text=16,32,30,left,semibold,white?net:temp&unit,{net:tempf}°F
+text=16,38,22,left,semibold,white?!net:temp,{net:moving}
+text=16,78,11,left,regular,dim?net:hum,Humidity {net:hum}%
+text=124,78,11,left,regular,dim?net:lux,{net:lux} lux
+text=16,96,11,left,regular,dim?net:aqi,Air quality {net:aqi}
+text=124,96,11,left,regular,dim?net:co2,CO2 {net:co2}
+text=16,118,10,left,regular,dim?net:batt,Battery {net:batt}%
+text=204,118,10,right,regular,dim?net:moved,moved {net:moved}
+click=options
