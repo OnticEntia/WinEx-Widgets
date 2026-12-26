@@ -1,0 +1,14 @@
+format=2
+name=Date
+kind=widget
+author=WinEx
+version=1.0
+description=Today's date on a glass card. Click it for the Windows date settings.
+entry=date.hlsl
+size=220x220
+anchor=top-right
+offset=40,360
+text=110,22,17,center,semibold,accent,{weekday}
+text=110,44,104,center,light,highlight,{day}
+text=110,172,17,center,regular,dim,{monthname} {year}
+click=settings:dateandtime

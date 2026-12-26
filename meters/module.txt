@@ -1,0 +1,10 @@
+format=1
+name=System meters
+kind=widget
+author=WinEx
+version=1.0
+description=Processor and memory use as two rings, with the percentages.
+entry=meters.hlsl
+size=360x180
+anchor=bottom-right
+offset=40,40

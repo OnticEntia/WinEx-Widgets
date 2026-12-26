@@ -1,0 +1,12 @@
+format=2
+name=Power
+kind=widget
+author=WinEx
+version=1.0
+description=A battery pill with the charge as a percentage and a bolt on mains power. Click it for the power settings.
+entry=power.hlsl
+size=190x68
+anchor=bottom-left
+offset=40,40
+text=98,13,28,left,light,highlight,{battery}%
+click=settings:powersleep

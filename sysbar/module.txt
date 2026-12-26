@@ -1,0 +1,14 @@
+format=2
+name=System strip
+kind=widget
+author=WinEx
+version=1.0
+description=A slim strip with processor and memory use as segmented bars and percentages.
+entry=sysbar.hlsl
+size=460x56
+anchor=bottom
+offset=0,40
+text=24,18,13,left,semibold,accent,CPU
+text=220,17,14,right,regular,highlight,{cpu}%
+text=244,18,13,left,semibold,accent,MEM
+text=440,17,14,right,regular,highlight,{mem}%

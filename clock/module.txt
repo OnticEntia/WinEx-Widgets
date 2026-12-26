@@ -1,0 +1,18 @@
+format=3
+name=Clock
+kind=widget
+author=WinEx
+version=1.1
+description=An analogue clock with the time in digits underneath.
+entry=clock.hlsl
+size=260x300
+anchor=top-right
+offset=40,40
+# What the user can change, in the module options window; the shader reads
+# each one as opt_<key>. A click on the clock opens that window.
+option=seconds,toggle,Second hand,on
+option=digits,toggle,Time in digits,on
+option=rim,colour,Rim and second hand,accent
+option=glass,slider,Glass,0.72,0,1
+option=marks,choice,Hour marks,all,all|quarters|none
+click=options

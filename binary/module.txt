@@ -1,0 +1,13 @@
+format=2
+name=Binary clock
+kind=widget
+author=WinEx
+version=1.0
+description=The time as columns of lit dots, one column per digit, with the digits underneath.
+entry=binary.hlsl
+size=236x152
+anchor=bottom-left
+offset=40,132
+text=48,122,12,center,regular,dim,{hh}
+text=118,122,12,center,regular,dim,{mm}
+text=188,122,12,center,regular,dim,{ss}

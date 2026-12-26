@@ -1,0 +1,11 @@
+format=2
+name=Day ring
+kind=widget
+author=WinEx
+version=1.0
+description=A ring that fills from midnight to midnight, with how much of today has passed as a percentage.
+entry=dayring.hlsl
+size=200x200
+anchor=left
+offset=40,0
+text=100,122,12,center,regular,dim,of today
