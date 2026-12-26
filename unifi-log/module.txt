@@ -2,8 +2,8 @@ format=11
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.0
-description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera and the kind of event it watches. Signs in with a local account and only reads.
+version=1.1
+description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
 size=340x220
@@ -15,7 +15,16 @@ option=user,text,Local account,
 option=pass,secret,Password,
 # What it watches. Each narrows the list only if something is chosen.
 option=camera,text,Camera,
-option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
+# A zone of the camera chosen (so choose a camera first).
+option=zone,text,Zone,
+# The kinds of event listed, each with its own switch.
+option=motion,toggle,Motion,on
+option=person,toggle,People,on
+option=vehicle,toggle,Vehicles,on
+option=animal,toggle,Animals,on
+option=package,toggle,Packages,on
+option=ring,toggle,Doorbell,on
+option=other,toggle,Everything else,on
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -28,7 +37,9 @@ signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememb
 # The cameras: to choose one from, and for the names beside the events.
 fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
 list=camera,cams,$,name,Any camera
+list=zone,cams,name={opt:camera}.smartDetectZones,name,Any zone
 value=camid,cams,name={opt:camera}.id,text
+value=zoneid,cams,name={opt:camera}.smartDetectZones.name={opt:zone}.id,number:0
 value=n0,cams,id={net:c0}.name,text,Front Right
 value=n1,cams,id={net:c1}.name,text,Back Left
 value=n2,cams,id={net:c2}.name,text,Front Right
@@ -39,7 +50,8 @@ value=n5,cams,id={net:c5}.name,text,Front Left
 # The latest events, newest first, narrowed to what was chosen.
 fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
 where=ev,$,camera,is,{net:camid}
-where=ev,$,type+smartDetectTypes,has,{opt:show}
+where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
+where=ev,$,type+smartDetectTypes,among,motion:{opt:motion}|person:{opt:person}|vehicle:{opt:vehicle}|animal:{opt:animal}|package:{opt:package}|ring:{opt:ring}|*:{opt:other}
 value=w0,ev,0.smartDetectTypes.0|0.type,text,person
 value=t0,ev,0.start,time,1781706720000
 value=c0,ev,0.camera,text

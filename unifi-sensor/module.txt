@@ -2,8 +2,8 @@ format=11
 name=UniFi Sensor
 kind=widget
 author=WinEx
-version=1.0
-description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, motion where it does not, and its battery. Add another from the Library for a second sensor. Signs in with a local account and only reads.
+version=1.1
+description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. The card turns amber past the limits you set. Add another from the Library for a second sensor. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=sensor.hlsl
 size=220x150
@@ -16,6 +16,11 @@ option=pass,secret,Password,
 # Which sensor; the first one until another is chosen.
 option=sensor,text,Sensor,
 option=unit,choice,Temperature in,C,C|F
+# Limits: past one, the card turns amber and pulses. At the end of its
+# slider a limit is off.
+option=high,slider,Warn above (°C; 60 is off),60,0,60
+option=low,slider,Warn below (°C; -20 is off),-20,-20,30
+option=damp,slider,Warn above humidity (100 is off),100,20,100
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -38,13 +43,21 @@ value=batt,sensors,name={opt:sensor}.batteryStatus.percentage|0.batteryStatus.pe
 value=on,sensors,name={opt:sensor}.isConnected|0.isConnected,number,1
 value=motion,sensors,name={opt:sensor}.isMotionDetected|0.isMotionDetected,number,0
 value=moved,sensors,name={opt:sensor}.motionDetectedAt|0.motionDetectedAt,time,1781706720000
+value=open,sensors,name={opt:sensor}.isOpened|0.isOpened,number,
+value=leak,sensors,name={opt:sensor}.leakDetectedAt|0.leakDetectedAt,time,
+value=mount,sensors,name={opt:sensor}.mountType|0.mountType,text,
 map=moving,motion,1:Motion|*:All clear
+map=door,open,1:Open|*:Closed
+words=what,mount,door:Door|window:Window|garage:Garage|*:
 
 text=30,11,11,left,semibold,option:tint,{net:label}
 text=204,11,10,right,regular,option:tint,{net:status}
 text=16,32,30,left,semibold,white?net:temp&!unit,{net:temp}°C
 text=16,32,30,left,semibold,white?net:temp&unit,{net:tempf}°F
-text=16,38,22,left,semibold,white?!net:temp,{net:moving}
+text=16,38,22,left,semibold,white?!net:temp&!net:open,{net:moving}
+text=16,38,22,left,semibold,white?!net:temp&net:open,{net:what} {net:door}
+text=204,40,12,right,semibold,white?net:temp&net:open,{net:what} {net:door}
+text=204,58,11,right,semibold,white?net:leak,Leak {net:leak}
 text=16,78,11,left,regular,dim?net:hum,Humidity {net:hum}%
 text=124,78,11,left,regular,dim?net:lux,{net:lux} lux
 text=16,96,11,left,regular,dim?net:aqi,Air quality {net:aqi}
