@@ -1,0 +1,39 @@
+format=6
+name=UniFi Camera
+kind=widget
+author=WinEx
+version=1.0
+description=A picture from one camera on your own UniFi Protect console, refreshed every few seconds. Read-only, and the picture is never saved. Ctrl+click it for its options.
+category=Cameras
+entry=camera.hlsl
+size=400x262
+anchor=top-right
+offset=40,360
+
+# The console is a device on your own network: you type its address, and
+# WinEx asks it nothing until you have trusted the certificate it shows
+# (Library, Widgets, Online access).
+option=console,device,Console address,
+# Made in the console under Settings, Control Plane, Integrations. A key
+# from a view-only account cannot change anything, whoever holds it.
+option=key,secret,API key,
+# The camera's name as Protect shows it, or its place in the list (1, 2...).
+# Left empty, it is the first camera.
+option=camera,text,Camera name or number,
+option=tint,colour,Rim and label,accent
+option=fit,choice,Picture,fill,fill|whole
+option=glass,slider,Glass,0.8,0,1
+
+# The key goes to the console and nowhere else.
+header=console,X-API-KEY,{secret:key}
+
+# The list of cameras, to find the one named; then its picture.
+fetch=cams,5m,https://{device:console}/proxy/protect/integration/v1/cameras
+pick=cam,cams,$,name,camera,id
+pick=label,cams,$,name,camera,name,Front door
+pick=state,cams,$,name,camera,state,CONNECTED
+image=shot,5s,https://{device:console}/proxy/protect/integration/v1/cameras/{net:cam}/snapshot
+
+text=16,236,12,left,semibold,option:tint,{net:label}
+text=384,236,11,right,regular,dim,{net:status}
+click=options

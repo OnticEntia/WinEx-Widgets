@@ -2,7 +2,7 @@ format=3
 name=Digital clock
 kind=widget
 author=WinEx
-version=1.2
+version=1.3
 description=The time in large digits with the seconds, a short date and a bar that fills each minute.
 category=Time
 entry=digital.hlsl
@@ -11,6 +11,7 @@ anchor=top-left
 offset=40,40
 # What the user can change (from the gear on the module's card in the
 # Library); the shader reads each one as opt_<key>.
+option=hours,choice,Hour format,24,24|12
 option=seconds,toggle,Seconds,on
 option=date,toggle,Short date,on
 option=bar,choice,Bar fills each,minute,minute|hour|day|off
@@ -18,7 +19,9 @@ option=marks,toggle,Marks above the bar,on
 option=digits,colour,Time,highlight
 option=tint,colour,Rim and bar,accent
 option=glass,slider,Glass,0.74,0,1
-text=24,-4,76,left,light,option:digits,{hh}:{mm}
+text=24,-4,76,left,light,option:digits?!hours,{hh}:{mm}
+text=24,-4,76,left,light,option:digits?hours,{h}:{mm}
+text=316,78,12,right,semibold,dim?hours,{ampm}
 text=316,20,24,right,semibold,option:tint?seconds,{ss}
 text=316,56,14,right,regular,dim?date,{wkd} {day} {mon}
 click=settings:dateandtime
