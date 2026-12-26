@@ -2,9 +2,9 @@ format=10
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.4
-description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip in a loop. With nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
-category=Cameras
+version=1.5
+description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
+category=UniFi Protect
 entry=clips.hlsl
 size=400x250
 anchor=top-right
@@ -17,8 +17,9 @@ option=pass,secret,Password,
 option=camera,text,Camera,
 option=zone,text,Zone,
 option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
-# How long an event stays worth showing, in minutes; then the widget waits.
-option=recent,choice,Minutes it stays up,60,5|15|60|240|any
+# How often an event's clip is played before the widget waits again. A
+# new event takes over at once.
+option=replays,choice,Replays of a clip,3,1|2|3|5|10|always
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -54,12 +55,11 @@ stream=rtsps://{device:console}:7441/{net:alias}
 # The latest events, newest first, narrowed to those that are over (a clip
 # needs an end) and fit what was chosen. The first left is the one shown
 # whenever nothing is live.
-fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+fetch=ev,20s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
 where=ev,$,end,set
 where=ev,$,camera,is,{net:camid}
 where=ev,$,type+smartDetectTypes,has,{opt:show}
 where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
-where=ev,$,start,within,{opt:recent}
 value=id,ev,0.id,text
 value=cam,ev,0.camera,text
 value=start,ev,0.start,time,1781706720000
@@ -73,12 +73,13 @@ value=name,camera,name,text,Front door
 
 # The event's recording, in the camera's low quality so it stays small.
 # It is held in memory and played in a loop; nothing is written to disk.
+plays={opt:replays}
 clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={net:cam}&channel=2&start={net:start}&end={net:end}
 
-text=20,220,12,left,semibold,white?net:id&!net:livecam,{net:name}
+text=20,220,12,left,semibold,white?net:picture&!net:livecam,{net:name}
 text=20,220,12,left,semibold,white?net:livecam,{net:livename}
-text=380,221,10,right,regular,white?net:id&!net:livecam,{net:kind} {net:smart} {net:start}
-text=200,196,12,center,regular,dim?!net:id,Waiting for activity
+text=380,221,10,right,regular,white?net:picture&!net:livecam,{net:kind} {net:smart} {net:start}
+text=200,196,12,center,regular,dim?!net:picture&!net:livecam,Waiting for activity
 text=380,220,11,right,semibold,white?net:livecam,LIVE
 text=20,36,11,left,regular,option:tint,{net:status}
 click=options
