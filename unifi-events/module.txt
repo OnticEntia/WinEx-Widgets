@@ -1,8 +1,8 @@
-format=7
+format=9
 name=UniFi Events
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=The latest event from your UniFi Protect console (motion, a detection, the doorbell) with its picture, camera and time. Signs in with a local account you give it; it only reads. Ctrl+click it for its options.
 category=Cameras
 entry=events.hlsl
@@ -21,6 +21,9 @@ option=pass,secret,Password,
 option=tint,colour,Rim and labels,accent
 option=number,colour,Event,highlight
 option=glass,slider,Glass,0.8,0,1
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
 
 # Events are not in the console's key-based API, so this module signs in.
 # The user agrees to that apart from everything else.

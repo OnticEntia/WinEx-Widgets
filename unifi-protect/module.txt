@@ -1,8 +1,8 @@
-format=5
+format=9
 name=UniFi Protect
 kind=widget
 author=WinEx
-version=1.1
+version=1.2
 description=Cameras connected, read from your own UniFi Protect console. Read-only: it only ever asks, never changes anything. Ctrl+click it for its options.
 category=Cameras
 entry=protect.hlsl
@@ -21,6 +21,9 @@ option=tint,colour,Rim and ring,accent
 option=number,colour,Number colour,highlight
 option=alert,colour,When a camera is offline,#FFB020
 option=glass,slider,Glass,0.74,0,1
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,key
 
 # The key goes to the console and nowhere else.
 header=console,X-API-KEY,{secret:key}

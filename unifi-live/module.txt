@@ -1,8 +1,8 @@
-format=8
+format=9
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=Cameras
 entry=live.hlsl
@@ -24,6 +24,11 @@ option=camera,text,Camera,
 option=tint,colour,Rim and labels,accent
 option=fit,choice,Picture,fill,fill|whole
 option=glass,slider,Glass,0.8,0,1
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
+# The cameras the console lists, to pick the Camera option from.
+list=camera,cams,$,name
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
 

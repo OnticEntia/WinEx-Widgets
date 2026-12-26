@@ -1,8 +1,8 @@
-format=5
+format=9
 name=UniFi Network
 kind=widget
 author=WinEx
-version=1.1
+version=1.2
 description=Devices online and clients connected, read from your own UniFi console. Read-only: it only ever asks, never changes anything. Ctrl+click it for its options.
 category=Network
 entry=network.hlsl
@@ -21,6 +21,9 @@ option=tint,colour,Rim and ring,accent
 option=number,colour,Number colour,highlight
 option=alert,colour,When a device is offline,#FFB020
 option=glass,slider,Glass,0.74,0,1
+# Entered once for every UniFi Network widget.
+suite=unifi-network,UniFi Network
+shared=console,key
 
 # The key goes to the console and nowhere else.
 header=console,X-API-KEY,{secret:key}
