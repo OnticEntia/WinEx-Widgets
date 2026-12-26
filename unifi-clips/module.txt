@@ -2,7 +2,7 @@ format=10
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=Plays the clip of the latest UniFi Protect event that fits what you choose: which camera, which zone, what was seen, and how recent. With nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=Cameras
 entry=clips.hlsl
@@ -60,6 +60,6 @@ clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={ne
 
 text=20,222,12,left,semibold,white?net:id,{net:name}
 text=376,223,10,right,regular,option:tint?net:id,{net:kind} {net:smart} {net:start}
-text=200,128,12,center,regular,dim?!net:id,Waiting for activity
+text=200,180,12,center,regular,dim?!net:id,Waiting for activity
 text=20,24,11,left,regular,option:tint,{net:status}
 click=options
