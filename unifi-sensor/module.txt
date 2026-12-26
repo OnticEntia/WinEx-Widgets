@@ -2,8 +2,8 @@ format=11
 name=UniFi Sensor
 kind=widget
 author=WinEx
-version=1.1
-description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. The card turns amber past the limits you set. Add another from the Library for a second sensor. Signs in with a local account and only reads.
+version=1.2
+description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. The card turns amber past the warning levels set for the sensor in Protect. Add another from the Library for a second sensor. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=sensor.hlsl
 size=220x150
@@ -16,11 +16,6 @@ option=pass,secret,Password,
 # Which sensor; the first one until another is chosen.
 option=sensor,text,Sensor,
 option=unit,choice,Temperature in,C,C|F
-# Limits: past one, the card turns amber and pulses. At the end of its
-# slider a limit is off.
-option=high,slider,Warn above (°C; 60 is off),60,0,60
-option=low,slider,Warn below (°C; -20 is off),-20,-20,30
-option=damp,slider,Warn above humidity (100 is off),100,20,100
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -46,6 +41,17 @@ value=moved,sensors,name={opt:sensor}.motionDetectedAt|0.motionDetectedAt,time,1
 value=open,sensors,name={opt:sensor}.isOpened|0.isOpened,number,
 value=leak,sensors,name={opt:sensor}.leakDetectedAt|0.leakDetectedAt,time,
 value=mount,sensors,name={opt:sensor}.mountType|0.mountType,text,
+# The warning levels set for the sensor in Protect itself: whether each
+# is switched on, and its low and high mark.
+value=ton,sensors,name={opt:sensor}.temperatureSettings.isEnabled|0.temperatureSettings.isEnabled,number:1,1
+value=tlo,sensors,name={opt:sensor}.temperatureSettings.lowThreshold|0.temperatureSettings.lowThreshold,number:1,10
+value=thi,sensors,name={opt:sensor}.temperatureSettings.highThreshold|0.temperatureSettings.highThreshold,number:1,30
+value=hon,sensors,name={opt:sensor}.humiditySettings.isEnabled|0.humiditySettings.isEnabled,number:1,0
+value=hlo,sensors,name={opt:sensor}.humiditySettings.lowThreshold|0.humiditySettings.lowThreshold,number:1,
+value=hhi,sensors,name={opt:sensor}.humiditySettings.highThreshold|0.humiditySettings.highThreshold,number:1,
+value=lon,sensors,name={opt:sensor}.lightSettings.isEnabled|0.lightSettings.isEnabled,number:1,0
+value=llo,sensors,name={opt:sensor}.lightSettings.lowThreshold|0.lightSettings.lowThreshold,number:1,
+value=lhi,sensors,name={opt:sensor}.lightSettings.highThreshold|0.lightSettings.highThreshold,number:1,
 map=moving,motion,1:Motion|*:All clear
 map=door,open,1:Open|*:Closed
 words=what,mount,door:Door|window:Window|garage:Garage|*:
