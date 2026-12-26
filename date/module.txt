@@ -1,14 +1,22 @@
-format=2
+format=3
 name=Date
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=Today's date on a glass card. Click it for the Windows date settings.
 entry=date.hlsl
 size=220x220
 anchor=top-right
 offset=40,360
-text=110,22,17,center,semibold,accent,{weekday}
-text=110,44,104,center,light,highlight,{day}
-text=110,172,17,center,regular,dim,{monthname} {year}
+# What the user can change (from the gear on the module's card in the
+# Library); the shader reads each one as opt_<key>.
+option=tint,colour,Rim and weekday,accent
+option=number,colour,Day number,highlight
+option=glass,slider,Glass,0.74,0,1
+option=rule,toggle,Hairline,on
+option=month,toggle,Month and year,on
+option=corners,choice,Corners,round,round|soft|square
+text=110,22,17,center,semibold,option:tint,{weekday}
+text=110,44,104,center,light,option:number,{day}
+text=110,172,17,center,regular,dim?month,{monthname} {year}
 click=settings:dateandtime

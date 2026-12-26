@@ -1,0 +1,21 @@
+format=3
+name=Calendar
+kind=widget
+author=WinEx
+version=1.0
+description=This month as a grid of days, with today marked and the weekends tinted.
+entry=calendar.hlsl
+size=272x240
+anchor=top-left
+offset=40,190
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the calendar opens the options window.
+option=monday,toggle,Week starts on Monday,off
+option=weekend,toggle,Tint the weekends,on
+option=others,toggle,Days of other months,on
+option=today,choice,Today,filled,filled|ring
+option=tint,colour,Rim and today,accent
+option=glass,slider,Glass,0.74,0,1
+text=22,13,17,left,semibold,option:tint,{monthname}
+text=250,15,15,right,regular,dim,{year}
+click=options

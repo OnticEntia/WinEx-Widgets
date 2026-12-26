@@ -1,18 +1,25 @@
-format=2
+format=3
 name=Week
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=The seven days of this week with their dates, and today marked. Click it for the date settings.
 entry=week.hlsl
 size=424x96
 anchor=top
 offset=0,40
-text=44,20,12,center,semibold,dim,S
-text=100,20,12,center,semibold,dim,M
-text=156,20,12,center,semibold,dim,T
-text=212,20,12,center,semibold,dim,W
-text=268,20,12,center,semibold,dim,T
-text=324,20,12,center,semibold,dim,F
-text=380,20,12,center,semibold,dim,S
+# What the user can change (from the gear on the module's card in the
+# Library); the shader reads each one as opt_<key>.
+option=tint,colour,Rim and today,accent
+option=glass,slider,Glass,0.74,0,1
+option=letters,toggle,Day letters,on
+option=fade,toggle,Dim the days gone,on
+option=cells,choice,Other days,boxes,boxes|plain
+text=44,20,12,center,semibold,dim?letters,S
+text=100,20,12,center,semibold,dim?letters,M
+text=156,20,12,center,semibold,dim?letters,T
+text=212,20,12,center,semibold,dim?letters,W
+text=268,20,12,center,semibold,dim?letters,T
+text=324,20,12,center,semibold,dim?letters,F
+text=380,20,12,center,semibold,dim?letters,S
 click=settings:dateandtime

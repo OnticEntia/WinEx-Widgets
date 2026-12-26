@@ -1,0 +1,20 @@
+format=3
+name=Hour dial
+kind=widget
+author=WinEx
+version=1.0
+description=A timer dial for the hour: a band that shrinks as the hour runs out, with the minutes left in the middle. It can count half hours, quarters or 25-minute work spells with 5-minute breaks instead.
+entry=hourdial.hlsl
+size=180x180
+anchor=top-left
+offset=400,40
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the dial opens the options window.
+option=cycle,choice,Counts down each,hour,hour|half hour|quarter|work and break
+option=number,toggle,Minutes left,on
+option=ticks,toggle,Minute marks,on
+option=glow,toggle,Glow,on
+option=tint,colour,Band and rim,accent
+option=glass,slider,Glass,0.74,0,1
+text=90,99,11,center,regular,dim?number,min left
+click=options

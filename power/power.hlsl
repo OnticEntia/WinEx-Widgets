@@ -11,11 +11,12 @@ float4 widget(float2 uv, float2 px)
 
     float card = wx_box(q, size * 0.5, size * 0.5 - 3.0, 31.0);
     float lit = wx_hover() * 0.35;
-    color = wx_over(color, float3(0.02, 0.02, 0.03) + accent * 0.05 * lit, wx_fill(card, soft) * 0.74);
-    color = wx_over(color, accent * (0.55 + lit), wx_stroke(card, 1.6, soft));
+    color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass);
+    color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
-    // The battery's outline and its cap.
-    float2 centre = float2(54.0, 34.0);
+    // The battery's outline and its cap. Without the percentage beside it
+    // the battery sits in the middle of the pill.
+    float2 centre = float2(opt_percent > 0.5 ? 54.0 : 93.0, 34.0);
     float body = wx_box(q, centre, float2(25.0, 13.0), 5.0);
     float cap = wx_box(q, centre + float2(29.5, 0.0), float2(2.0, 5.0), 1.5);
     color = wx_over(color, highlight * 0.85, wx_stroke(body, 1.6, soft));
@@ -25,14 +26,14 @@ float4 widget(float2 uv, float2 px)
     // empty one pulses.
     bool present = stats.z >= 0.0;
     float level = present ? saturate(stats.z) : 1.0;
-    float low = present && level < 0.2 && stats.w < 0.5 ? 0.6 + 0.4 * sin(time * 4.0) : 1.0;
-    float3 tint = present ? accent * low : highlight * 0.3;
+    float low = present && level < opt_warn && stats.w < 0.5 ? 0.6 + 0.4 * sin(time * 4.0) : 1.0;
+    float3 tint = present ? opt_tint * low : highlight * 0.3;
     float half_width = max(21.0 * level, 2.0);
     float charge = wx_box(q, float2(centre.x - 21.0 + half_width, centre.y), float2(half_width, 9.0), 2.5);
     color = wx_over(color, tint, wx_fill(charge, soft));
 
     // On mains power: a bolt across the battery.
-    if (stats.w > 0.5)
+    if (stats.w > 0.5 && opt_bolt > 0.5)
     {
         float2 a = centre + float2(3.0, -9.0);
         float2 b = centre + float2(-5.0, 1.5);

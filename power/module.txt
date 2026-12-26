@@ -1,12 +1,19 @@
-format=2
+format=3
 name=Power
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=A battery pill with the charge as a percentage and a bolt on mains power. Click it for the power settings.
 entry=power.hlsl
 size=190x68
 anchor=bottom-left
 offset=40,40
-text=98,13,28,left,light,highlight,{battery}%
+# What the user can change (from the gear on the module's card in the
+# Library); the shader reads each one as opt_<key>.
+option=tint,colour,Rim and charge,accent
+option=glass,slider,Glass,0.74,0,1
+option=percent,toggle,Percentage,on
+option=bolt,toggle,Bolt on mains power,on
+option=warn,slider,Pulse below,0.2,0,0.5
+text=98,13,28,left,light,highlight?percent,{battery}%
 click=settings:powersleep

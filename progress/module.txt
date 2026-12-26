@@ -1,0 +1,27 @@
+format=3
+name=Progress
+kind=widget
+author=WinEx
+version=1.0
+description=How much of today, this week, this month and this year has passed, as four bars with percentages.
+entry=progress.hlsl
+size=300x176
+anchor=bottom-right
+offset=40,240
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the card opens the options window.
+option=bars,choice,Bars,solid,solid|parts
+option=percent,toggle,Percentages,on
+option=monday,toggle,Week starts on Monday,on
+option=glow,toggle,Glow,on
+option=tint,colour,Bars and labels,accent
+option=glass,slider,Glass,0.74,0,1
+text=22,27,13,left,semibold,option:tint,DAY
+text=22,61,13,left,semibold,option:tint,WEEK
+text=22,95,13,left,semibold,option:tint,MONTH
+text=22,129,13,left,semibold,option:tint,YEAR
+text=267,29,11,left,regular,dim?percent,%
+text=267,63,11,left,regular,dim?percent,%
+text=267,97,11,left,regular,dim?percent,%
+text=267,131,11,left,regular,dim?percent,%
+click=options

@@ -1,0 +1,19 @@
+format=3
+name=Square clock
+kind=widget
+author=WinEx
+version=1.0
+description=A square analogue clock whose rim fills with the seconds, a dot running round it.
+entry=square.hlsl
+size=200x200
+anchor=top-right
+offset=320,40
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the clock opens the options window.
+option=seconds,choice,Seconds,rim and dot,rim and dot|dot|off
+option=sweep,toggle,Seconds sweep smoothly,on
+option=marks,choice,Hour marks,all,all|quarters|none
+option=hands,colour,Hands,highlight
+option=tint,colour,Rim and seconds,accent
+option=glass,slider,Glass,0.74,0,1
+click=options

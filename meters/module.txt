@@ -1,10 +1,21 @@
-format=1
+format=3
 name=System meters
 kind=widget
 author=WinEx
-version=1.0
-description=Processor and memory use as two rings, with the percentages.
+version=1.1
+description=Processor and memory use as two labelled rings, with the percentages.
 entry=meters.hlsl
 size=360x180
 anchor=bottom-right
 offset=40,40
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the meters opens the options window.
+option=ring,colour,Rings,accent
+option=glass,slider,Glass,0.72,0,1
+option=thick,slider,Ring thickness,0.045,0.02,0.08
+option=numbers,toggle,Percentages,on
+option=labels,toggle,CPU and MEM labels,on
+option=glow,toggle,Glow,on
+text=90,105,12,center,semibold,option:ring?labels,CPU
+text=270,105,12,center,semibold,option:ring?labels,MEM
+click=options

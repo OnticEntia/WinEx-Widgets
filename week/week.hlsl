@@ -38,8 +38,8 @@ float4 widget(float2 uv, float2 px)
 
     float card = wx_box(q, size * 0.5, size * 0.5 - 3.0, 18.0);
     float lit = wx_hover() * 0.35;
-    color = wx_over(color, float3(0.02, 0.02, 0.03) + accent * 0.05 * lit, wx_fill(card, soft) * 0.74);
-    color = wx_over(color, accent * (0.55 + lit), wx_stroke(card, 1.6, soft));
+    color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass);
+    color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
     // The cell this pixel belongs to.
     float index = clamp(floor((q.x - 16.0) / 56.0), 0.0, 6.0);
@@ -47,10 +47,13 @@ float4 widget(float2 uv, float2 px)
     float cell = wx_box(q, centre, float2(24.0, 35.0), 10.0);
     float today = floor(clock.w + 0.5);
     float is_today = abs(index - today) < 0.5 ? 1.0 : 0.0;
-    float past = index < today - 0.5 ? 1.0 : 0.0;
+    float past = index < today - 0.5 ? opt_fade : 0.0;
 
-    color = wx_over(color, accent, wx_fill(cell, soft) * 0.24 * is_today);
-    color = wx_over(color, lerp(highlight * 0.6, accent, is_today), wx_stroke(cell, 1.3, soft) * lerp(0.22, 1.0, is_today));
+    // opt_cells is the place of the choice: 0 a box round every day, 1 round
+    // today alone.
+    float boxed = opt_cells < 0.5 ? 0.22 : 0.0;
+    color = wx_over(color, opt_tint, wx_fill(cell, soft) * 0.24 * is_today);
+    color = wx_over(color, lerp(highlight * 0.6, opt_tint, is_today), wx_stroke(cell, 1.3, soft) * lerp(boxed, 1.0, is_today));
 
     // The date of that day, carried over the ends of the month.
     float day = floor(date.z + 0.5) + index - today;
@@ -66,7 +69,8 @@ float4 widget(float2 uv, float2 px)
     }
     int digits = day >= 10.0 ? 2 : 1;
     float height = 24.0;
-    float2 corner = float2(centre.x - wx_number_width(height, digits) * 0.5, 46.0);
+    // Without the letters above them the dates sit in the middle of the cell.
+    float2 corner = float2(centre.x - wx_number_width(height, digits) * 0.5, opt_letters > 0.5 ? 46.0 : 36.0);
     float number = small_number(q, corner, height, day, digits);
     float ink = lerp(lerp(0.75, 0.4, past), 1.0, is_today);
     color = wx_over(color, highlight, wx_fill(number - 1.1, soft) * ink);

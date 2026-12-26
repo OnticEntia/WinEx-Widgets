@@ -1,0 +1,22 @@
+format=3
+name=Gauge
+kind=widget
+author=WinEx
+version=1.0
+description=Processor use on a dial of lit segments, with memory use as a thin arc inside it.
+entry=gauge.hlsl
+size=220x204
+anchor=bottom-right
+offset=420,40
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the gauge opens the options window.
+option=dial,choice,Dial,segments,segments|solid
+option=number,toggle,Processor percentage,on
+option=memory,toggle,Memory arc,on
+option=glow,toggle,Glow,on
+option=tint,colour,Dial and rim,accent
+option=glass,slider,Glass,0.74,0,1
+text=110,72,44,center,light,highlight?number,{cpu}%
+text=110,127,12,center,semibold,option:tint?number,CPU
+text=110,165,12,center,regular,dim?memory,MEM {mem}%
+click=options

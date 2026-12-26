@@ -1,11 +1,20 @@
-format=2
+format=3
 name=Day ring
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=A ring that fills from midnight to midnight, with how much of today has passed as a percentage.
 entry=dayring.hlsl
 size=200x200
 anchor=left
 offset=40,0
-text=100,122,12,center,regular,dim,of today
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the ring opens the options window.
+option=ring,colour,Ring,accent
+option=glass,slider,Glass,0.74,0,1
+option=thick,slider,Ring thickness,7,3,12
+option=marks,choice,Hour marks,all,all|quarters|none
+option=percent,toggle,Percentage,on
+option=knob,toggle,Knob,on
+text=100,122,12,center,regular,dim?percent,of today
+click=options

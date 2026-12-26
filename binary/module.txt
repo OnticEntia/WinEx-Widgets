@@ -1,13 +1,22 @@
-format=2
+format=3
 name=Binary clock
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=The time as columns of lit dots, one column per digit, with the digits underneath.
 entry=binary.hlsl
 size=236x152
 anchor=bottom-left
 offset=40,132
-text=48,122,12,center,regular,dim,{hh}
-text=118,122,12,center,regular,dim,{mm}
-text=188,122,12,center,regular,dim,{ss}
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the clock opens the options window.
+option=tint,colour,Dots and rim,accent
+option=glass,slider,Glass,0.74,0,1
+option=shape,choice,Shape,dots,dots|squares
+option=empty,toggle,Unlit dots,on
+option=digits,toggle,Digits underneath,on
+option=glow,toggle,Glow,on
+text=48,122,12,center,regular,dim?digits,{hh}
+text=118,122,12,center,regular,dim?digits,{mm}
+text=188,122,12,center,regular,dim?digits,{ss}
+click=options

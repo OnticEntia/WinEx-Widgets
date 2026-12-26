@@ -11,15 +11,18 @@ float4 widget(float2 uv, float2 px)
 
     float card = wx_box(q, size * 0.5, size * 0.5 - 3.0, 18.0);
     float inside = wx_fill(card, soft);
-    color = wx_over(color, float3(0.02, 0.02, 0.03), inside * 0.74);
-    color = wx_over(color, accent * 0.55, wx_stroke(card, 1.6, soft));
+    float lit = wx_hover() * 0.35;
+    color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, inside * opt_glass);
+    color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
     // Which pair (hours, minutes, seconds), which column of it, which row.
     float pair = clamp(floor((q.x - 13.0) / 70.0), 0.0, 2.0);
     float pair_x = 48.0 + pair * 70.0;
     float ones = q.x > pair_x ? 1.0 : 0.0;
-    float bit = clamp(floor((106.0 - q.y) / 26.0 + 0.5), 0.0, 3.0);
-    float2 centre = float2(pair_x - 14.0 + 28.0 * ones, 106.0 - bit * 26.0);
+    // Without the digits underneath, the dots sit in the middle of the card.
+    float base = opt_digits > 0.5 ? 106.0 : 115.0;
+    float bit = clamp(floor((base - q.y) / 26.0 + 0.5), 0.0, 3.0);
+    float2 centre = float2(pair_x - 14.0 + 28.0 * ones, base - bit * 26.0);
 
     float value = floor(pair < 0.5 ? clock.x : (pair < 1.5 ? clock.y : clock.z));
     // floor() and not fmod(), which can land a hair under a whole number.
@@ -32,10 +35,11 @@ float4 widget(float2 uv, float2 px)
     float shifted = floor(digit / exp2(bit) + 0.001);
     float on = (shifted - 2.0 * floor(shifted * 0.5 + 0.001)) * exists;
 
-    float3 tint = lerp(accent, highlight, pair * 0.25);
-    float dot_ = wx_circle(q, centre, 8.0);
-    color = wx_over(color, highlight, wx_stroke(dot_, 1.2, soft) * 0.22 * exists * (1.0 - on));
-    color = wx_over(color, tint, sq(saturate(1.0 - dot_ / 5.0)) * 0.45 * on * inside);
+    float3 tint = lerp(opt_tint, highlight, pair * 0.25);
+    // opt_shape is the place of the choice: 0 round dots, 1 squares.
+    float dot_ = opt_shape < 0.5 ? wx_circle(q, centre, 8.0) : wx_box(q, centre, float2(7.5, 7.5), 2.5);
+    color = wx_over(color, highlight, wx_stroke(dot_, 1.2, soft) * 0.22 * exists * (1.0 - on) * opt_empty);
+    color = wx_over(color, tint, sq(saturate(1.0 - dot_ / 5.0)) * 0.45 * on * inside * opt_glow);
     color = wx_over(color, tint, wx_fill(dot_, soft) * on);
     return color;
 }

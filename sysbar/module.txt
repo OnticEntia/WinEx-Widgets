@@ -1,14 +1,22 @@
-format=2
+format=3
 name=System strip
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=A slim strip with processor and memory use as segmented bars and percentages.
 entry=sysbar.hlsl
 size=460x56
 anchor=bottom
 offset=0,40
-text=24,18,13,left,semibold,accent,CPU
-text=220,17,14,right,regular,highlight,{cpu}%
-text=244,18,13,left,semibold,accent,MEM
-text=440,17,14,right,regular,highlight,{mem}%
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the strip opens the options window.
+option=tint,colour,Bars and labels,accent
+option=glass,slider,Glass,0.74,0,1
+option=bars,choice,Bars,segments,segments|solid
+option=numbers,toggle,Percentages,on
+option=glow,toggle,Glow,on
+text=24,18,13,left,semibold,option:tint,CPU
+text=220,17,14,right,regular,highlight?numbers,{cpu}%
+text=244,18,13,left,semibold,option:tint,MEM
+text=440,17,14,right,regular,highlight?numbers,{mem}%
+click=options

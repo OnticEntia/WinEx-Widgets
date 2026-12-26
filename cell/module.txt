@@ -1,0 +1,20 @@
+format=3
+name=Battery ring
+kind=widget
+author=WinEx
+version=1.0
+description=The battery's charge as a small ring with the percentage inside, and a bolt on mains power.
+entry=cell.hlsl
+size=124x124
+anchor=bottom-left
+offset=296,40
+# What the user can change; the shader reads each one as opt_<key>. A
+# click on the ring opens the options window.
+option=percent,toggle,Percentage,on
+option=bolt,toggle,Bolt on mains power,on
+option=thick,slider,Ring thickness,7,3,12
+option=warn,slider,Pulse below,0.2,0,0.5
+option=tint,colour,Ring and rim,accent
+option=glass,slider,Glass,0.74,0,1
+text=63,38,26,center,light,highlight?percent,{battery}%
+click=options
