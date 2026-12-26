@@ -235,6 +235,13 @@ float4 desktop(float2 uv, float2 px)
     float unit = max(resolution.y, 1.0) / 1080.0;
     // Wind leans whatever falls: about 25 degrees in a gale.
     float lean = 0.06 + min(wind, 70.0) / 150.0;
+    // The user's say over the effect: its colours, how much falls, how
+    // dark the sky goes and how strongly it all shows.
+    float3 rain = opt_rain;
+    float3 frozen = lerp(opt_rain, ICE, 0.6);
+    float3 snow = opt_snow;
+    float amount = opt_amount;
+    float dim = opt_dim;
     float4 sum = 0.0;
 
     if (kind > 2.5 && kind < 3.5)
@@ -247,22 +254,22 @@ float4 desktop(float2 uv, float2 px)
     else if (kind > 3.5 && kind < 4.5)
     {
         // Drizzle: fine and short.
-        float fall = streaks(px, 15.0 * unit, 5.0, 1.5, lean, 0.20 + 0.25 * strength, 1.0)
-                   + streaks(px, 22.0 * unit, 5.0, 1.2, lean, 0.15 + 0.20 * strength, 2.0) * 0.7;
-        lay(sum, WATER, fall * (0.16 + 0.10 * strength));
+        float fall = streaks(px, 15.0 * unit, 5.0, 1.5, lean, saturate((0.20 + 0.25 * strength) * amount), 1.0)
+                   + streaks(px, 22.0 * unit, 5.0, 1.2, lean, saturate((0.15 + 0.20 * strength) * amount), 2.0) * 0.7;
+        lay(sum, rain, fall * (0.16 + 0.10 * strength));
         lay(sum, MIST, 0.05 * strength);
     }
     else if (kind > 4.5 && kind < 6.5)
     {
         // Rain, and freezing rain in a colder colour with a glint.
         bool freezing = kind > 5.5;
-        float3 color = freezing ? ICE : WATER;
-        float share = 0.22 + 0.38 * strength;
+        float3 color = freezing ? frozen : rain;
+        float share = saturate((0.22 + 0.38 * strength) * amount);
         float fall = streaks(px, 20.0 * unit, 9.0, 1.9, lean, share, 1.0)
                    + streaks(px, 30.0 * unit, 9.0, 1.5, lean, share, 2.0) * 0.75
                    + streaks(px, 46.0 * unit, 9.0, 1.2, lean, share * 0.8, 3.0) * 0.5;
         lay(sum, color, fall * (0.20 + 0.18 * strength));
-        lay(sum, GLOOM, 0.06 + 0.10 * strength);
+        lay(sum, GLOOM, (0.06 + 0.10 * strength) * dim);
         if (freezing)
         {
             float glint = flakes(px, 60.0 * unit, 0.0, 0.0, 0.05, 0.25, 9.0) * (0.5 + 0.5 * sin(time * 3.0 + px.x * 0.05));
@@ -272,27 +279,27 @@ float4 desktop(float2 uv, float2 px)
     else if (kind > 6.5 && kind < 7.5)
     {
         // Snow: three depths, the near flakes larger and faster.
-        float share = 0.25 + 0.5 * strength;
+        float share = saturate((0.25 + 0.5 * strength) * amount);
         float sway = 0.25 + min(wind, 60.0) / 120.0;
         float fall = flakes(px, 34.0 * unit, 0.9, sway, 0.11, share, 1.0) * 0.55
                    + flakes(px, 58.0 * unit, 0.75, sway, 0.10, share, 2.0) * 0.8
                    + flakes(px, 96.0 * unit, 0.6, sway, 0.09, share * 0.8, 3.0);
-        lay(sum, SNOW, fall * (0.55 + 0.25 * strength));
+        lay(sum, snow, fall * (0.55 + 0.25 * strength));
         lay(sum, MIST, 0.04 + 0.06 * strength);
     }
     else if (kind > 7.5)
     {
         // Thunderstorm: hard rain under a dark sky, lit now and then.
-        float fall = streaks(px, 20.0 * unit, 10.0, 2.3, lean + 0.08, 0.6, 1.0)
-                   + streaks(px, 30.0 * unit, 10.0, 1.9, lean + 0.08, 0.6, 2.0) * 0.75
-                   + streaks(px, 46.0 * unit, 10.0, 1.5, lean + 0.08, 0.5, 3.0) * 0.5;
-        lay(sum, WATER, fall * 0.34);
-        lay(sum, GLOOM, 0.16 + 0.14 * strength);
+        float fall = streaks(px, 20.0 * unit, 10.0, 2.3, lean + 0.08, saturate(0.6 * amount), 1.0)
+                   + streaks(px, 30.0 * unit, 10.0, 1.9, lean + 0.08, saturate(0.6 * amount), 2.0) * 0.75
+                   + streaks(px, 46.0 * unit, 10.0, 1.5, lean + 0.08, saturate(0.5 * amount), 3.0) * 0.5;
+        lay(sum, rain, fall * 0.34);
+        lay(sum, GLOOM, (0.16 + 0.14 * strength) * dim);
         if (kind > 8.5)
         {
             // Hail: small, bright and quick.
-            float stones = flakes(px, 44.0 * unit, 4.5, 0.05, 0.07, 0.18 + 0.25 * strength, 5.0)
-                         + flakes(px, 70.0 * unit, 3.6, 0.05, 0.06, 0.18 + 0.25 * strength, 6.0);
+            float stones = flakes(px, 44.0 * unit, 4.5, 0.05, 0.07, saturate((0.18 + 0.25 * strength) * amount), 5.0)
+                         + flakes(px, 70.0 * unit, 3.6, 0.05, 0.06, saturate((0.18 + 0.25 * strength) * amount), 6.0);
             lay(sum, ICE, stones * 0.8);
         }
         // One flash in each stretch of nine seconds, at a time of its own,
@@ -305,5 +312,5 @@ float4 desktop(float2 uv, float2 px)
         lay(sum, float3(0.86, 0.90, 1.0), flash * strength * (0.30 - 0.18 * uv.y));
     }
 
-    return float4(sum.rgb / max(sum.a, 0.0001), saturate(sum.a));
+    return float4(sum.rgb / max(sum.a, 0.0001), saturate(sum.a * opt_strength));
 }
