@@ -2,7 +2,7 @@ format=9
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.1
+version=1.2
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=Cameras
 entry=live.hlsl
@@ -21,6 +21,9 @@ option=pass,secret,Password,
 # The camera's name as Protect shows it, or its number in the list (1 is
 # the first). Empty is the first.
 option=camera,text,Camera,
+# Which of the camera's streams to play. Each has to be switched on for
+# the camera in Protect (its RTSP setting).
+option=quality,choice,Quality,medium,high|medium|low
 option=tint,colour,Rim and labels,accent
 option=fit,choice,Picture,fill,fill|whole
 option=glass,slider,Glass,0.8,0,1
@@ -33,12 +36,12 @@ list=camera,cams,$,name
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
 
 # The cameras, for the one wanted: its name, whether it is connected, and
-# the name of its medium stream. That name is a pass to the stream, so
+# the name of the stream of the quality chosen. That name is a pass to the stream, so
 # WinEx keeps it in memory only.
 fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
 pick=label,cams,$,name,camera,name,Front door
 pick=state,cams,$,name,camera,state,CONNECTED
-pick=alias,cams,$,name,camera,channels.1.rtspAlias
+pick=alias,cams,$,name,camera,channels.name={opt:quality}.rtspAlias
 words=shows,state,CONNECTED:Live|CONNECTING:Connecting|DISCONNECTED:Offline|*:Unknown
 
 # The stream itself: video only, H.264 or H.265, decoded by Windows. The

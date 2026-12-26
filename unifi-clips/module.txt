@@ -1,0 +1,65 @@
+format=10
+name=UniFi Clips
+kind=widget
+author=WinEx
+version=1.0
+description=Plays the clip of the latest UniFi Protect event that fits what you choose: which camera, which zone, what was seen, and how recent. With nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
+category=Cameras
+entry=clips.hlsl
+size=400x250
+anchor=top-right
+offset=460,820
+
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+# What to show clips of. Each is narrowed only if something is chosen.
+option=camera,text,Camera,
+option=zone,text,Zone,
+option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
+# How long an event stays worth showing, in minutes; then the widget waits.
+option=recent,choice,Minutes it stays up,60,5|15|60|240|any
+option=tint,colour,Rim and labels,accent
+option=glass,slider,Glass,0.8,0,1
+
+# Entered once for every UniFi Protect widget.
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The cameras, to choose one from, with the zones of the one chosen.
+fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
+list=camera,cams,$,name,Any camera
+list=zone,cams,name={opt:camera}.smartDetectZones,name,Any zone
+value=camid,cams,name={opt:camera}.id,text
+value=zoneid,cams,name={opt:camera}.smartDetectZones.name={opt:zone}.id,number:0
+
+# The latest events, newest first, narrowed to those that are over (a clip
+# needs an end) and fit what was chosen. The first left is the one shown.
+fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+where=ev,$,end,set
+where=ev,$,camera,is,{net:camid}
+where=ev,$,type+smartDetectTypes,has,{opt:show}
+where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
+where=ev,$,start,within,{opt:recent}
+value=id,ev,0.id,text
+value=cam,ev,0.camera,text
+value=start,ev,0.start,time,1781706720000
+value=end,ev,0.end,number:0
+value=type,ev,0.type,text,smartDetectZone
+value=smart,ev,0.smartDetectTypes.0,text,person
+words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+
+fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
+value=name,camera,name,text,Front door
+
+# The event's recording, in the camera's low quality so it stays small.
+# It is held in memory and played in a loop; nothing is written to disk.
+clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={net:cam}&channel=2&start={net:start}&end={net:end}
+
+text=20,222,12,left,semibold,white?net:id,{net:name}
+text=376,223,10,right,regular,option:tint?net:id,{net:kind} {net:smart} {net:start}
+text=200,128,12,center,regular,dim?!net:id,Waiting for activity
+text=20,24,11,left,regular,option:tint,{net:status}
+click=options
