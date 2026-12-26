@@ -8,8 +8,8 @@ entry=binary.hlsl
 size=236x152
 anchor=bottom-left
 offset=40,132
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the clock opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the clock opens the options window.
 option=tint,colour,Dots and rim,accent
 option=glass,slider,Glass,0.74,0,1
 option=shape,choice,Shape,dots,dots|squares

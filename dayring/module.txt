@@ -8,8 +8,8 @@ entry=dayring.hlsl
 size=200x200
 anchor=left
 offset=40,0
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the ring opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the ring opens the options window.
 option=ring,colour,Ring,accent
 option=glass,slider,Glass,0.74,0,1
 option=thick,slider,Ring thickness,7,3,12

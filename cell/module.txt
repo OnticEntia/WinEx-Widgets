@@ -8,8 +8,8 @@ entry=cell.hlsl
 size=124x124
 anchor=bottom-left
 offset=296,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the ring opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the ring opens the options window.
 option=percent,toggle,Percentage,on
 option=bolt,toggle,Bolt on mains power,on
 option=thick,slider,Ring thickness,7,3,12

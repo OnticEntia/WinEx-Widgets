@@ -8,8 +8,8 @@ entry=hourdial.hlsl
 size=180x180
 anchor=top-left
 offset=400,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the dial opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the dial opens the options window.
 option=cycle,choice,Counts down each,hour,hour|half hour|quarter|work and break
 option=number,toggle,Minutes left,on
 option=ticks,toggle,Minute marks,on

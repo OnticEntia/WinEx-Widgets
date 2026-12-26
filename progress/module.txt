@@ -8,8 +8,8 @@ entry=progress.hlsl
 size=300x176
 anchor=bottom-right
 offset=40,240
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the card opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the card opens the options window.
 option=bars,choice,Bars,solid,solid|parts
 option=percent,toggle,Percentages,on
 option=monday,toggle,Week starts on Monday,on

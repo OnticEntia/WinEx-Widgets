@@ -8,8 +8,8 @@ entry=gauge.hlsl
 size=220x204
 anchor=bottom-right
 offset=420,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the gauge opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the gauge opens the options window.
 option=dial,choice,Dial,segments,segments|solid
 option=number,toggle,Processor percentage,on
 option=memory,toggle,Memory arc,on

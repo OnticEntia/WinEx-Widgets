@@ -8,8 +8,8 @@ entry=meters.hlsl
 size=360x180
 anchor=bottom-right
 offset=40,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the meters opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the meters opens the options window.
 option=ring,colour,Rings,accent
 option=glass,slider,Glass,0.72,0,1
 option=thick,slider,Ring thickness,0.045,0.02,0.08

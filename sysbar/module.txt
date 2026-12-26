@@ -8,8 +8,8 @@ entry=sysbar.hlsl
 size=460x56
 anchor=bottom
 offset=0,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the strip opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the strip opens the options window.
 option=tint,colour,Bars and labels,accent
 option=glass,slider,Glass,0.74,0,1
 option=bars,choice,Bars,segments,segments|solid

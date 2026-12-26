@@ -8,8 +8,8 @@ entry=calendar.hlsl
 size=272x240
 anchor=top-left
 offset=40,190
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the calendar opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the calendar opens the options window.
 option=monday,toggle,Week starts on Monday,off
 option=weekend,toggle,Tint the weekends,on
 option=others,toggle,Days of other months,on

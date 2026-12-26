@@ -8,8 +8,8 @@ entry=square.hlsl
 size=200x200
 anchor=top-right
 offset=320,40
-# What the user can change; the shader reads each one as opt_<key>. A
-# click on the clock opens the options window.
+# What the user can change; the shader reads each one as opt_<key>.
+# Ctrl+click on the clock opens the options window.
 option=seconds,choice,Seconds,rim and dot,rim and dot|dot|off
 option=sweep,toggle,Seconds sweep smoothly,on
 option=marks,choice,Hour marks,all,all|quarters|none
