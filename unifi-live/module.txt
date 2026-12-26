@@ -1,0 +1,47 @@
+format=8
+name=UniFi Live
+kind=widget
+author=WinEx
+version=1.0
+description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
+category=Cameras
+entry=live.hlsl
+size=400x250
+anchor=top-right
+offset=40,820
+
+# The console is a device on your own network: you type its address, and
+# WinEx asks it nothing until you have trusted the certificate it shows
+# (Library, Widgets, Online access).
+option=console,device,Console address,
+# A local account on the console, best one made for this with view-only
+# rights. The password is kept encrypted and goes to the console alone.
+option=user,text,Local account,
+option=pass,secret,Password,
+# The camera's name as Protect shows it, or its number in the list (1 is
+# the first). Empty is the first.
+option=camera,text,Camera,
+option=tint,colour,Rim and labels,accent
+option=fit,choice,Picture,fill,fill|whole
+option=glass,slider,Glass,0.8,0,1
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The cameras, for the one wanted: its name, whether it is connected, and
+# the name of its medium stream. That name is a pass to the stream, so
+# WinEx keeps it in memory only.
+fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
+pick=label,cams,$,name,camera,name,Front door
+pick=state,cams,$,name,camera,state,CONNECTED
+pick=alias,cams,$,name,camera,channels.1.rtspAlias
+words=shows,state,CONNECTED:Live|CONNECTING:Connecting|DISCONNECTED:Offline|*:Unknown
+
+# The stream itself: video only, H.264 or H.265, decoded by Windows. The
+# camera's stream has to be switched on in Protect (its RTSP setting);
+# WinEx does not switch it on, since that would change the console.
+stream=rtsps://{device:console}:7441/{net:alias}
+
+text=20,222,12,left,semibold,white,{net:label}
+text=376,223,10,right,regular,option:tint,{net:shows}
+text=20,24,11,left,regular,option:tint,{net:status}
+click=options
