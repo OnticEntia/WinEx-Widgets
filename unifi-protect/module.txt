@@ -1,0 +1,39 @@
+format=5
+name=UniFi Protect
+kind=widget
+author=WinEx
+version=1.0
+description=Cameras connected, read from your own UniFi Protect console. Read-only: it only ever asks, never changes anything. Ctrl+click it for its options.
+entry=protect.hlsl
+size=300x150
+anchor=top-right
+offset=40,950
+
+# The console is a device on your own network: you type its address, and
+# WinEx asks it nothing until you have trusted the certificate it shows
+# (Library, Widgets, Online access).
+option=console,device,Console address,
+# Made in the console under Settings, Control Plane, Integrations. A key
+# from a view-only account cannot change anything, whoever holds it.
+option=key,secret,API key,
+option=tint,colour,Rim and ring,accent
+option=number,colour,Number colour,highlight
+option=alert,colour,When a camera is offline,#FFB020
+option=glass,slider,Glass,0.74,0,1
+
+# The key goes to the console and nowhere else.
+header=console,X-API-KEY,{secret:key}
+header=console,Accept,application/json
+
+# The answer is a list of cameras; `$` is that whole list.
+fetch=cams,60s,https://{device:console}/proxy/protect/integration/v1/cameras
+value=total,cams,$,count,6
+value=up,cams,$,count:state=CONNECTED,6
+
+text=20,14,11,left,semibold,option:tint,PROTECT
+text=62,64,28,center,light,option:number,{net:up}
+text=62,98,11,center,regular,dim,of {net:total}
+text=128,40,40,left,light,option:number,{net:total}
+text=130,92,12,left,regular,dim,cameras
+text=130,116,11,left,regular,option:tint,{net:status}
+click=options

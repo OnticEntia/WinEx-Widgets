@@ -1,0 +1,41 @@
+format=5
+name=UniFi Network
+kind=widget
+author=WinEx
+version=1.0
+description=Devices online and clients connected, read from your own UniFi console. Read-only: it only ever asks, never changes anything. Ctrl+click it for its options.
+entry=network.hlsl
+size=300x150
+anchor=top-right
+offset=40,780
+
+# The console is a device on your own network: you type its address, and
+# WinEx asks it nothing until you have trusted the certificate it shows
+# (Library, Widgets, Online access).
+option=console,device,Console address,
+# Made in the console under Settings, Control Plane, Integrations. A key
+# from a view-only account cannot change anything, whoever holds it.
+option=key,secret,API key,
+option=tint,colour,Rim and ring,accent
+option=number,colour,Number colour,highlight
+option=alert,colour,When a device is offline,#FFB020
+option=glass,slider,Glass,0.74,0,1
+
+# The key goes to the console and nowhere else.
+header=console,X-API-KEY,{secret:key}
+header=console,Accept,application/json
+fetch=sites,1h,https://{device:console}/proxy/network/integration/v1/sites?limit=1
+value=site,sites,data.0.id,text,default
+fetch=devs,60s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices?limit=200
+value=devices,devs,totalCount,number:0,12
+value=up,devs,data,count:state=ONLINE,11
+fetch=clients,60s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/clients?limit=1
+value=clients,clients,totalCount,number:0,37
+
+text=20,14,11,left,semibold,option:tint,NETWORK
+text=62,64,28,center,light,option:number,{net:up}
+text=62,98,11,center,regular,dim,of {net:devices}
+text=128,40,40,left,light,option:number,{net:clients}
+text=130,92,12,left,regular,dim,clients connected
+text=130,116,11,left,regular,option:tint,{net:status}
+click=options
