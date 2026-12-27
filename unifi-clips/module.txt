@@ -1,8 +1,8 @@
-format=14
+format=15
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.11
+version=1.12
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -33,6 +33,11 @@ suite=unifi-protect,UniFi Protect
 shared=console,user,pass
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The console says on its own when an event begins, changes or ends: the
+# events are then read at once instead of at the next look. Only listened
+# to; nothing is sent, and what is said is not kept.
+wake=now|hot,wss://{device:console}/proxy/protect/ws/updates,"modelKey":"event"
 
 # The cameras, to choose one from, with the zones of the one chosen.
 fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
@@ -80,7 +85,7 @@ stream=rtsps://{device:console}:7441/{net:alias}
 # The latest events, newest first, narrowed to those that are over (a clip
 # needs an end) and fit what was chosen. The first left is the one shown
 # whenever nothing is live.
-fetch=ev,20s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100&cameras={net:camid?}
+fetch=ev,5s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100&cameras={net:camid?}
 where=ev,$,end,set
 where=ev,$,camera,is,{net:camid}
 where=ev,$,type+smartDetectTypes,has,{opt:show}
