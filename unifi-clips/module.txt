@@ -1,8 +1,8 @@
-format=13
+format=14
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.9
+version=1.10
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -47,7 +47,7 @@ value=qzoneid,cams,name={opt:camera}.smartDetectZones.name={opt:qzone}.id,number
 
 # An event that fits and is still going on: its camera is shown live.
 # Asked every few seconds, since events are short.
-fetch=now,5s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+fetch=now,5s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20&cameras={net:camid?}
 where=now,$,end,unset
 where=now,$,start,within,10
 where=now,$,camera,is,{net:camid}
@@ -59,7 +59,7 @@ value=livekind,now,0.smartDetectTypes.0|0.type,text
 
 # What to call for attention for: a fresh event that is shown here and
 # also fits the three alert choices.
-fetch=hot,10s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+fetch=hot,10s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20&cameras={net:camid?}
 where=hot,$,start,within,2
 where=hot,$,camera,is,{net:camid}
 where=hot,$,type+smartDetectTypes,has,{opt:show}
@@ -80,7 +80,7 @@ stream=rtsps://{device:console}:7441/{net:alias}
 # The latest events, newest first, narrowed to those that are over (a clip
 # needs an end) and fit what was chosen. The first left is the one shown
 # whenever nothing is live.
-fetch=ev,20s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+fetch=ev,20s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100&cameras={net:camid?}
 where=ev,$,end,set
 where=ev,$,camera,is,{net:camid}
 where=ev,$,type+smartDetectTypes,has,{opt:show}

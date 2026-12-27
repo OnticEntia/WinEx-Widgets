@@ -1,8 +1,8 @@
-format=13
+format=14
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.4
+version=1.5
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -52,7 +52,7 @@ value=n4,cams,id={net:c4}.name,text,Back Left
 value=n5,cams,id={net:c5}.name,text,Front Left
 
 # The latest events, newest first, narrowed to what was chosen.
-fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100&cameras={net:camid?}
 where=ev,$,camera,is,{net:camid}
 where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
 where=ev,$,type+smartDetectTypes,among,{opt:show}|*:{opt:other}
@@ -82,7 +82,7 @@ value=c5,ev,5.camera,text
 words=k5,w5,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
 # What to call for attention for: an event of the last two minutes that
 # is shown here and also fits the three alert choices.
-fetch=fresh,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+fetch=fresh,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20&cameras={net:camid?}
 where=fresh,$,start,within,2
 where=fresh,$,camera,is,{net:camid}
 where=fresh,$,metadata.zonesStatus.{net:zoneid}.status,not,none
