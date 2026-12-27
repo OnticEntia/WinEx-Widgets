@@ -1,8 +1,8 @@
-format=14
+format=15
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.5
+version=1.6
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -33,6 +33,11 @@ suite=unifi-protect,UniFi Protect
 shared=console,user,pass
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The console says on its own when an event begins, changes or ends: the
+# events are then read at once instead of at the next look. Only listened
+# to; nothing is sent, and what is said is not kept.
+wake=ev|fresh,wss://{device:console}/proxy/protect/ws/updates,"modelKey":"event"
 
 # The cameras: to choose one from, and for the names beside the events.
 fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
