@@ -2,7 +2,7 @@ format=15
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.9
+version=1.10
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -19,7 +19,7 @@ option=camera,text,Camera,
 option=zone,text,Zone,
 # The kinds of event listed, each with its own switch.
 option=show,several,Show,motion|person|vehicle|animal|package|ring,motion|person|vehicle|animal|package|ring
-option=other,toggle,Everything else,on
+option=other,toggle,Other kinds (app access and such),off
 # What it calls for attention for, among what it shows: any of the kinds,
 # only in one zone, never in another.
 option=alerton,several,Alert for,person|ring,motion|person|vehicle|animal|package|ring
