@@ -1,8 +1,8 @@
-format=12
+format=13
 name=UniFi Sensor
 kind=widget
 author=WinEx
-version=1.4
+version=1.5
 description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. Past the warning levels set for the sensor in Protect, or with a leak, the card changes colour and sends a pulse across the desktop. Add another from the Library for a second sensor. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=sensor.hlsl
@@ -83,10 +83,12 @@ text=124,124,11,left,regular,dim?net:co2,CO2 {net:co2}
 text=16,144,10,left,regular,dim?net:batt,Battery {net:batt}%
 text=204,144,10,right,regular,dim?net:moved,moved {net:moved}
 
-# When it calls for attention. The first that holds gives the colour. A
+# When it calls for attention, and how serious that is (a warning, unless
+# it says info or urgent); what each level looks and sounds like is set
+# in Personalize, under Alerts. The first that holds gives the colour. A
 # warning level counts only while it is switched on in Protect.
-alert=leak,red,30s,net:leak
+alert=leak,urgent,red,30s,net:leak
 alert=temperature,amber,60s,net:ton=1&net:temp>=net:thi|net:ton=1&net:temp<=net:tlo
 alert=humidity,amber,60s,net:hon=1&net:hum>=net:hhi|net:hon=1&net:hum<=net:hlo
-alert=light,yellow,60s,net:lon=1&net:lux>=net:lhi|net:lon=1&net:lux<=net:llo
+alert=light,info,yellow,60s,net:lon=1&net:lux>=net:lhi|net:lon=1&net:lux<=net:llo
 click=options

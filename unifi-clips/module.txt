@@ -1,8 +1,8 @@
-format=12
+format=13
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.6
+version=1.7
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -90,5 +90,5 @@ text=20,36,11,left,regular,option:tint,{net:status}
 # It calls for attention once for each event: a ring of the doorbell, or a
 # person seen. (Mute it under Access in the widget's own window.)
 alert=doorbell,blue,once:net:liveid,net:ringing
-alert=person,option:tint,once:net:liveid,net:someone
+alert=person,info,option:tint,once:net:liveid,net:someone
 click=options

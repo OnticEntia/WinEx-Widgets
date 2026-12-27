@@ -1,8 +1,8 @@
-format=12
+format=13
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.2
+version=1.3
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -112,5 +112,5 @@ text=324,181,11,right,regular,option:tint?net:w5,{net:n5}
 # It calls for attention once for each event: a ring of the doorbell, or a
 # person seen. (Mute it under Access in the widget's own window.)
 alert=doorbell,blue,once:net:hot,net:ringing
-alert=person,option:tint,once:net:hot,net:someone
+alert=person,info,option:tint,once:net:hot,net:someone
 click=options
