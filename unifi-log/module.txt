@@ -1,8 +1,8 @@
-format=15
+format=16
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.10
+version=1.11
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -61,28 +61,32 @@ fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DE
 where=ev,$,camera,is,{net:camid}
 where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
 where=ev,$,type+smartDetectTypes,among,{opt:show}|*:{opt:other}
-value=w0,ev,0.smartDetectTypes.0|0.type,text,person
-value=t0,ev,0.start,time,1781706720000
+# Protect files what it sees within a few seconds under one event: each
+# thing seen gets a row of its own, if it is of a kind that is shown.
+where=ev,$,metadata.detectedThumbnails,spread
+where=ev,$,each.type,among,{opt:show}|*:on
+value=w0,ev,0.each.type|0.smartDetectTypes.0|0.type,text,person
+value=t0,ev,0.each.clockBestWall|0.start,time,1781706720000
 value=c0,ev,0.camera,text
 words=k0,w0,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
-value=w1,ev,1.smartDetectTypes.0|1.type,text,motion
-value=t1,ev,1.start,time,1781706300000
+value=w1,ev,1.each.type|1.smartDetectTypes.0|1.type,text,motion
+value=t1,ev,1.each.clockBestWall|1.start,time,1781706300000
 value=c1,ev,1.camera,text
 words=k1,w1,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
-value=w2,ev,2.smartDetectTypes.0|2.type,text,vehicle
-value=t2,ev,2.start,time,1781705880000
+value=w2,ev,2.each.type|2.smartDetectTypes.0|2.type,text,vehicle
+value=t2,ev,2.each.clockBestWall|2.start,time,1781705880000
 value=c2,ev,2.camera,text
 words=k2,w2,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
-value=w3,ev,3.smartDetectTypes.0|3.type,text,person
-value=t3,ev,3.start,time,1781705460000
+value=w3,ev,3.each.type|3.smartDetectTypes.0|3.type,text,person
+value=t3,ev,3.each.clockBestWall|3.start,time,1781705460000
 value=c3,ev,3.camera,text
 words=k3,w3,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
-value=w4,ev,4.smartDetectTypes.0|4.type,text,motion
-value=t4,ev,4.start,time,1781705040000
+value=w4,ev,4.each.type|4.smartDetectTypes.0|4.type,text,motion
+value=t4,ev,4.each.clockBestWall|4.start,time,1781705040000
 value=c4,ev,4.camera,text
 words=k4,w4,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
-value=w5,ev,5.smartDetectTypes.0|5.type,text,ring
-value=t5,ev,5.start,time,1781704620000
+value=w5,ev,5.each.type|5.smartDetectTypes.0|5.type,text,ring
+value=t5,ev,5.each.clockBestWall|5.start,time,1781704620000
 value=c5,ev,5.camera,text
 words=k5,w5,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|smartDetectLoiterZone:Loitering|access:App access|disconnect:Disconnected|connect:Connected|offline:Offline|reboot:Restarted|update:Updated|fwUpdate:Firmware update|provision:Set up|deviceAdopted:Adopted|deviceUnadopted:Removed|recordingModeChanged:Recording mode|videoExported:Video exported|poorConnection:Poor connection|cameraPowerCycling:Power cycle|sensorMotion:Sensor motion|sensorOpened:Opened|sensorClosed:Closed|sensorAlarm:Alarm|sensorExtremeValues:Sensor warning|sensorWaterLeak:Water leak|sensorBatteryLow:Battery low|*:Event
 # What to call for attention for: an event of the last two minutes that
@@ -103,18 +107,18 @@ words=ringing,hotkind,ring:yes|*:
 # vehicle ("white suv").
 # (Read last: only the first 32 values reach the shader, and these are
 # for the text.)
-value=a0,ev,0.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v0,ev,0.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
-value=a1,ev,1.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v1,ev,1.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
-value=a2,ev,2.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v2,ev,2.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
-value=a3,ev,3.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v3,ev,3.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
-value=a4,ev,4.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v4,ev,4.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
-value=a5,ev,5.metadata.detectedThumbnails.0.attributes.color.val,text
-value=v5,ev,5.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
+value=a0,ev,0.each.attributes.color.val,text
+value=v0,ev,0.each.attributes.vehicleType.val,text
+value=a1,ev,1.each.attributes.color.val,text
+value=v1,ev,1.each.attributes.vehicleType.val,text
+value=a2,ev,2.each.attributes.color.val,text
+value=v2,ev,2.each.attributes.vehicleType.val,text
+value=a3,ev,3.each.attributes.color.val,text
+value=v3,ev,3.each.attributes.vehicleType.val,text
+value=a4,ev,4.each.attributes.color.val,text
+value=v4,ev,4.each.attributes.vehicleType.val,text
+value=a5,ev,5.each.attributes.color.val,text
+value=v5,ev,5.each.attributes.vehicleType.val,text
 
 text=16,12,11,left,semibold,option:tint,Protect events
 text=324,12,10,right,regular,option:tint,{net:status}
