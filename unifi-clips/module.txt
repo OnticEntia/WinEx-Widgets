@@ -2,7 +2,7 @@ format=13
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.7
+version=1.8
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -20,6 +20,11 @@ option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
 # How often an event's clip is played before the widget waits again. A
 # new event takes over at once.
 option=replays,choice,Replays of a clip,3,1|2|3|5|10|always
+# What it calls for attention for, among what it shows: a kind, only in
+# one zone, never in another.
+option=alerton,choice,Alert for,person,any|person|vehicle|animal|ring|none
+option=azone,text,Alert only in zone,
+option=qzone,text,No alerts in zone,
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -35,6 +40,10 @@ list=camera,cams,$,name,Any camera
 list=zone,cams,name={opt:camera}.smartDetectZones,name,Any zone
 value=camid,cams,name={opt:camera}.id,text
 value=zoneid,cams,name={opt:camera}.smartDetectZones.name={opt:zone}.id,number:0
+list=azone,cams,name={opt:camera}.smartDetectZones,name,Any zone
+list=qzone,cams,name={opt:camera}.smartDetectZones,name,No zone
+value=azoneid,cams,name={opt:camera}.smartDetectZones.name={opt:azone}.id,number:0
+value=qzoneid,cams,name={opt:camera}.smartDetectZones.name={opt:qzone}.id,number:0
 
 # An event that fits and is still going on: its camera is shown live.
 # Asked every few seconds, since events are short.
@@ -47,8 +56,20 @@ where=now,$,metadata.zonesStatus.{net:zoneid}.status,not,none
 value=livecam,now,0.camera,text
 value=liveid,now,0.id,text
 value=livekind,now,0.smartDetectTypes.0|0.type,text
-words=ringing,livekind,ring:yes|*:
-words=someone,livekind,person:yes|*:
+
+# What to call for attention for: a fresh event that is shown here and
+# also fits the three alert choices.
+fetch=hot,10s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
+where=hot,$,start,within,2
+where=hot,$,camera,is,{net:camid}
+where=hot,$,type+smartDetectTypes,has,{opt:show}
+where=hot,$,metadata.zonesStatus.{net:zoneid}.status,not,none
+where=hot,$,type+smartDetectTypes,has,{opt:alerton}
+where=hot,$,metadata.zonesStatus.{net:azoneid}.status,not,none
+where=hot,$,metadata.zonesStatus.{net:qzoneid}.status,maybe,none
+value=hotid,hot,0.id,text
+value=hottype,hot,0.type,text
+words=ringing,hottype,ring:yes|*:
 # That camera's name and the name of its medium stream, which is a pass to
 # the stream and so kept in memory only.
 fetch=live,60s,https://{device:console}/proxy/protect/api/cameras/{net:livecam}
@@ -87,8 +108,8 @@ text=200,196,12,center,regular,dim?!net:picture&!net:livecam,Waiting for activit
 text=380,220,11,right,semibold,white?net:livecam,LIVE
 text=20,36,11,left,regular,option:tint,{net:status}
 
-# It calls for attention once for each event: a ring of the doorbell, or a
-# person seen. (Mute it under Access in the widget's own window.)
-alert=doorbell,blue,once:net:liveid,net:ringing
-alert=person,info,option:tint,once:net:liveid,net:someone
+# It calls for attention once for each event that fits "Alert for" and the
+# two zones. (Louder, quieter or silent: Access, in the widget's window.)
+alert=doorbell,blue,once:net:hotid,net:ringing
+alert=activity,option:tint,once:net:hotid,net:hotid&!net:ringing
 click=options
