@@ -2,7 +2,7 @@ format=14
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.10
+version=1.11
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -46,8 +46,8 @@ value=azoneid,cams,name={opt:camera}.smartDetectZones.name={opt:azone}.id,number
 value=qzoneid,cams,name={opt:camera}.smartDetectZones.name={opt:qzone}.id,number:0
 
 # An event that fits and is still going on: its camera is shown live.
-# Asked every few seconds, since events are short.
-fetch=now,5s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20&cameras={net:camid?}
+# Asked every two seconds, since events are short (some last only seven).
+fetch=now,2s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20&cameras={net:camid?}
 where=now,$,end,unset
 where=now,$,start,within,10
 where=now,$,camera,is,{net:camid}
@@ -91,7 +91,7 @@ value=start,ev,0.start,time,1781706720000
 value=end,ev,0.end,number:0
 value=type,ev,0.type,text,smartDetectZone
 value=smart,ev,0.smartDetectTypes.0,text,person
-words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
+words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartDetectLoiterZone:Loitering|smartAudioDetect:Sound|*:Event
 
 fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
 value=name,camera,name,text,Front door
