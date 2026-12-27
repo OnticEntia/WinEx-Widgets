@@ -2,7 +2,7 @@ format=13
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.8
+version=1.9
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -20,9 +20,9 @@ option=show,choice,Show,any,any|motion|person|vehicle|animal|ring
 # How often an event's clip is played before the widget waits again. A
 # new event takes over at once.
 option=replays,choice,Replays of a clip,3,1|2|3|5|10|always
-# What it calls for attention for, among what it shows: a kind, only in
-# one zone, never in another.
-option=alerton,choice,Alert for,person,any|person|vehicle|animal|ring|none
+# What it calls for attention for, among what it shows: any of the kinds,
+# only in one zone, never in another.
+option=alerton,several,Alert for,person,motion|person|vehicle|animal|package|ring
 option=azone,text,Alert only in zone,
 option=qzone,text,No alerts in zone,
 option=tint,colour,Rim and labels,accent
@@ -64,7 +64,7 @@ where=hot,$,start,within,2
 where=hot,$,camera,is,{net:camid}
 where=hot,$,type+smartDetectTypes,has,{opt:show}
 where=hot,$,metadata.zonesStatus.{net:zoneid}.status,not,none
-where=hot,$,type+smartDetectTypes,has,{opt:alerton}
+where=hot,$,type+smartDetectTypes,among,{opt:alerton}|*:off
 where=hot,$,metadata.zonesStatus.{net:azoneid}.status,not,none
 where=hot,$,metadata.zonesStatus.{net:qzoneid}.status,maybe,none
 value=hotid,hot,0.id,text

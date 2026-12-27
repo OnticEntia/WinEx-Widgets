@@ -2,7 +2,7 @@ format=13
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.3
+version=1.4
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -18,13 +18,13 @@ option=camera,text,Camera,
 # A zone of the camera chosen (so choose a camera first).
 option=zone,text,Zone,
 # The kinds of event listed, each with its own switch.
-option=motion,toggle,Motion,on
-option=person,toggle,People,on
-option=vehicle,toggle,Vehicles,on
-option=animal,toggle,Animals,on
-option=package,toggle,Packages,on
-option=ring,toggle,Doorbell,on
+option=show,several,Show,motion|person|vehicle|animal|package|ring,motion|person|vehicle|animal|package|ring
 option=other,toggle,Everything else,on
+# What it calls for attention for, among what it shows: any of the kinds,
+# only in one zone, never in another.
+option=alerton,several,Alert for,person|ring,motion|person|vehicle|animal|package|ring
+option=azone,text,Alert only in zone,
+option=qzone,text,No alerts in zone,
 option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 
@@ -40,6 +40,10 @@ list=camera,cams,$,name,Any camera
 list=zone,cams,name={opt:camera}.smartDetectZones,name,Any zone
 value=camid,cams,name={opt:camera}.id,text
 value=zoneid,cams,name={opt:camera}.smartDetectZones.name={opt:zone}.id,number:0
+list=azone,cams,name={opt:camera}.smartDetectZones,name,Any zone
+list=qzone,cams,name={opt:camera}.smartDetectZones,name,No zone
+value=azoneid,cams,name={opt:camera}.smartDetectZones.name={opt:azone}.id,number:0
+value=qzoneid,cams,name={opt:camera}.smartDetectZones.name={opt:qzone}.id,number:0
 value=n0,cams,id={net:c0}.name,text,Front Right
 value=n1,cams,id={net:c1}.name,text,Back Left
 value=n2,cams,id={net:c2}.name,text,Front Right
@@ -51,7 +55,7 @@ value=n5,cams,id={net:c5}.name,text,Front Left
 fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
 where=ev,$,camera,is,{net:camid}
 where=ev,$,metadata.zonesStatus.{net:zoneid}.status,not,none
-where=ev,$,type+smartDetectTypes,among,motion:{opt:motion}|person:{opt:person}|vehicle:{opt:vehicle}|animal:{opt:animal}|package:{opt:package}|ring:{opt:ring}|*:{opt:other}
+where=ev,$,type+smartDetectTypes,among,{opt:show}|*:{opt:other}
 value=w0,ev,0.smartDetectTypes.0|0.type,text,person
 value=t0,ev,0.start,time,1781706720000
 value=c0,ev,0.camera,text
@@ -76,16 +80,19 @@ value=w5,ev,5.smartDetectTypes.0|5.type,text,ring
 value=t5,ev,5.start,time,1781704620000
 value=c5,ev,5.camera,text
 words=k5,w5,person:Person|vehicle:Vehicle|animal:Animal|package:Package|licensePlate:Plate|face:Face|motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartAudioDetect:Sound|*:Event
-# A doorbell ring or a person in the last two minutes, for the alerts
-# below; each only while its kind is switched on above.
+# What to call for attention for: an event of the last two minutes that
+# is shown here and also fits the three alert choices.
 fetch=fresh,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=20
 where=fresh,$,start,within,2
 where=fresh,$,camera,is,{net:camid}
-where=fresh,$,type+smartDetectTypes,among,person:{opt:person}|ring:{opt:ring}|*:off
+where=fresh,$,metadata.zonesStatus.{net:zoneid}.status,not,none
+where=fresh,$,type+smartDetectTypes,among,{opt:show}|*:{opt:other}
+where=fresh,$,type+smartDetectTypes,among,{opt:alerton}|*:off
+where=fresh,$,metadata.zonesStatus.{net:azoneid}.status,not,none
+where=fresh,$,metadata.zonesStatus.{net:qzoneid}.status,maybe,none
 value=hot,fresh,0.id,text
-value=hotkind,fresh,0.smartDetectTypes.0|0.type,text
+value=hotkind,fresh,0.type,text
 words=ringing,hotkind,ring:yes|*:
-words=someone,hotkind,person:yes|*:
 
 text=16,12,11,left,semibold,option:tint,Protect events
 text=324,12,10,right,regular,option:tint,{net:status}
@@ -109,8 +116,8 @@ text=30,181,11,left,regular,dim?net:w5,{net:t5}
 text=96,181,11,left,semibold,white?net:w5,{net:k5}
 text=324,181,11,right,regular,option:tint?net:w5,{net:n5}
 
-# It calls for attention once for each event: a ring of the doorbell, or a
-# person seen. (Mute it under Access in the widget's own window.)
+# It calls for attention once for each event that fits "Alert for" and the
+# two zones. (Louder, quieter or silent: Access, in the widget's window.)
 alert=doorbell,blue,once:net:hot,net:ringing
-alert=person,info,option:tint,once:net:hot,net:someone
+alert=activity,option:tint,once:net:hot,net:hot&!net:ringing
 click=options
