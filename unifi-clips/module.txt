@@ -2,7 +2,7 @@ format=15
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.12
+version=1.13
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -96,6 +96,9 @@ value=start,ev,0.start,time,1781706720000
 value=end,ev,0.end,number:0
 value=type,ev,0.type,text,smartDetectZone
 value=smart,ev,0.smartDetectTypes.0,text,person
+# What Protect made out of it, where it says ("white suv").
+value=colour,ev,0.metadata.detectedThumbnails.0.attributes.color.val,text
+value=vtype,ev,0.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
 words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartDetectLoiterZone:Loitering|smartAudioDetect:Sound|*:Event
 
 fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
@@ -108,7 +111,7 @@ clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={ne
 
 text=20,220,12,left,semibold,white?net:picture&!net:livecam,{net:name}
 text=20,220,12,left,semibold,white?net:livecam,{net:livename}
-text=380,221,10,right,regular,white?net:picture&!net:livecam,{net:kind} {net:smart} {net:start}
+text=380,221,10,right,regular,white?net:picture&!net:livecam,{net:kind} {net:smart} {net:colour} {net:vtype} {net:start}
 text=200,196,12,center,regular,dim?!net:picture&!net:livecam,Waiting for activity
 text=380,220,11,right,semibold,white?net:livecam,LIVE
 text=20,36,11,left,regular,option:tint,{net:status}
