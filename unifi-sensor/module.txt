@@ -1,8 +1,8 @@
-format=13
+format=15
 name=UniFi Sensor
 kind=widget
 author=WinEx
-version=1.5
+version=1.6
 description=One UniFi Protect sensor: temperature, humidity, light and air quality where it measures them, a door or window's open and closed, a leak, motion, and its battery. Past the warning levels set for the sensor in Protect, or with a leak, the card changes colour and sends a pulse across the desktop. Add another from the Library for a second sensor. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=sensor.hlsl
@@ -24,6 +24,11 @@ suite=unifi-protect,UniFi Protect
 shared=console,user,pass
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The console says on its own when a sensor reads something new: it is then read at once
+# instead of at the next look. Only listened to; nothing is sent, and what
+# is said is not kept.
+wake=sensors,wss://{device:console}/proxy/protect/ws/updates,"modelKey":"sensor"
 
 fetch=sensors,30s,https://{device:console}/proxy/protect/api/sensors
 list=sensor,sensors,$,name

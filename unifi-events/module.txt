@@ -1,8 +1,8 @@
-format=9
+format=15
 name=UniFi Events
 kind=widget
 author=WinEx
-version=1.2
+version=1.3
 description=The latest event from your UniFi Protect console (motion, a detection, the doorbell) with its picture, camera and time. Signs in with a local account you give it; it only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=events.hlsl
@@ -28,6 +28,11 @@ shared=console,user,pass
 # Events are not in the console's key-based API, so this module signs in.
 # The user agrees to that apart from everything else.
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+
+# The console says on its own when an event begins, changes or ends: it is then read at once
+# instead of at the next look. Only listened to; nothing is sent, and what
+# is said is not kept.
+wake=ev,wss://{device:console}/proxy/protect/ws/updates,"modelKey":"event"
 
 # The newest events first.
 fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=10
