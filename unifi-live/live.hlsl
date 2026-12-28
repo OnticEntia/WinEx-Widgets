@@ -12,10 +12,10 @@ float4 widget(float2 uv, float2 px)
     float lit = wx_hover() * 0.35;
     color = wx_over(color, float3(0.02, 0.02, 0.03), wx_fill(card, soft) * opt_glass);
 
-    // The picture's place: 376 by 211.5, sixteen to nine, above the label.
-    float2 centre = float2(200.0, 110.0);
-    float2 half_size = float2(188.0, 98.0);
-    float frame = wx_box(q, centre, half_size, 10.0);
+    // The picture fills the card; the labels are written over it.
+    float2 centre = size * 0.5;
+    float2 half_size = size * 0.5 - 6.0;
+    float frame = wx_box(q, centre, half_size, 15.0);
     float inside = wx_fill(frame, soft);
     color = wx_over(color, float3(0.0, 0.0, 0.0), inside);
 
@@ -27,6 +27,9 @@ float4 widget(float2 uv, float2 px)
         float2 at = (q - centre) / shown + 0.5;
         float within = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
         float3 seen = wallpaper.SampleLevel(wallpaper_sampler, saturate(at), 0).rgb;
+        // Shaded along the bottom so the labels stay readable on any
+        // picture.
+        seen *= 1.0 - 0.6 * smoothstep(196.0, 240.0, q.y);
         color = wx_over(color, seen, inside * within);
     }
     else
@@ -38,10 +41,12 @@ float4 widget(float2 uv, float2 px)
         color = wx_over(color, opt_tint, wx_fill(wx_circle(q, centre, 8.0), soft) * beat * inside);
     }
 
-    // A dot by the state: steady while pictures come, slow blink while not.
-    float blink = net_picture > 0.5 ? 1.0 : 0.3 + 0.3 * sin(time * 2.0);
-    float dot = wx_circle(q, float2(388.0, 229.0), 3.0);
-    color = wx_over(color, net_picture > 0.5 ? float3(1.0, 0.25, 0.2) : opt_tint, wx_fill(dot, soft) * blink);
+    // Live: a red dot before the word, lower right, pulsing.
+    if (net_picture > 0.5)
+    {
+        float dot = wx_circle(q, float2(341.0, 228.5), 4.0);
+        color = wx_over(color, float3(1.0, 0.2, 0.15), wx_fill(dot, soft) * (0.65 + 0.35 * sin(time * 4.0)));
+    }
 
     color = wx_over(color, opt_tint * (0.45 + lit), wx_stroke(frame, 1.0, soft) * 0.6);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));

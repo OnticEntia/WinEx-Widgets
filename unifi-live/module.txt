@@ -2,7 +2,7 @@ format=9
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.3
+version=1.4
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=UniFi Protect
 entry=live.hlsl
@@ -49,7 +49,8 @@ words=shows,state,CONNECTED:Live|CONNECTING:Connecting|DISCONNECTED:Offline|*:Un
 # WinEx does not switch it on, since that would change the console.
 stream=rtsps://{device:console}:7441/{net:alias}
 
-text=20,222,12,left,semibold,white,{net:label}
-text=376,223,10,right,regular,option:tint,{net:shows}
-text=20,24,11,left,regular,option:tint,{net:status}
+text=20,220,12,left,semibold,white,{net:label}
+text=380,220,11,right,semibold,white?net:picture,LIVE
+text=380,221,10,right,regular,option:tint?!net:picture,{net:shows}
+text=20,36,11,left,regular,option:tint,{net:status}
 click=options
