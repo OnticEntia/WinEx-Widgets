@@ -21,14 +21,19 @@ winex --fetch
   runs on the graphics card, where it can draw but cannot read files,
   use the network or touch other programs.
 - Nothing goes online until you allow that module, and then WinEx asks
-  only the sites its manifest names. An update that names a different
-  site has to ask again.
+  only the sites its manifest names. An update that changes whom the
+  module reaches, or what it asks of them, has to ask again.
 - A module that reads a device on your own network (the UniFi widgets)
   cannot name the device itself: you type its address. Nothing is sent
   to it until you have trusted the certificate it shows, and a module
   that signs in is asked about separately from one that only reads.
 - A key or password you give a module is stored encrypted for your
   Windows account and is never shown again.
+- WinEx keeps where each module was installed from, and goes by that,
+  not by what a manifest says. A module that is not from the official
+  collections is marked **Not official** or **Local** in the Library,
+  and says so again when it asks to go online. Another collection never
+  replaces a module that came from this one.
 
 Collections hosted elsewhere are not checked by the owner of this one.
 A module can be read before you install it: its manifest says in plain
@@ -38,26 +43,21 @@ text which sites it asks and what it sends them.
 
 How a module is written is in [MODULES.md](MODULES.md).
 
-Point WinEx at your checkout, so that fetching reads these folders as
-they are:
-
-```powershell
-winex --set widgets_source "D:\path\to\this\folder"
-winex --fetch
-```
-
-When you are done, set it back to this collection's address:
-
-```powershell
-winex --set widgets_source https://raw.githubusercontent.com/OnticEntia/WinEx-Widgets/main
-```
-
-Or install one folder directly while you work on it, which needs no
-setting changed:
+To try a change, install the folder you are working on over the
+installed module:
 
 ```powershell
 winex --install .\<id> --replace
 ```
+
+That makes it a local module: it is marked **Local**, it starts without
+the options, online approval and trusted devices kept for the official
+one, and fetching no longer updates it. To get the official one back,
+delete its folder in `%APPDATA%\WinEx\modules` and run `winex --fetch`.
+
+Fetching from a checkout of this repository does not do this. WinEx
+counts a checkout as another collection, and skips every module that is
+installed from the official one.
 
 ## Hosting your own collection
 
@@ -91,9 +91,10 @@ them, as this repository is. Anyone can keep one.
    winex --online trust <id> <device>
    ```
 
-4. Put your own name in the manifest's `author=`. WinEx updates an
-   installed module only from a collection that lists the same author,
-   so a module under your name is never replaced by this collection's.
+4. Put your own name in the manifest's `author=`, and give your modules
+   ids of their own. WinEx updates a module only from the collection it
+   was installed from, whatever `author=` says, so an id someone already
+   has from another collection is skipped when they fetch yours.
 
 5. Put the module folders in one folder and write its index, which also
    checks every module:
@@ -111,6 +112,8 @@ Someone who wants your modules fetches them by naming that address:
 ```powershell
 winex --fetch https://example.com/widgets
 ```
+
+WinEx marks them **Not official** and names your address on their cards.
 
 ## Publishing here
 

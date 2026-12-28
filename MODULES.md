@@ -91,6 +91,36 @@ two repositories of their own, one of widgets and one of wallpapers (see
 installed modules all sit side by side in the folder above, and a
 module's `kind` says which it is.
 
+**Where a module came from.** A manifest says who made the module
+(`author=`), and can say anything. Where it was installed *from* is what
+WinEx saw, and WinEx keeps it itself, outside the module folders where no
+module can write it: `%APPDATA%\WinEx\sources.txt`, one line a module.
+
+```
+clock=official:widgets
+embers=official:wallpapers
+their-clock=collection:https://example.com/widgets
+mything=local
+```
+
+| Source | Is |
+| --- | --- |
+| `official:widgets`, `official:wallpapers` | Fetched from one of the two official collections: the two addresses WinEx is built with, and nothing else. |
+| `collection:<address or folder>` | Fetched from any other collection, by the address or folder it was named with. A fork, another branch or a checkout of an official collection is another collection. |
+| `local` | Installed by hand on this computer: `--install` of a package or a folder, **Install package** in the Library, or `--new-module`. |
+| *(no line)* | Installed by a WinEx from before sources were kept. |
+
+It decides three things, each described where it applies: a collection only
+ever replaces the modules that came from it ([Collections](#collections)),
+a suite is shared only by modules of one source
+([Suites](#suites-and-things-to-pick-from)), and the user is told when a
+module is not from the official collections. Such a module carries a mark
+on its Library card (**Not official** or **Local**), its card names the
+source before the author and description, and the question that lets it go
+online or sign in says "Not from the official collections: *source*" above
+what it asks for. `winex --modules` and `winex --online` say the same.
+Nothing a module's files say changes any of this.
+
 ## The manifest: module.txt
 
 One `key=value` per line. Lines starting with `#` are comments.
@@ -418,12 +448,20 @@ iVBORw0KGgoAAAANSUhEUgAA...
 Installing checks everything before writing anything, writes to a
 temporary folder and moves it into place in one step.
 
+A module installed this way is a **local** one, whoever its manifest says
+made it: it is marked **Local** in the Library, and no collection will
+replace it afterwards. Installing over a module that is already there
+takes `--replace`, as before; if the one replaced came from somewhere
+else (a collection), the new module starts with nothing that was kept
+under that id: not the options set for it, not its online approval, not
+the devices trusted for it.
+
 ## Commands
 
 | Command | Does |
 | --- | --- |
-| `winex --modules` | Lists installed modules, their state and folders, and what is wrong with broken ones. |
-| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates ones installed from another version. The Library offers the same as a button. |
+| `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
+| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates the ones that came from that same collection. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
 | `winex --index <folder>` | Writes the `index.txt` of a collection from the modules in it. |
 | `winex --library` | Opens the Library. |
 | `winex --new-module <background\|widget> <id>` | Creates a working module to edit. |
@@ -465,12 +503,62 @@ winex --set widgets_source D:\work\widgets # work from your own checkout
 ```
 
 Fetching installs the modules that are missing here and updates the ones
-installed from another version of the collection's. A module you have
-made your own (another `author`) is left alone. Nothing is fetched until
-you ask: with the command, or with **Get modules** in the Library.
+that came from that same collection, when the collection's `version` of
+one is another than the installed one. A module that was installed from
+anywhere else is left alone, whatever its `author`. Nothing is fetched
+until you ask: with the command, or with **Get modules** in the Library.
 
 What is fetched is checked exactly as a package is before it is
 installed, and holds the same: text and pictures, no program code.
+
+### Whose module it is
+
+Every module is installed as from the collection it was fetched from (see
+[Where modules live](#where-modules-live)), and **a collection only ever
+replaces modules that came from it**. This goes by the source WinEx kept,
+never by what an index or a manifest says: a collection that lists the id
+of a module from another source, with the same `author` or any other,
+does not get to replace it.
+
+```
+> winex --fetch https://example.com/widgets
+installed their-clock (Their clock, widget)
+clock: skipped, it is installed from the official widgets collection
+```
+
+- A skipped module is left exactly as it is and is named with the reason,
+  on the command line and in the Library's footer. Skipping is not a
+  failure: the rest of the collection is installed.
+- The **official collections** are the two addresses WinEx is built with.
+  Naming one of those addresses is fetching the official collection.
+  Anything else is another collection, including a collection a setting
+  points at: a fork, another branch, or a checkout of an official one in a
+  folder. Its modules are marked **Not official** and named by that
+  address or folder.
+- It goes both ways: the official collections do not replace a module that
+  came from another collection or was installed by hand, even under an id
+  of their own. To get the official one, remove the module's folder and
+  fetch again.
+- The two official collections are two sources as well: neither replaces
+  a module of the other.
+- An id that passes to another source starts with nothing. If a module's
+  folder was removed and a different source then installs a module under
+  the same id, what was kept for that id (its options, its online
+  approval, the devices trusted for it) is dropped first.
+- To work on a module of a collection you host, fetch it into a WinEx that
+  does not have the official one of that id, or install your copy over it
+  by hand: `winex --install <folder> --replace`, which makes it a local
+  module.
+
+**Modules from before sources were kept** have no source. The official
+collections take such a module over on the next fetch, with nothing for
+the user to do: if it is theirs by the old rule (the same `author`), it is
+fetched and installed anew once, whatever its version, and is an official
+module from then on. Its options, its online approval and its trusted
+devices are kept. No other collection can take it over: it is skipped
+("installed before WinEx kept where modules come from"). Until then it is
+treated as it always was: no mark, and it shares its suite with the
+official modules.
 
 ### The index
 
@@ -540,10 +628,34 @@ answer is Allow. "Don't allow" is remembered too, so the question is not
 repeated. Clicking the lit globe takes the permission back and forgets
 what was read. The **Online access** button under the Widgets tab lists
 every widget that names sites as allowed, denied or not asked, and each
-answer can be switched or removed there. The permission is for that exact list of sites: an
-update that names a different site has to ask again. `winex --online` lists
+answer can be switched or removed there. `winex --online` lists
 the modules that go online; `winex --online allow|revoke|fetch <id>` does
-the same from a command line.
+the same from a command line. A module that is not from the official
+collections says so in the question, above what it asks for: "Not from
+the official collections: *source*" (see
+[Where modules live](#where-modules-live)).
+
+**What the permission is for.** It is for whom the module reaches *and*
+what it asks of them. An update is asked about again if it changes any
+of:
+
+- the sites it names, the devices it asks, or whether it signs in, plays
+  a stream, listens to a feed or joins a suite;
+- the address of any `fetch`, `image` or `clip`, in any part: the path,
+  the query, the options and values put into it;
+- any `header`: its target, its name or its value;
+- the `signin` path or any field it posts;
+- the `stream` address, or the path of a `wake` or `marks` feed;
+- where a value comes from (its fetch and its path) if that value is put
+  into an address with `{net:key}`.
+
+It is not asked about again for what changes nothing that leaves the
+computer: how often something is asked (`every`), values that are only
+shown, `map` and `words`, text lines, samples, the shader, or the order of
+the lines. A permission given by an earlier WinEx, which kept only the
+sites, holds for the module as it is when this WinEx first sees it, and
+covers all of the above from then on. Editing those lines of an installed
+module of your own asks again too: `winex --online allow <id>`.
 
 **In text lines:** `{net:key}` for a value or a map, and `{net:status}`,
 which is empty while the reading is live and otherwise says why not: `Not
@@ -561,6 +673,15 @@ before the values arrive.
 - HTTPS GET only, to the sites allowed, without following redirects.
 - No cookies and no sign-in. A header is sent only if the manifest
   declares it (see [Devices on your own network](#devices-on-your-own-network)).
+- A key or password never goes to a site. A `header` for a site cannot
+  hold `{secret:key}`; a manifest that has one is refused ("a key or
+  password can only go to a device on the user's network"). A site that
+  needs a key cannot be read by a module for now.
+- What a device on the user's network said never goes to a site. A fetch
+  to a site cannot hold `{net:key}` for a value that was read from a
+  `{device:key}` fetch; a manifest that has one is refused ("what a device
+  says cannot go to a site"). Values read from a site can go on to a site,
+  and values read from a device can go back to a device.
 - An answer of at most 1 MB, read as JSON. An address of at most 800
   characters.
 - At least two seconds between requests to one site, and never more often
@@ -601,7 +722,7 @@ value=up,devs,data,count:state=ONLINE,11
 | `option=key,device,Label,` | An address the user types: a private IPv4 address (`192.168.1.1`, `10.0.0.2:8443`) or a local name (`unifi`, `nas.local`). Nothing public is accepted here, and the module cannot supply a default. |
 | `option=key,secret,Label,` | A key or token the user types or pastes. It is encrypted for the Windows user (DPAPI) before it is stored, is never shown again, never reaches a text line or the shader, and cannot be put in an address. |
 | `https://{device:key}/...` | A fetch that asks the device. `{device:key}` can only stand where the host is. |
-| `header=target,Name,value` | A header sent with every request to `target`, which is a declared site or a device option's key; up to 4. The value can hold `{secret:key}` and `{opt:key}`. Headers that steer a request (`Host`, `Cookie`, `Connection` and the like) are refused. |
+| `header=target,Name,value` | A header sent with every request to `target`, which is a declared site or a device option's key; up to 4. The value can hold `{opt:key}`, and for a device `{secret:key}`: a secret cannot be sent to a site. Headers that steer a request (`Host`, `Cookie`, `Connection` and the like) are refused. |
 | `value=key,fetch,path,count` | How many items the list at `path` has. `count:field=value` counts only the items whose `field` is that text, number, `true` or `false`. A path of `$` is the whole answer, for one that is a list itself. |
 
 | `pick=key,fetch,path,field,option,take[,sample]` | One item out of the list at `path`, chosen by the user: the item whose `field` is what the text option `option` says (case ignored), or, if the option is a number, the item at that place; with the option empty, the first. The value is that item's `take` field, as text. A name that matches nothing leaves the value empty. |
@@ -622,6 +743,12 @@ it. The collection's `unifi-camera` widget is the worked example.
 
 **Read-only.** Every request WinEx makes for a module is a GET. There is
 no way for a module to send a change to a device.
+
+**It stays on the network.** A module can read a device and a site, but
+nothing it reads from the device can be put into a request to the site,
+and the device's key or password cannot be sent to the site (see
+[Online data](#online-data)). What a device says reaches the widget's
+text and shader, and requests back to a device.
 
 **Trust.** Devices sign their own certificates, so the usual check says
 nothing. Instead, after allowing the module, the user opens **Online
@@ -710,6 +837,18 @@ list=camera,cams,$,name
   in the question and is part of what is agreed to, since a module that
   joins a suite reads its sign-in. A module that was already allowed and
   set up by itself keeps its approval: it only brings its own values.
+- **A suite is one per source.** Modules share a suite only with modules
+  that were installed from the same source (see
+  [Where modules live](#where-modules-live)). The two official collections
+  count as one source here, and modules from before sources were kept go
+  with them. A module from another collection, or a local one, that names
+  the suite of an official module gets a suite of that name of its own
+  source: none of the address, key, password or certificate trust entered
+  for the official modules reaches it, and its user enters and trusts
+  them for it separately. Modules of one third-party collection share a
+  suite among themselves the same way, and so do local modules. Nothing in
+  the manifest changes; in `module-options.txt` such a suite is kept as
+  `@suite~source.key`.
 - **`list=option,fetch,path.to.list,field`** lets a text option be picked:
   once the fetch has answered, the options window shows the option as a
   drop-down of that field of every item (up to 24 names). Until then it is
@@ -937,6 +1076,12 @@ storms. Draw one frame of it with
 ## Limits and rules
 
 - A module holds at most 32 files and 16 MB in total.
+- Where a module was installed from is kept by WinEx, not by the module.
+  A collection replaces only modules that came from it, a suite is shared
+  only within one source, and a module that is not from the official
+  collections is marked as such wherever the user decides about it.
+- An online permission covers what is asked as well as of whom; a secret
+  goes only to a device; what a device says does not go to a site.
 - Only `.txt`, `.hlsl`, `.md` and picture files are installed or packed.
   Anything else in the folder is left behind, and file names cannot
   contain folders.
