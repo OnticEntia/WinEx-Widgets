@@ -2,7 +2,7 @@ format=9
 name=UniFi Camera
 kind=widget
 author=WinEx
-version=1.4
+version=1.5
 description=A picture from one camera on your own UniFi Protect console, refreshed every few seconds. Read-only, and the picture is never saved. Ctrl+click it for its options.
 category=UniFi Protect
 entry=camera.hlsl
@@ -35,7 +35,7 @@ header=console,X-API-KEY,{secret:key}
 # The list of cameras, to find the one named; then its picture.
 fetch=cams,5m,https://{device:console}/proxy/protect/integration/v1/cameras
 pick=cam,cams,$,name,camera,id
-pick=label,cams,$,name,camera,name,Front door
+pick=label,cams,$,name,camera,name,Entrance
 pick=state,cams,$,name,camera,state,CONNECTED
 image=shot,5s,https://{device:console}/proxy/protect/integration/v1/cameras/{net:cam}/snapshot
 

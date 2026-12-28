@@ -2,7 +2,7 @@ format=16
 name=UniFi Event Log
 kind=widget
 author=WinEx
-version=1.11
+version=1.12
 description=The latest UniFi Protect events as a list: when, what and which camera. Choose the camera, the zone and the kinds of event it watches. Signs in with a local account and only reads.
 category=UniFi Protect
 entry=log.hlsl
@@ -49,12 +49,12 @@ list=azone,cams,name={opt:camera}.smartDetectZones,name,Any zone
 list=qzone,cams,name={opt:camera}.smartDetectZones,name,No zone
 value=azoneid,cams,name={opt:camera}.smartDetectZones.name={opt:azone}.id,number:0
 value=qzoneid,cams,name={opt:camera}.smartDetectZones.name={opt:qzone}.id,number:0
-value=n0,cams,id={net:c0}.name,text,Front Right
-value=n1,cams,id={net:c1}.name,text,Back Left
-value=n2,cams,id={net:c2}.name,text,Front Right
-value=n3,cams,id={net:c3}.name,text,Side Back
-value=n4,cams,id={net:c4}.name,text,Back Left
-value=n5,cams,id={net:c5}.name,text,Front Left
+value=n0,cams,id={net:c0}.name,text,Driveway
+value=n1,cams,id={net:c1}.name,text,Garden
+value=n2,cams,id={net:c2}.name,text,Driveway
+value=n3,cams,id={net:c3}.name,text,Side gate
+value=n4,cams,id={net:c4}.name,text,Garden
+value=n5,cams,id={net:c5}.name,text,Porch
 
 # The latest events, newest first, narrowed to what was chosen.
 fetch=ev,15s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100&cameras={net:camid?}

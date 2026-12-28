@@ -2,7 +2,7 @@ format=17
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.7
+version=1.8
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=UniFi Protect
 entry=live.hlsl
@@ -43,7 +43,7 @@ signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememb
 # the name of the stream of the quality chosen. That name is a pass to the stream, so
 # WinEx keeps it in memory only.
 fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
-pick=label,cams,$,name,camera,name,Front door
+pick=label,cams,$,name,camera,name,Entrance
 pick=state,cams,$,name,camera,state,CONNECTED
 pick=alias,cams,$,name,camera,channels.name={opt:quality}.rtspAlias
 pick=camid,cams,$,name,camera,id

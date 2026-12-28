@@ -2,7 +2,7 @@ format=17
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.17
+version=1.18
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -109,7 +109,7 @@ value=vtype,ev,0.metadata.detectedThumbnails.0.attributes.vehicleType.val,text
 words=kind,type,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDetectLine:Line crossed|smartDetectLoiterZone:Loitering|smartAudioDetect:Sound|*:Event
 
 fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
-value=name,camera,name,text,Front door
+value=name,camera,name,text,Entrance
 
 # The event's recording, in the camera's low quality so it stays small.
 # It is held in memory and played in a loop; nothing is written to disk.

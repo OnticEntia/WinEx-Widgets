@@ -1,0 +1,952 @@
+# WinEx modules
+
+A module adds a **background** (an animated wallpaper) or a **widget** (a
+small live panel on the desktop) to WinEx without rebuilding the program.
+
+A module is a folder of plain files: a short manifest, one shader file and
+optionally a picture. It contains no program code. The shader runs on the
+graphics card, where it can draw but cannot read files, use the network or
+touch other programs. Beyond drawing, a module can ask for two things, both
+written in plain sight in its manifest: to open a Windows Settings page or
+an `https://` web page when its widget is Ctrl+clicked, and to have WinEx
+read named values from named sites for it, which happens only after the
+user allows that module. See [Online data](#online-data).
+
+- [Quick start](#quick-start)
+- [Where modules live](#where-modules-live)
+- [The manifest: module.txt](#the-manifest-moduletxt)
+- [Writing a background](#writing-a-background)
+- [Writing a widget](#writing-a-widget)
+- [Text on widgets](#text-on-widgets)
+- [Clicks](#clicks)
+- [Options the user can change](#options-the-user-can-change)
+- [What a shader can use](#what-a-shader-can-use)
+- [The wx_ library](#the-wx_-library)
+- [Placing widgets](#placing-widgets)
+- [Sharing: .winex packages](#sharing-winex-packages)
+- [Collections](#collections)
+- [Commands](#commands)
+- [Online data](#online-data)
+- [Devices on your own network](#devices-on-your-own-network)
+- [Signing in to a device](#signing-in-to-a-device)
+- [Suites and things to pick from](#suites-and-things-to-pick-from)
+- [Several of one widget](#several-of-one-widget)
+- [Narrowing a list, and clips](#narrowing-a-list-and-clips)
+- [Live video](#live-video)
+- [A layer across the desktop](#a-layer-across-the-desktop)
+- [Limits and rules](#limits-and-rules)
+
+## Quick start
+
+```powershell
+winex --fetch                       # gets the widgets and wallpapers from their collections
+winex --widget clock on             # a clock appears on the desktop
+winex --effect embers               # a module as the background
+
+winex --new-module widget mything   # a working widget to start from
+winex --widget mything on
+```
+
+`--new-module` prints the path of the shader file it created. Open it in
+any editor and save: the desktop redraws within a fraction of a second.
+If the shader has a mistake, the previous picture stays (a widget is
+hidden) and the compiler's message is written to
+`%APPDATA%\WinEx\effect-error.txt`, with line numbers that match your file.
+
+To look at a module without touching the desktop:
+
+```powershell
+winex --render clock clock.bmp                  # a widget, at twice its size
+winex --render embers embers.bmp 1920 1080 30   # a background, 30 seconds in
+```
+
+Previews use a fixed time (10:08:36) and fixed readings, so they are
+repeatable.
+
+Installed modules appear in the **Library** (from Personalize, or
+`winex --library`): a grid of previews with one tab for backgrounds and
+one for widgets. Click a background to use it, a widget to switch it on
+or off, and right-click a module to open its folder.
+
+## Where modules live
+
+```
+%APPDATA%\WinEx\modules\
+    clock\
+        module.txt      the manifest
+        clock.hlsl      the shader
+    embers\
+        module.txt
+        embers.hlsl
+```
+
+The folder name is the module's **id**: 1 to 40 characters from `a-z`,
+`0-9`, `-` and `_`. It cannot be the name of a built-in background
+(`ember`, `aurora`, `tide`, `nebula`, `grid`, `image`) or one of `same`,
+`windows`, `none`.
+
+No module is part of the program. The ones that go with it are kept in
+two repositories of their own, one of widgets and one of wallpapers (see
+[Collections](#collections)). That split is only for finding them:
+installed modules all sit side by side in the folder above, and a
+module's `kind` says which it is.
+
+## The manifest: module.txt
+
+One `key=value` per line. Lines starting with `#` are comments.
+
+| Key | For | Meaning |
+| --- | --- | --- |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `kind` | both | **Required.** `background` or `widget`. |
+| `name` | both | Name shown in menus. Defaults to the id. |
+| `author`, `version`, `description` | both | Shown by `winex --modules`. |
+| `category` | both | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. The Library shows one chip per category found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
+| `entry` | both | The shader file. Defaults to `module.hlsl`. |
+| `picture` | both | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
+| `size` | widget | The widget's own size, `WIDTHxHEIGHT`, in units of one pixel at 100% scaling. Defaults to `240x240`. |
+| `anchor` | widget | Where it sits until the user moves it: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Defaults to `top-right`. |
+| `offset` | widget | Distance from the anchored edges, `X,Y`. Defaults to `32,32`. |
+| `text` | widget | A line of text drawn over the shader; up to 16. See [Text on widgets](#text-on-widgets). |
+| `font` | widget | The font family for the widget's text. Defaults to `Segoe UI Variable Display`. |
+| `click` | widget | What Ctrl+click on the widget does. See [Clicks](#clicks). |
+| `option` | both | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
+| `site`, `fetch`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | widget | What the module reads from the internet once the user allows it. See [Online data](#online-data). |
+| `desktop` | widget | `on` if the shader also draws across the whole desktop. See [A layer across the desktop](#a-layer-across-the-desktop). |
+
+Keys this version does not know are ignored, so later formats can add to
+the manifest without breaking older modules.
+
+A complete widget manifest:
+
+```
+format=1
+name=Clock
+kind=widget
+author=WinEx
+version=1.0
+description=An analogue clock with the time in digits underneath.
+entry=clock.hlsl
+size=260x300
+anchor=top-right
+offset=40,40
+```
+
+## Writing a background
+
+The shader file defines one function, in HLSL:
+
+```hlsl
+float3 effect(float2 uv, float2 px)
+{
+    float2 p = px / resolution.y;                 // units of screen height
+    float clouds = fbm(p * 2.5 + time * 0.03);
+    return accent * clouds * clouds * 0.6;
+}
+```
+
+- `px` is the pixel being drawn, `uv` the same point from 0 to 1, with
+  (0, 0) at the top-left.
+- The function returns the colour of that pixel as red, green, blue, each
+  from 0 to 1.
+- The glow under windows, the active-window light and the open/close
+  effects are added on top afterwards; a background does not draw them.
+- The canvas is the whole desktop when one background is stretched over
+  all monitors, or a single monitor when that monitor has its own
+  background. `resolution` is the size of that canvas.
+
+## Writing a widget
+
+```hlsl
+float4 widget(float2 uv, float2 px)
+{
+    float2 centre = float2(0.5, 0.5);
+    float soft = 1.5 / resolution.y;
+    float4 color = float4(0, 0, 0, 0);
+    color = wx_over(color, float3(0.03, 0.03, 0.04), wx_fill(wx_circle(uv, centre, 0.46), soft) * 0.75);
+    color = wx_over(color, accent, wx_fill(wx_arc(uv, centre, 0.40, clock.z / 60.0) - 0.012, soft));
+    return color;
+}
+```
+
+- The function returns a colour and, in the fourth value, how solid that
+  pixel is: 0 lets the desktop show through, 1 covers it.
+- `resolution` is the widget's size in pixels and `mouse` is measured from
+  the widget's top-left corner, so `mouse / resolution` is where the
+  cursor is on the widget (outside 0 to 1 when it is elsewhere).
+- Widgets are drawn on the desktop layer: above the background, below the
+  desktop icons and below all windows.
+- `wx_hover()` is 1 while the mouse is over the widget, for a highlight.
+- `uv` stretches with the widget's shape. For round things in a widget
+  that is not square, work in `px / resolution.y` (or `.x`) as the clock
+  and meters examples do.
+
+## Text on widgets
+
+A shader draws shapes. Words and numbers are declared in the manifest and
+drawn by WinEx with the system's fonts, on top of the shader's picture:
+
+```
+text=x,y,size,align,weight,colour,template
+```
+
+| Part | Meaning |
+| --- | --- |
+| `x`, `y` | Where the text goes, in the widget's own units (the ones `size` uses). `y` is the top of the line; `x` is its left edge, middle or right edge, according to `align`. |
+| `size` | The font size, in the same units. |
+| `align` | `left`, `center` or `right`. |
+| `weight` | `light`, `regular`, `semibold` or `bold`. |
+| `colour` | `accent` or `highlight` (the user's colours), `white`, `dim` (soft white), `#RRGGBB`, or `option:<key>` for the colour of one of the module's [options](#options-the-user-can-change). Add `?<key>` to show the line only while that toggle is on (or that choice is past its first entry): `white?seconds`; `?!<key>` shows it while it is not. |
+| `template` | Everything after the sixth comma, commas included. |
+
+Placeholders in the template are replaced as the readings change:
+
+| Placeholder | Becomes |
+| --- | --- |
+| `{hh}` `{h}` | The hour: `00` to `23`, or `1` to `12`. |
+| `{mm}` `{ss}` | Minutes and seconds, two digits. |
+| `{ampm}` | `AM` or `PM`. |
+| `{weekday}` `{wkd}` | `Wednesday`, `Wed`. |
+| `{day}` `{dd}` | Day of the month: `7`, `07`. |
+| `{month}` `{monthname}` `{mon}` | `6`, `June`, `Jun`. |
+| `{year}` | `2026`. |
+| `{cpu}` `{mem}` | Processor and memory use, `0` to `100`. |
+| `{battery}` | Battery charge `0` to `100`, or `--` without a battery. |
+| `{opt:key}` | What the module's option `key` is set to. |
+| `{net:key}` `{net:status}` | What the module read online. See [Online data](#online-data). |
+
+Anything else in braces is shown as written. Names are in English. The
+`date` example is a widget whose shader draws only the card behind three
+lines of text:
+
+```
+format=2
+size=220x220
+text=110,22,17,center,semibold,accent,{weekday}
+text=110,44,104,center,light,highlight,{day}
+text=110,172,17,center,regular,dim,{monthname} {year}
+```
+
+Text is redrawn only when what it says changes, so a clock with seconds
+costs one small redraw a second and a date costs one a day.
+
+## Clicks
+
+```
+click=settings:dateandtime
+```
+
+| Value | Ctrl+click on the widget |
+| --- | --- |
+| `personalize` | Opens WinEx's Personalize window. |
+| `library` | Opens the Library. |
+| `options` | Opens the module's own options window. |
+| `settings:<page>` | Opens a page of Windows Settings (`ms-settings:<page>`), such as `dateandtime`, `powersleep`, `display` or `about`. |
+| `https://...` | Opens that web page in the browser. Only `https://` addresses are accepted. |
+
+A plain click on a widget never does anything, so a stray click on the
+desktop cannot open a window; the action needs Ctrl held down. A module
+cannot start a program or open a file. A widget without `click` ignores
+Ctrl+click too, and a click on a desktop icon lying over a widget goes to
+the icon.
+
+## Options the user can change
+
+A module cannot show a dialog of its own, because it holds no program
+code. It declares what can be changed, and WinEx shows those options in
+one shared **module options window**, remembers what the user picks, and
+hands the values to the module's shader and text.
+
+```
+option=seconds,toggle,Second hand,on
+option=glass,slider,Glass,0.72,0,1
+option=rim,colour,Rim and second hand,accent
+option=marks,choice,Hour marks,all,all|quarters|none
+```
+
+Each line is `key,type,label,default` and, for two of the types, more:
+
+| Type | After the default | The shader gets `opt_<key>` as |
+| --- | --- | --- |
+| `toggle` | nothing. Default `on` or `off`. | a float: 1 or 0 |
+| `slider` | `,least,most` | a float in that range |
+| `colour` | nothing. Default `accent`, `highlight` or `#RRGGBB`. | a float3 |
+| `choice` | `,first|second|...` (2 to 6 names). The default is one of them. | a float: the place of the choice, from 0 |
+| `several` | `,first|second|...` (2 to 6 names), any number of them on at once. The default is the names that are on (`first|second`, or nothing). In a template its value reads `first:on|second:off`, which is what `where ... among` takes: `among,{opt:show}|*:off`. | a float: one bit per name that is on, the first the lowest |
+| `text` | nothing. The default may be empty. Up to 60 characters, typed by the user. | a float: 1 when something is typed, else 0 |
+| `device` | nothing, and the default must be empty. The address of a device on the user's own network. See [Devices on your own network](#devices-on-your-own-network). | a float: 1 when set, else 0 |
+| `secret` | nothing, and the default must be empty. A key the user types or pastes; kept encrypted and never shown again. | a float: 1 when set, else 0 |
+
+A key is up to 24 lower-case letters, digits and `_`, starting with a
+letter. In the shader every option is simply there under its name:
+
+```hlsl
+color = wx_over(color, opt_rim, wx_fill(seconds - 0.004, soft) * opt_seconds);
+float shown = opt_marks < 0.5 ? 1.0 : (opt_marks < 1.5 ? quarter : 0.0);
+```
+
+A colour option left on `accent` or `highlight` keeps following the
+user's colours. Text lines can use options too: see the `colour` part of
+[Text on widgets](#text-on-widgets).
+
+The window opens from the gear button on the module's card in the
+Library, and from Ctrl+click on a widget that says `click=options`. Changes
+are saved as they are made, in `%APPDATA%\WinEx\module-options.txt` (one
+`id.key=value` per line), and the desktop follows at once without
+rebuilding the shader. "Back to defaults" forgets the module's choices.
+
+The collection's `clock` is the worked example: five options and
+`click=options`.
+
+## What a shader can use
+
+Values, the same for backgrounds and widgets:
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `time` | `float` | Seconds since WinEx started. |
+| `resolution` | `float2` | Size of the canvas (or widget) in pixels. |
+| `mouse` | `float2` | Cursor position in pixels, in the same space as `px`. |
+| `accent` | `float3` | The user's main colour. |
+| `highlight` | `float3` | The user's secondary colour. |
+| `clock` | `float4` | Hours (0–24), minutes (0–60), seconds (0–60), each including its fraction so hands sweep; then the weekday, 0 = Sunday. Use `floor(clock.x)` for the whole hour. |
+| `date` | `float4` | Year, month (1–12), day of the month, day of the year. |
+| `stats` | `float4` | Processor use (0–1), memory use (0–1), battery charge (0–1, or -1 with no battery), 1 on mains power. Updated once a second. |
+| `windows[16]`, `window_count` | `float4[]`, `float` | Open windows as x, y, width, height in pixels, front to back. |
+| `focus_rect`, `focus_on`, `focus_time` | | The active window, whether there is one, and when it last changed. |
+| `wallpaper`, `wallpaper_sampler`, `wallpaper_size` | | The module's `picture` if it has one. Without one it is the picture of the built-in `image` background, which is plain black unless that background is in use. Sample with `wallpaper.Sample(wallpaper_sampler, uv)`. |
+
+Using `accent` and `highlight` instead of fixed colours makes a module
+follow the user's theme.
+
+General helpers: `hash(float2)` (a random number per point), `noise(float2)`
+(smooth noise), `fbm(float2)` (layered noise, good for clouds and smoke),
+`sq(float)` (square), `rect_distance(px, rect)` and
+`round_distance(px, rect, radius)` (distance to a window rectangle).
+
+## The wx_ library
+
+Drawing helpers for shapes, clock faces and numbers. A shape is described
+by a **distance**: how far a point is from it, negative inside. Turn a
+distance into coverage (0 to 1) with `wx_fill` or `wx_stroke`, and stack
+colours with `wx_over`.
+
+| Function | Gives |
+| --- | --- |
+| `wx_fill(d, soft)` | Coverage of a shape, its edge smoothed over `soft`. Use about 1.5 pixels: `1.5 / resolution.y` when working in units of height. |
+| `wx_stroke(d, width, soft)` | Coverage of an outline `width` wide on the shape's edge. |
+| `wx_glow(d, reach)` | A glow fading with distance outside the shape. |
+| `wx_circle(p, centre, radius)` | Distance to a circle. |
+| `wx_box(p, centre, half_size, radius)` | Distance to a box with rounded corners. |
+| `wx_segment(p, a, b)` | Distance to the line from `a` to `b`. Subtract a thickness to give it width: `wx_fill(wx_segment(p, a, b) - 0.01, soft)`. |
+| `wx_turn(p, centre)` | How far round the clock `p` is: 0 at twelve, 0.25 at three, clockwise to 1. |
+| `wx_hand(centre, turn, length)` | The point at `turn` round the clock, `length` from the centre. A clock hand is `wx_segment(p, centre, wx_hand(centre, clock.y / 60.0, 0.3))`. |
+| `wx_arc(p, centre, radius, amount)` | Distance to an arc from twelve o'clock clockwise for `amount` of a turn: a progress ring. |
+| `wx_digit(p, digit)` | Distance to one seven-stroke digit in a cell 1 wide and 2 tall. |
+| `wx_number(p, origin, height, value, digits)` | Distance to a whole number with leading zeros (at most 8 digits), `origin` its top-left corner. |
+| `wx_number_width(height, digits)` | How wide `wx_number` draws, for centring. |
+| `wx_over(under, color, coverage)` | `color` laid over `under` with the given coverage. Start from `float4(0, 0, 0, 0)` in a widget. |
+| `wx_hover()` | 1 while the mouse is over the widget, otherwise 0. |
+
+Constants: `WX_PI`, `WX_TAU`.
+
+Every library name starts with `wx_` or `WX_`. Do not start your own
+function names that way, so future additions cannot clash with them.
+
+## Placing widgets
+
+A widget starts where its manifest says. On the desktop, hold **Alt** and
+drag a widget to move it, or hold **Alt** and turn the mouse wheel over
+it to make it larger or smaller. A dragged widget remembers the part of
+the screen it was left in (a corner, an edge or the middle), so it stays
+there when the resolution changes.
+
+The same from the command line:
+
+```powershell
+winex --widget clock place bottom-right 40 40          # anchor, then offset
+winex --widget clock place top-left 20 20 1.5          # ... and 1.5 times the size
+winex --widget clock place top 0 30 1 2                # ... on the second monitor
+```
+
+Offsets push the widget away from the anchored edges, into the screen.
+Monitors are counted from 1, left to right. Sizes and offsets scale with
+the monitor's display scaling, and widgets stay clear of the taskbar.
+
+Placements are kept in `%APPDATA%\WinEx\widgets.txt`, one
+`id=anchor,x,y,scale,monitor` per line; the running program follows edits
+to that file. Which widgets are shown is the `widgets` setting
+(`winex --set widgets clock,meters`); later ones are drawn on top.
+
+## Sharing: .winex packages
+
+```powershell
+winex --pack clock                 # writes clock.winex
+winex --install clock.winex        # on another machine
+winex --install clock.winex --replace
+winex --install D:\work\mything    # a folder installs the same way
+```
+
+A package is a single text file, readable in any editor before you install
+it:
+
+```
+WinEx module package 1
+id: clock
+--- file: clock.hlsl
+float4 widget(float2 uv, float2 px)
+...
+--- file: module.txt
+format=1
+...
+--- file: face.png (base64)
+iVBORw0KGgoAAAANSUhEUgAA...
+--- end
+```
+
+- Line 1 names the format and its version; line 2 gives the module id.
+- Each `--- file: name` line starts a file; text files follow as they are,
+  pictures as base64.
+- `--- end` must be the last line, so a package cut short in transit is
+  refused instead of half-installed. An update never deletes before
+  the new folder stands: the old one is moved aside, the new one moved in,
+  and if the folder is in use the update is refused and the old module
+  left whole. What a cut-off install leaves behind is cleared up the next
+  time WinEx starts.
+- A text file inside a module cannot have a line starting with `--- `.
+
+Installing checks everything before writing anything, writes to a
+temporary folder and moves it into place in one step.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `winex --modules` | Lists installed modules, their state and folders, and what is wrong with broken ones. |
+| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates ones installed from another version. The Library offers the same as a button. |
+| `winex --index <folder>` | Writes the `index.txt` of a collection from the modules in it. |
+| `winex --library` | Opens the Library. |
+| `winex --new-module <background\|widget> <id>` | Creates a working module to edit. |
+| `winex --install <folder\|file.winex> [--replace]` | Installs a module. |
+| `winex --pack <id\|folder> [out.winex]` | Packs a module into one file. |
+| `winex --widget <id> on\|off` | Shows or hides a widget. |
+| `winex --widget <id> place <anchor> [x y] [scale] [monitor]` | Moves a widget. |
+| `winex --effect <id>` | Uses a background module (or a built-in background). |
+| `winex --set effect_2 <id>` | Uses it on the second monitor only. |
+| `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. |
+| `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
+| `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
+
+To remove a module, switch it off and delete its folder.
+
+## Collections
+
+A collection is a folder of module folders with an `index.txt` beside
+them, kept somewhere WinEx can read it: in practice a repository.
+
+```
+widgets\
+  index.txt
+  clock\
+    module.txt
+    clock.hlsl
+  weather\
+    ...
+```
+
+WinEx looks in two, named by the settings `widgets_source` and
+`wallpapers_source`. Each is an `https://` address the files sit under, a
+folder on this computer (a checkout of the repository), or `none`.
+
+```powershell
+winex --fetch                              # from both collections
+winex --fetch D:\work\widgets              # from one, named on the spot
+winex --set widgets_source D:\work\widgets # work from your own checkout
+```
+
+Fetching installs the modules that are missing here and updates the ones
+installed from another version of the collection's. A module you have
+made your own (another `author`) is left alone. Nothing is fetched until
+you ask: with the command, or with **Get modules** in the Library.
+
+What is fetched is checked exactly as a package is before it is
+installed, and holds the same: text and pictures, no program code.
+
+### The index
+
+A program reading over HTTPS cannot list a folder, so `index.txt` says
+what there is: a header, then one line a module, its fields parted by
+tabs.
+
+```
+WinEx module index 1
+clock	1.3	WinEx	clock.hlsl	module.txt
+```
+
+That is the id, the `version` and `author` of its manifest, and its
+files. WinEx writes it:
+
+```powershell
+winex --index D:\work\widgets
+```
+
+It refuses while any module in the folder is broken, and says which.
+Write it anew whenever a module is added, gains a file or changes its
+`version`: a module whose version in the index has not changed is not
+fetched again. A folder is read as it is, index or not.
+
+To add a module to a collection, put its folder in, raise its `version`
+when you change it later, and write the index.
+
+## Online data
+
+WinEx itself goes online for one thing: the modules of its
+[collections](#collections), when you ask for them. A **widget** module
+can ask to read from the internet: its manifest names the sites, the
+requests and the values it wants,
+and WinEx makes those requests for it once the user has allowed that
+module. A module still holds no code, so it cannot reach the network by
+itself, and what it gets back is a handful of numbers and short texts.
+
+```
+format=4
+site=api.example.com
+option=city,text,City,
+fetch=now,30m,https://api.example.com/v1/now?city={opt:city}
+value=temp,now,current.temperature,number:0,18
+value=sky,now,current.summary,text,Cloudy
+text=20,20,40,left,light,highlight,{net:temp}°
+text=20,70,14,left,regular,dim,{net:sky}{net:status}
+```
+
+| Line | Form | Meaning |
+| --- | --- | --- |
+| `site` | `site=host` | A site the module may read; up to 4. A public host name only: no addresses, ports, single-word or local names. |
+| `fetch` | `fetch=name,every,url` | A request; up to 4. `every` is how often, at least `60s`: `90s`, `30m`, `6h`, `7d`. The address is `https://` on one of the module's sites. |
+| `value` | `value=key,fetch,path,shape,sample` | Something read from a fetch's JSON answer; up to 8. `path` walks it with dots, list places counted from 0: `results.0.name`. `shape` is `number:N` (N decimals when shown as text, and when sent on) or `text` (cut to 80 characters). `sample` is what previews show. |
+| `map` | `map=key,from,0:Clear\|1:Cloudy\|*:Other` | Words for a whole number read by the value `from`; up to 4. `*` is for any other number. |
+
+An address can carry `{opt:key}` (what one of the module's options is set
+to) and `{net:key}` (a value read before, which is how one fetch feeds the
+next: look a place up, then ask about its coordinates). Both are escaped
+before they are sent. A fetch whose slots are not all known yet waits; one
+that needs an option the user has left empty reports "Needs setting up".
+
+**What the user sees.** A module that names sites has a globe on its card
+in the Library (Widgets). Switching the widget on, or clicking the globe,
+asks "Let *name* go online?" and lists each site, how often it is asked and
+which options are sent to it. Nothing is asked of any site before the
+answer is Allow. "Don't allow" is remembered too, so the question is not
+repeated. Clicking the lit globe takes the permission back and forgets
+what was read. The **Online access** button under the Widgets tab lists
+every widget that names sites as allowed, denied or not asked, and each
+answer can be switched or removed there. The permission is for that exact list of sites: an
+update that names a different site has to ask again. `winex --online` lists
+the modules that go online; `winex --online allow|revoke|fetch <id>` does
+the same from a command line.
+
+**In text lines:** `{net:key}` for a value or a map, and `{net:status}`,
+which is empty while the reading is live and otherwise says why not: `Not
+allowed online`, `Needs setting up`, `Waiting for an answer`, `No answer`.
+A number that is not known reads `--`; a text reads as nothing.
+`{opt:key}` is what an option is set to.
+
+**In the shader:** `net_<key>` is a value's number (0 for a text),
+`net_has_<key>` is 1 once it is known, and `net_state` is 0 not allowed,
+1 waiting, 2 live, 3 failed, 4 needs setting up, 5 device not trusted yet, 6 sign-in failed. Draw something sensible
+before the values arrive.
+
+**What WinEx will and will not do for a module:**
+
+- HTTPS GET only, to the sites allowed, without following redirects.
+- No cookies and no sign-in. A header is sent only if the manifest
+  declares it (see [Devices on your own network](#devices-on-your-own-network)).
+- An answer of at most 1 MB, read as JSON. An address of at most 800
+  characters.
+- At least two seconds between requests to one site, and never more often
+  than the module's `every`. A fetch whose address has not changed is not
+  repeated early.
+- What was read is kept in `%APPDATA%\WinEx\online-cache\<id>.txt` and the
+  permissions in `%APPDATA%\WinEx\online.txt`.
+- Not checked: a public name that resolves to an address inside your own
+  network. A site sees the computer's IP address, as with any request.
+- Backgrounds cannot go online yet; only widgets.
+
+The collection's `weather` widget is the worked example: two sites, a place
+looked up once a week, the weather twice an hour, a `map` from weather
+codes to words, and the credit its source asks for as a `text=` line. If a
+service asks for a credit, carry it on the widget.
+
+## Devices on your own network
+
+A site is a public name, and a module cannot name anything on the user's
+network. A module that reads a router, a camera recorder or a NAS says so
+differently: it declares a **device option**, and the user types the
+address.
+
+```
+format=5
+option=console,device,Console address,
+option=key,secret,API key,
+header=console,X-API-KEY,{secret:key}
+fetch=sites,1h,https://{device:console}/proxy/network/integration/v1/sites?limit=1
+value=site,sites,data.0.id,text,default
+fetch=devs,60s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices?limit=200
+value=devices,devs,totalCount,number:0,12
+value=up,devs,data,count:state=ONLINE,11
+```
+
+| Piece | Meaning |
+| --- | --- |
+| `option=key,device,Label,` | An address the user types: a private IPv4 address (`192.168.1.1`, `10.0.0.2:8443`) or a local name (`unifi`, `nas.local`). Nothing public is accepted here, and the module cannot supply a default. |
+| `option=key,secret,Label,` | A key or token the user types or pastes. It is encrypted for the Windows user (DPAPI) before it is stored, is never shown again, never reaches a text line or the shader, and cannot be put in an address. |
+| `https://{device:key}/...` | A fetch that asks the device. `{device:key}` can only stand where the host is. |
+| `header=target,Name,value` | A header sent with every request to `target`, which is a declared site or a device option's key; up to 4. The value can hold `{secret:key}` and `{opt:key}`. Headers that steer a request (`Host`, `Cookie`, `Connection` and the like) are refused. |
+| `value=key,fetch,path,count` | How many items the list at `path` has. `count:field=value` counts only the items whose `field` is that text, number, `true` or `false`. A path of `$` is the whole answer, for one that is a list itself. |
+
+| `pick=key,fetch,path,field,option,take[,sample]` | One item out of the list at `path`, chosen by the user: the item whose `field` is what the text option `option` says (case ignored), or, if the option is a number, the item at that place; with the option empty, the first. The value is that item's `take` field, as text. A name that matches nothing leaves the value empty. |
+| `marks=option,wss://{device:key}/path,list,box,scale[,life[,key[,clock]]]` | While the toggle `option` is on (`on` for always), listens to a feed (a WebSocket) of the device the module signs in to that says where things are in its picture. Each message is searched for JSON holding a list at `list`; each thing in it has four numbers at `box` (left, top, width, height, out of `scale`). They reach the shader as `wx_marks[8]` (each 0..1 of the picture, width 0 for none) for as long as the thing's `life` field says in milliseconds (1.5 seconds without one); `key` is the field that tells one thing from another; `clock` is where a message says what time it is about on the clock of the module's `stream` (as the stream's sender reports give it, in milliseconds), and with it the picture is held back by the measured fraction of a second the marks come late, so that they lie on what they mark. The path may hold `{net:key}` for a value the module read (a camera's id). Nothing is ever sent, and nothing but the places is kept. One per module; the user agrees to it apart (`listens to it`). |
+| `marksfor=field,option[,kind\|kind]` | After a `marks` line: `field` of each thing says what kind it is (`objectType`). With a `several` option, a kind the user switched off is left out, and kinds the option does not name are always shown. With a `choice` option and the kinds listed, a choice that is one of them shows that kind alone, and any other choice (`any`) shows all. |
+| `wake=fetch\|fetch,wss://{device:key}/path,text` | Listens to a feed (a WebSocket) of the device the module signs in to, with that session. Whenever a message on it holds `text` (as plain bytes: `"modelKey":"event"`), the named fetches (up to 4) are asked at once instead of at their next turn, at most about three times a second. Nothing is ever sent on the feed and what it says is not kept or shown to the module: it only says *look now*. One per module; the user agrees to it apart (`listens to it`), so adding it to a module asks again. |
+| `image=name,every,url` | A fetch whose answer is a picture (JPEG, PNG and what else Windows decodes; up to 6 MB). One per module. From a device it may be asked as often as every 2 seconds (`5s`); from a site, every 60 seconds at most. |
+
+**A fetched picture** reaches the shader as `wallpaper` (with
+`wallpaper_size`), and `net_picture` is 1 while there is one. It is
+decoded in memory, scaled to at most 1600 pixels on its longer side, and
+never written to disk; it is dropped as soon as a fetch fails or the
+module is no longer allowed, so an old picture never passes for a current
+one. In previews (`--render`) a module's own `picture=` file stands in for
+it. The collection's `unifi-camera` widget is the worked example.
+
+**A video stream** is played with `stream=`: see [Live video](#live-video).
+
+**Read-only.** Every request WinEx makes for a module is a GET. There is
+no way for a module to send a change to a device.
+
+**Trust.** Devices sign their own certificates, so the usual check says
+nothing. Instead, after allowing the module, the user opens **Online
+access**, presses **Trust** on the device's row, and is shown the address
+and the SHA-256 fingerprint of the certificate found there. From then on
+WinEx connects, looks at the certificate before anything is sent, and
+closes the connection unless it is that same one: a different machine at
+that address never receives the key. Reading the certificate for the
+Trust step sends no request either. A new address, or a device that
+replaces its certificate, has to be trusted again. Until then
+`{net:status}` reads `Device not trusted yet` and `net_state` is 5.
+
+`winex --online trust <id> <device>` and `forget <id> <device>` do the
+same from a command line.
+
+The collection's `unifi-network` and `unifi-protect` widgets are the worked
+examples. A key made from a view-only account on the device keeps things
+read-only on the device's side as well.
+
+## Signing in to a device
+
+Some of what a device knows is behind a sign-in, not a key. A module can
+declare one, and the user agrees to it apart from everything else.
+
+```
+format=7
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=10
+value=type,ev,0.type,text,motion
+value=when,ev,0.start,time
+words=kind,type,motion:Motion|ring:Doorbell|*:Event
+```
+
+| Piece | Meaning |
+| --- | --- |
+| `signin=device,/path,name=value;name=value` | Before the module's fetches, WinEx posts these fields as JSON to that path on the device (a device option's key). A value is `true`, `false`, or text with `{opt:key}` (a text option) and `{secret:key}`. One per module, to a device only. |
+| `value=key,fetch,path,time` | A moment (seconds or milliseconds since 1970) shown as the local time of day, `14:32`, with the weekday if it was not today. |
+| `words=key,value,said:Shown\|said:Shown\|*:Other` | Words for a text value, as `map` gives words for a number. Maps and words together: 4. |
+
+**What the user is asked.** A module with `signin` gets its own question,
+"Let it sign in to your device?", which says that it will act as the
+account given. An earlier Allow for the same module without `signin` does
+not cover it. It is off until answered and is taken back from Online
+access like any other.
+
+**The session.** The cookies the device answers with are held in memory
+for that module, sent back to that device only, and gone when WinEx stops
+or the permission is taken back. The password is a `secret` option:
+encrypted on disk, decrypted only to build the sign-in, never shown, and
+sent only after the device has shown the certificate the user trusted.
+
+**Care with the account.** A sign-in the device refuses is not repeated
+for 30 minutes unless the account or password is changed, so a typing
+mistake does not lock the account out. A session the device stops
+honouring is renewed, no sooner than two minutes after it was made.
+
+**Still only reading.** Apart from the sign-in itself, every request is a
+GET. Signed in, a module can read whatever that account can, so the
+account should be one made for this, with only the rights it needs.
+
+`{net:status}` reads `Sign-in failed` and `net_state` is 6 while it has
+not gone through. The collection's `unifi-events` widget is the worked example.
+
+## Suites and things to pick from
+
+Modules that talk to the same system should not each ask for its address
+and sign-in.
+
+```
+format=9
+suite=unifi-protect,UniFi Protect
+shared=console,user,pass
+list=camera,cams,$,name
+```
+
+- **`suite=id,Name`** names the family the module belongs to, and
+  **`shared=key,key`** the options it shares with it. A shared option is
+  kept once for the suite (`@suite.key` in `module-options.txt`), and so is
+  the trust in a shared device's certificate: entered once, every module
+  of the suite has it. The options window marks such an option "shared by
+  Name widgets". "Back to defaults" leaves shared options alone.
+- **What the user is asked.** Using what was entered for a suite is named
+  in the question and is part of what is agreed to, since a module that
+  joins a suite reads its sign-in. A module that was already allowed and
+  set up by itself keeps its approval: it only brings its own values.
+- **`list=option,fetch,path.to.list,field`** lets a text option be picked:
+  once the fetch has answered, the options window shows the option as a
+  drop-down of that field of every item (up to 24 names). Until then it is
+  typed, with a Pick button beside it.
+- **Find.** Every `device` option has a Find button. It looks over this
+  computer's own network (the 254 addresses beside its own) for devices
+  that answer on port 443 and lists each address with the name its
+  certificate carries. Each is only greeted with a TLS handshake; nothing
+  is asked of any of them, and the one chosen still has to be trusted.
+
+## Several of one widget
+
+A widget can be on the desktop up to six times: the `+` on its card in
+the Library adds another. Each one has its own place, size and options
+(the second UniFi Live can show another camera) and reads for itself;
+what was allowed, what a suite shares and which devices are trusted
+belong to the module and hold for all of them. In settings the further
+ones are written `id~2` to `id~6` (`widgets=clock,unifi-live,unifi-live~2`),
+and that is also the name their options are kept under.
+
+Shift+right-click a widget on the desktop for its own window: an
+**Options** tab, and for a module that goes online an **Access** tab to
+allow, deny or forget that, and to trust or forget its devices. "Remove
+from desktop" there takes that one widget away. `winex --options <id>`
+opens the same window.
+
+## Narrowing a list, and clips
+
+```
+format=10
+list=camera,cams,$,name,Any camera
+value=camid,cams,name={opt:camera}.id,text
+pick=alias,cams,$,name,camera,channels.name={opt:quality}.rtspAlias
+
+fetch=ev,60s,https://{device:console}/proxy/protect/api/events?orderDirection=DESC&limit=100
+where=ev,$,end,set
+where=ev,$,camera,is,{net:camid}
+where=ev,$,type+smartDetectTypes,has,{opt:show}
+where=ev,$,start,within,{opt:recent}
+value=id,ev,0.id,text
+clip=clip,60s,https://{device:console}/proxy/protect/api/video/export?camera={net:cam}&start={net:start}&end={net:end}
+text=200,128,12,center,regular,dim?!net:id,Waiting for activity
+```
+
+- **A path can choose.** In the path of a `value`, a `list` or the field
+  a `pick` takes, a step `field=value` steps into the first item of a list
+  whose `field` is that value (letter case aside), and `{opt:key}` or
+  `{net:key}` stands for what the user chose or the module read. A path
+  that cannot be filled in gives nothing.
+- **`where=fetch,path.to.list,field,op,value`** drops the items of a list
+  that do not fit, before anything is read from it; up to 16 a module.
+  `is` is the same text; `has` the text, or a list that holds it; `not` a
+  text that is there and another; `maybe` that text or not there at all (the opposite of `not`, for leaving things out); `set` there at all; `unset` missing or null; `among` one of several names, each with a switch (`person:{opt:person}|vehicle:{opt:vehicle}|*:{opt:other}`: an item stays if a name it carries is `on`, and one that carries none goes by `*`); `spread` (no value) turns an item that holds a list at the field into one item for each thing in that list, newest first, with the thing as its `each` (`0.each.type`): one event that several things were seen in becomes a row for each; `within` a moment
+  (since 1970, in seconds or thousandths) no longer ago than so many
+  minutes. Fields joined by `+` fit if any does. A condition whose field
+  or value cannot be filled in, or whose value is `any`, is left out: that
+  is how "any camera" works. In a module with `where` lines, a fetch whose
+  address needs a value that did not come is simply skipped.
+- **`list=...,Name for none`** adds a first entry to the drop-down that
+  chooses nothing.
+- **`clip=name,every,url`** is `image=` for a short video file (MP4, up to
+  32 MB): it is fetched once for each address, held in memory, and
+  played in a loop by Windows' own reader and decoders, each picture
+  reaching the shader as `wallpaper` with `net_picture` 1. A module may
+  have one `image=` or `clip=`, and a `stream=` beside it: while the
+  stream's address can be made (the values in its path were read) the
+  stream is what shows, and the picture or clip otherwise. That is how
+  `unifi-clips` shows a camera live during an event and the event's clip
+  after it.
+- **`plays=3`** or **`plays={opt:key}`** has a clip played that many
+  times and then put away (`net_picture` 0) until another comes; without
+  it, or with a value that is no number, it loops for good.
+- **`?net:key`** on a text line shows it while that value has been read,
+  and `?!net:key` while it has not. `?net:picture` is
+  whether there is a picture to show. Conditions joined by `&` must all
+  hold (`?net:id&!net:livecam`).
+- **`number:N*A+B`** multiplies a number by A and adds B before it is
+  shown or sent on: `number:1*1.8+32` is Celsius in Fahrenheit.
+- **Paths joined by `|`** are tried in turn, and the first that leads to
+  something is used: `0.smartDetectTypes.0|0.type`, or
+  `name={opt:sensor}.name|0.name` for "the one chosen, else the first".
+- A value read from one fetch may name a value of a later one in its path
+  (`id={net:c0}.name`); it settles a moment later, when the first fetch
+  is asked again.
+- A module may read up to 64 values (the first 32 reach its shader; the rest are for its text), from up to 8 fetches, with up to 12
+  maps and words and 24 text lines. A device on
+  the user's own network may be asked as often as every 2 seconds
+  (`fetch=now,2s,https://{device:...`); a site every 60 at most.
+- Modules of one suite that sign in to the same device with the same
+  account share one session, kept in memory. If the device answers that
+  there were too many sign-ins (429), WinEx waits five minutes before the
+  next. In an address, `{net:key?}` may be missing: the query parameter it is the value of (`&cameras={net:camid?}`) is then left out, so the device narrows the list when something is chosen and sends everything when not.
+
+`winex --online shape <id> <fetch>` prints what an answer is made of
+(fields, kinds, the first item of each list; nothing that looks like a
+key, pass or address), and `winex --online watch <id> <seconds>` plays a
+module's clip or stream for a moment. The collection's `unifi-clips` widget is
+the worked example.
+
+## Live video
+
+A widget can play a camera's video stream from a device on the user's
+network.
+
+```
+format=8
+fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
+pick=alias,cams,$,name,camera,channels.1.rtspAlias
+stream=rtsps://{device:console}:7441/{net:alias}
+```
+
+`stream=rtsps://{device:key}:port/path` names a device option, the port
+the device streams on, and a path that may hold `{net:key}` values the
+module read. One per module, and not together with `image=`. While it
+plays, each picture is the shader's `wallpaper` and `net_picture` is 1,
+exactly as with a fetched picture.
+
+- **What plays.** RTSP inside TLS, to a device that shows the certificate
+  the user trusted; video only, H.264 or H.265, decoded by the decoders
+  that come with Windows (H.265 needs the HEVC Video Extensions). Sound is
+  not played.
+- **When.** While the widget is on the desktop and allowed, and the
+  values in the path are known. It reconnects ten seconds after a stream
+  ends.
+- **What the user is asked.** Playing a stream is named in the question
+  ("plays a video stream") and is its own thing to agree to, like a
+  sign-in.
+- **Kept out of files.** The values the path is made of are a pass to the
+  stream: they are held in memory and never written to the cache or shown.
+- **Only watching.** WinEx sets up and ends its own viewing session. It
+  does not switch a camera's stream on; where the device has none, there
+  is nothing to play.
+
+`winex --online probe <id>` asks the device what the stream is without
+playing it; `winex --online watch <id> <seconds> [file.bmp]` plays it for
+a few seconds and says how many pictures came. The collection's `unifi-live`
+widget is the worked example.
+
+## Alerts
+
+A widget can say when something it shows needs attention, and in which
+colour. While that holds, WinEx tells the widget's shader, and sends a
+pulse in that colour out across the desktop from where the widget stands.
+
+```text
+alert=name,colour,every,condition
+alert=name,level,colour,every,condition
+
+alert=leak,urgent,red,30s,net:leak
+alert=temperature,amber,60s,net:ton=1&net:temp>=net:thi|net:ton=1&net:temp<=net:tlo
+alert=busy,option:tint,once,opt:watch=1&net:load>0.9
+```
+
+- **name**: up to 20 letters, digits or `_`. With the widget's id it is
+  what the alert is known by (the log says `alert: unifi-sensor leak began`).
+- **level**: how serious it is: `info`, `warning` (what it is when left
+  out) or `urgent`. This is all a module says about what its alert does.
+  What a level looks and sounds like is the user's: in Personalize, under
+  Alerts, each level has its pulse strength, its sound (one of WinEx's
+  own, or a file the user chose), its loudness and how often it repeats.
+  A module cannot name a sound, set a volume or ask to be repeated more
+  often than the user allows, and the user can move one widget's alerts a
+  level up or down, or silence them.
+- **colour**: `red`, `amber`, `yellow`, `green`, `blue`, `white`,
+  `#RRGGBB`, `accent`, `highlight`, or `option:key` for one of the
+  module's colour options.
+- **every**: how often the pulse repeats while the alert lasts, from `10s`
+  to `24h` (`s`, `m`, `h`); `once` pulses only as it begins;
+  `once:net:key` once for each value of that key, as for each new event
+  (`alert=doorbell,blue,once:net:id,net:ringing`).
+- **condition**: terms joined by `&` (all of them), and such groups joined
+  by `|` (any group). A term is `net:key` or `opt:key` (it has a value),
+  the same after `!` (it has none), or two sides around `>=`, `<=`, `>`,
+  `<` or `=`, each side a name or a number. A comparison with a side that
+  is not known does not hold, so a mark that is not set never alerts.
+
+A module may declare up to 4 alerts; the first that holds is the one, and
+gives the colour. Every name must be a value, map or words of the module,
+or one of its options.
+
+In the shader, `wx_alert.w` is 1 while an alert holds and `wx_alert.rgb`
+is its colour:
+
+```hlsl
+float3 rim = lerp(opt_tint, wx_alert.rgb, wx_alert.w);
+```
+
+Any widget's text can list what is alerting on the desktop now:
+`{alerts:1}` to `{alerts:6}` are lines like `UniFi Sensor · leak`,
+`{alerts:count}` how many there are, and `?alerts:1` shows a line only
+while there is at least one (`?!alerts:1` while there is none). In a
+shader, `wx_alerts[0]` to `wx_alerts[5]` are the colours of the same
+lines (`.rgb`, with `.w` 1 where there is one). The collection's Alerts widget
+is made of nothing else.
+
+A module only declares; the desktop decides. A widget pulses at most once
+every 10 seconds and the whole desktop at most once every 1.5 seconds,
+however many widgets are alerting; the pulse's brightness is capped; a
+sound is never louder than its file and never longer than five seconds;
+nothing is drawn while a full-screen app has the screen (and nothing is
+heard, unless the user lets urgent alerts sound through); "Mute alerts"
+in the menu silences them all; and in a widget's own window
+(Shift+right-click, Access) its alerts can be moved a level or silenced,
+which leaves the widget's own alert look as it is. Preview a pulse with
+`winex --render <background> out.bmp 1280 720 10 640 360 alert`.
+
+## A layer across the desktop
+
+A widget module that says `desktop=on` draws twice: its card, and a layer
+across the whole desktop, over the background and under every widget. The
+same shader file defines both:
+
+```hlsl
+float4 widget(float2 uv, float2 px)  { ... }   // the card
+float4 desktop(float2 uv, float2 px) { ... }   // the whole desktop
+```
+
+`desktop` returns a colour and how much of it to lay over the background
+(alpha 0 leaves the background as it is). It has the module's options and
+online values, and `resolution` is the desktop's. The layer is there while
+the widget is switched on. `weather` uses it for rain, snow, fog and
+storms. Draw one frame of it with
+`winex --render <id> out.bmp 1920 1080 10 0 0 desktop`.
+
+## Limits and rules
+
+- A module holds at most 32 files and 16 MB in total.
+- Only `.txt`, `.hlsl`, `.md` and picture files are installed or packed.
+  Anything else in the folder is left behind, and file names cannot
+  contain folders.
+- Shaders are compiled as Direct3D 11 pixel shaders (`ps_5_0`).
+  `#include` is not available: a module's shader is one file.
+- A module has one picture.
+- Widget text is one font per widget, without wrapping, and its
+  placeholders are in English.
+- Widgets sit behind the desktop icons, so moving and resizing need Alt
+  held, and an icon over a widget takes the click.
+- A shader that is very heavy slows the desktop's frame rate, since it
+  runs for every pixel on every frame. WinEx pauses drawing while a
+  fullscreen app is running.

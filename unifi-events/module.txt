@@ -2,7 +2,7 @@ format=15
 name=UniFi Events
 kind=widget
 author=WinEx
-version=1.3
+version=1.4
 description=The latest event from your UniFi Protect console (motion, a detection, the doorbell) with its picture, camera and time. Signs in with a local account you give it; it only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=events.hlsl
@@ -49,7 +49,7 @@ words=kind2,type2,motion:Motion|ring:Doorbell|smartDetectZone:Detection|smartDet
 # The camera it happened at, for its name; and the event's picture, which
 # the console makes once the event is over.
 fetch=camera,1h,https://{device:console}/proxy/protect/api/cameras/{net:cam}
-value=name,camera,name,text,Front door
+value=name,camera,name,text,Entrance
 image=thumb,60s,https://{device:console}/proxy/protect/api/events/{net:id}/thumbnail?w=640
 
 text=250,14,11,left,semibold,option:tint,EVENTS
