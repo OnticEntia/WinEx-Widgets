@@ -31,6 +31,22 @@ float4 widget(float2 uv, float2 px)
         // picture.
         seen *= 1.0 - 0.6 * smoothstep(196.0, 240.0, q.y);
         color = wx_over(color, seen, inside * within);
+
+        // What Protect makes out in the picture, each in a frame with
+        // heavier corners.
+        for (int i = 0; i < 8; i++)
+        {
+            float4 mark = wx_marks[i];
+            if (mark.z <= 0.0)
+                continue;
+            float2 half_mark = mark.zw * shown * 0.5;
+            float2 middle = centre + (mark.xy - 0.5) * shown + half_mark;
+            float edge = wx_box(q, middle, half_mark, 2.0);
+            float2 from_corner = half_mark - abs(q - middle);
+            float corner = step(max(from_corner.x, from_corner.y), min(10.0, min(half_mark.x, half_mark.y)));
+            float line_at = wx_stroke(edge, lerp(1.0, 2.2, corner), soft);
+            color = wx_over(color, lerp(float3(1.0, 1.0, 1.0), opt_tint, 0.35), line_at * inside * lerp(0.7, 1.0, corner));
+        }
     }
     else
     {

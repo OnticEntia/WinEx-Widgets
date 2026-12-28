@@ -1,8 +1,8 @@
-format=9
+format=17
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.4
+version=1.5
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=UniFi Protect
 entry=live.hlsl
@@ -27,6 +27,9 @@ option=quality,choice,Quality,medium,high|medium|low
 option=tint,colour,Rim and labels,accent
 option=fit,choice,Picture,fill,fill|whole
 option=glass,slider,Glass,0.8,0,1
+# Frames around what Protect makes out in the picture (people, vehicles),
+# as its own live view draws them.
+option=boxes,toggle,Bounding boxes,off
 # Entered once for every UniFi Protect widget.
 suite=unifi-protect,UniFi Protect
 shared=console,user,pass
@@ -42,12 +45,17 @@ fetch=cams,10m,https://{device:console}/proxy/protect/api/cameras
 pick=label,cams,$,name,camera,name,Front door
 pick=state,cams,$,name,camera,state,CONNECTED
 pick=alias,cams,$,name,camera,channels.name={opt:quality}.rtspAlias
+pick=camid,cams,$,name,camera,id
 words=shows,state,CONNECTED:Live|CONNECTING:Connecting|DISCONNECTED:Offline|*:Unknown
 
 # The stream itself: video only, H.264 or H.265, decoded by Windows. The
 # camera's stream has to be switched on in Protect (its RTSP setting);
 # WinEx does not switch it on, since that would change the console.
 stream=rtsps://{device:console}:7441/{net:alias}
+
+# Where Protect sees things in the picture, while Bounding boxes is on:
+# WinEx listens to the camera's detection feed and never sends anything.
+marks=boxes,wss://{device:console}/proxy/protect/ws/liveDetectTrack?camera={net:camid},tracks,coord,1000,duration,id
 
 text=20,220,12,left,semibold,white,{net:label}
 text=380,220,11,right,semibold,white?net:picture,LIVE
