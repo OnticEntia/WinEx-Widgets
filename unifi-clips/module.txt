@@ -2,7 +2,7 @@ format=17
 name=UniFi Clips
 kind=widget
 author=WinEx
-version=1.14
+version=1.16
 description=Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Protect
 entry=clips.hlsl
@@ -29,6 +29,7 @@ option=tint,colour,Rim and labels,accent
 option=glass,slider,Glass,0.8,0,1
 # Frames around what Protect makes out while the camera is shown live.
 option=boxes,toggle,Bounding boxes,off
+option=boxkinds,several,Boxes for,person|vehicle|animal|package,person|vehicle|animal|package
 
 # Entered once for every UniFi Protect widget.
 suite=unifi-protect,UniFi Protect
@@ -85,7 +86,8 @@ value=alias,live,channels.name=Medium.rtspAlias,text
 stream=rtsps://{device:console}:7441/{net:alias}
 # Where Protect sees things in the live picture, while Bounding boxes is
 # on and an event is going on: WinEx listens and never sends anything.
-marks=boxes,wss://{device:console}/proxy/protect/ws/liveDetectTrack?camera={net:livecam},tracks,coord,1000,duration,id
+marks=boxes,wss://{device:console}/proxy/protect/ws/liveDetectTrack?camera={net:livecam},tracks,coord,1000,duration,id,clockStream
+marksfor=objectType,boxkinds
 
 # The latest events, newest first, narrowed to those that are over (a clip
 # needs an end) and fit what was chosen. The first left is the one shown

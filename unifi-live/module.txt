@@ -2,7 +2,7 @@ format=17
 name=UniFi Live
 kind=widget
 author=WinEx
-version=1.5
+version=1.7
 description=Live video from one UniFi Protect camera. Signs in with a local account you give it and only watches. Ctrl+click it for its options.
 category=UniFi Protect
 entry=live.hlsl
@@ -30,6 +30,7 @@ option=glass,slider,Glass,0.8,0,1
 # Frames around what Protect makes out in the picture (people, vehicles),
 # as its own live view draws them.
 option=boxes,toggle,Bounding boxes,off
+option=boxkinds,several,Boxes for,person|vehicle|animal|package,person|vehicle|animal|package
 # Entered once for every UniFi Protect widget.
 suite=unifi-protect,UniFi Protect
 shared=console,user,pass
@@ -55,7 +56,8 @@ stream=rtsps://{device:console}:7441/{net:alias}
 
 # Where Protect sees things in the picture, while Bounding boxes is on:
 # WinEx listens to the camera's detection feed and never sends anything.
-marks=boxes,wss://{device:console}/proxy/protect/ws/liveDetectTrack?camera={net:camid},tracks,coord,1000,duration,id
+marks=boxes,wss://{device:console}/proxy/protect/ws/liveDetectTrack?camera={net:camid},tracks,coord,1000,duration,id,clockStream
+marksfor=objectType,boxkinds
 
 text=20,220,12,left,semibold,white,{net:label}
 text=380,220,11,right,semibold,white?net:picture,LIVE
