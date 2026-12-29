@@ -2,7 +2,7 @@ format=18
 name=Graphics card
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=How busy the graphics card is, how much of its memory is in use, and how warm it is where the card says. Ctrl+click it for its options.
 category=System
 entry=gpu.hlsl
@@ -24,6 +24,7 @@ option=glass,slider,Glass,0.74,0,1
 reading=name,gpu.name,,Graphics card
 reading=load,gpu.load,,24
 reading=mem,gpu.memory,,2.8
+reading=all,gpu.total,,16
 reading=temp,gpu.temp,,54
 
 text=20,14,11,left,semibold,option:tint?sys:name,{sys:name}
@@ -31,7 +32,8 @@ text=20,14,11,left,semibold,option:tint?!sys:name,GRAPHICS CARD
 text=62,64,28,center,light,option:number,{sys:load}
 text=62,98,11,center,regular,dim,% busy
 text=130,42,26,left,light,option:number,{sys:mem.n}
-text=280,56,12,right,regular,dim,{sys:mem.u} of its memory
+text=280,56,12,right,regular,dim?sys:all,of {sys:all}
+text=280,56,12,right,regular,dim?!sys:all,{sys:mem.u} in use
 # Not every card tells Windows how warm it is: the line is left out then.
 text=130,112,12,left,regular,dim?sys:temp,{sys:temp} warm
 click=options
