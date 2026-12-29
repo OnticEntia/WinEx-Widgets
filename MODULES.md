@@ -589,7 +589,7 @@ reads=cpu,memory
 
 | Name | What it is | Where the module gets it |
 | --- | --- | --- |
-| `cpu` | How busy the processor is. | `stats.x`, `{cpu}` |
+| `cpu` | How busy the processor is, and each of its cores. | `stats.x`, `{cpu}`, [readings](#readings-by-name), [`wx_core(i)`](#every-processor-core) |
 | `memory` | How much of the memory is in use. | `stats.y`, `{mem}` |
 | `battery` | The battery's charge, and whether the machine is on mains. | `stats.z`, `stats.w`, `{battery}` |
 | `windows` | Where the open windows are, and which is active. Their places only: no titles, no names of programs. | `windows`, `window_count`, `focus_rect`, `focus_on`, `focus_time` |
@@ -672,7 +672,7 @@ text=20,112,13,left,regular,dim?sys:down,down {sys:down}
 | `what` | Source | Unit | As text | `which` |
 | --- | --- | --- | --- | --- |
 | `cpu.load` | `cpu` | % | `37` | |
-| `cpu.core` | `cpu` | % | `37` | The core's number, from 1 (of the first 64). |
+| `cpu.core` | `cpu` | % | `37` | The core's number, from 1 (of the first 64). To draw them all, see [Every processor core](#every-processor-core). |
 | `cpu.cores` | `cpu` | count | `8` | |
 | `memory.used`, `memory.free`, `memory.total` | `memory` | GB | `12 GB` | |
 | `memory.load` | `memory` | % | `62` | |
@@ -758,6 +758,49 @@ old value, once a drive has not answered for a minute and a half.
 the widget, and that is all. It cannot be put into an address, a header
 or a condition of anything the module asks [online](#online-data): a
 manifest that has `{sys:...}` in such a line is refused.
+
+### Every processor core
+
+A reading is one core, and a module can have 24 readings: too few for a
+bar for each core of many a processor. A `cores=` line gives the shader
+all of them at once, up to 64, and uses up no reading. It is for widgets
+and backgrounds alike, and it needs `format=25` and `reads=cpu`.
+
+```
+format=25
+reads=cpu
+cores=62,18,44,9,81,27,35,12
+```
+
+The numbers are what previews show: how busy each core is, in %, 1 to 64
+of them. How many you write is how many cores a preview has; on the
+desktop it is the cores of the machine, whatever the line says.
+
+| In the shader | Type | Holds |
+| --- | --- | --- |
+| `wx_core(i)` | `float` | How busy core `i` is, 0 to 1. Counted from `0` (the reading `cpu.core,1` is `wx_core(0)`). 0 for a core that is not there. |
+| `wx_core_count()` | `float` | How many cores there are, up to 64. 0 until they are known, for a moment after the module is put on the desktop. |
+
+```hlsl
+float count = max(wx_core_count(), 1.0);
+float bar = floor(uv.x * count);                       // which core this is
+float full = step(1.0 - wx_core(bar), uv.y);           // filled from the bottom
+float gap = step(0.15, frac(uv.x * count));            // room between bars
+```
+
+- **Asked for by the line, not by the shader.** The cores are looked at
+  only while a module with the line, or with a `cpu.core` reading, is on
+  the desktop. One that reads `cpu` for the load alone costs no look at
+  them. A shader that calls `wx_core` without the line gets 0, and
+  `winex --modules` warns of it.
+- **A core here is a logical processor**, as Task Manager counts them. On
+  a machine with more than 64, Windows keeps them in groups, and WinEx is
+  told of one group only: at most 64, and `wx_core_count()` is how many
+  are in that group, not in the machine.
+- **They stay in the shader.** There is no `{...}` for them, so they can
+  be part of no text and of nothing a module asks [online](#online-data).
+- WinEx 0.6.0 refuses a module with `format=25` as made for a newer
+  WinEx.
 
 ### The sound
 
