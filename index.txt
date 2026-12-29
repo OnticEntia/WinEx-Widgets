@@ -6,7 +6,7 @@ button	1.1	WinEx	button.hlsl	module.txt
 calendar	1.2	WinEx	calendar.hlsl	module.txt
 cell	1.2	WinEx	cell.hlsl	module.txt
 clock	1.2	WinEx	clock.hlsl	module.txt
-cores	1.0	WinEx	cores.hlsl	module.txt
+cores	1.1	WinEx	cores.hlsl	module.txt
 date	1.4	WinEx	date.hlsl	module.txt
 dayring	1.3	WinEx	dayring.hlsl	module.txt
 digital	1.4	WinEx	digital.hlsl	module.txt
