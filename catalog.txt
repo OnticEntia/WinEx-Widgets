@@ -1,5 +1,5 @@
 WinEx module catalog 1
-airquality	1.0	widget	WinEx	Weather	online	1.0:16a3b9d52a83b675	Air Quality	The air quality index for a place you type, with fine dust and the UV index. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.	pointer
+airquality	1.1	widget	WinEx	Weather	online	1.1:16a3b9d52a83b675	Air Quality	The air quality index for a place you type, with fine dust and the UV index. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.	pointer
 alerts	1.1	widget	WinEx	System	-	1.1:e2a41fe3b5ecee8d	Alerts	Lists every widget on the desktop that is calling for attention right now, and which of its alerts it is. Says "All clear" otherwise.	pointer
 binary	1.2	widget	WinEx	Time	-	1.2:c1adcf521019e94c	Binary clock	The time as columns of lit dots, one column per digit, with the digits underneath.	pointer
 calendar	1.1	widget	WinEx	Calendar	-	1.1:f9bb8232b5396527	Calendar	This month as a grid of days, with today marked and the weekends tinted.	pointer
