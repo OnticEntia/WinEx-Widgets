@@ -1,0 +1,39 @@
+format=18
+name=Network
+kind=widget
+author=WinEx
+version=1.0
+description=How fast the network is receiving and sending, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.
+category=System
+entry=network.hlsl
+size=300x130
+anchor=bottom-right
+offset=40,390
+# What this module reads of the machine: how fast the adapters send and
+# receive (not what, and not to whom), and where the mouse is, for the
+# light under it.
+reads=network,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+# WinEx fills the drop-down with the adapters that are up. Left as it is,
+# the adapter is the one the internet goes by.
+option=adapter,text,Adapter,
+list=adapter,sys:adapters
+option=tint,colour,Rim and lines,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# The last part of a reading is the sample shown in previews.
+reading=name,network.name,{opt:adapter},Ethernet
+reading=down,network.down,{opt:adapter},2.4
+reading=up,network.up,{opt:adapter},0.31
+
+text=20,14,11,left,semibold,option:tint,NETWORK
+text=280,14,10,right,regular,dim?sys:name,{sys:name}
+text=280,14,10,right,regular,dim?!sys:name,No adapter
+text=44,32,20,left,light,option:number,{sys:down}
+text=280,41,10,right,regular,dim,down
+text=44,76,20,left,light,option:number,{sys:up}
+text=280,85,10,right,regular,dim,up
+click=options
