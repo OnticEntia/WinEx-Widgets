@@ -1,0 +1,25 @@
+format=19
+name=Sound ring
+kind=widget
+author=WinEx
+version=1.0
+description=The sound that plays as rays round a ring that swells with the bass. It asks before it reads the sound. Ctrl+click it for its options.
+category=Sound
+entry=ring.hlsl
+size=260x260
+anchor=bottom-left
+offset=40,380
+# What this module reads of the machine: how loud the sound that plays is,
+# by pitch (never the sound itself, and not the microphone), and where the
+# mouse is, for the light under it. WinEx asks the user before any sound
+# is read; until then the ring rests.
+reads=audio,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=tint,colour,Rim and ring,accent
+option=ray,colour,Rays,accent
+option=top,colour,Loud end of a ray,highlight
+option=pulse,toggle,Swell with the bass,on
+option=glass,slider,Glass,0.72,0,1
+click=options
