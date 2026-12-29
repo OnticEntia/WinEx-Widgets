@@ -1,0 +1,39 @@
+format=18
+name=Disk
+kind=widget
+author=WinEx
+version=1.0
+description=How much the disks are reading and writing a second, and how busy they are: all of them together, or the disk of a drive you pick. Ctrl+click it for its options.
+category=System
+entry=disk.hlsl
+size=300x130
+anchor=bottom-right
+offset=40,860
+# What this module reads of the machine: how much the disks read and
+# write and how busy they are (not which files, and not by which
+# program), and where the mouse is, for the light under it.
+reads=disk,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+# WinEx fills the drop-down with the drives there are; the disk is the one
+# that drive is on. Left as it is, all disks are counted together.
+option=drive,text,Disk of drive,
+list=drive,sys:drives
+option=tint,colour,Rim and ring,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# The last part of a reading is the sample shown in previews.
+reading=read,disk.read,{opt:drive},16
+reading=write,disk.write,{opt:drive},4.2
+reading=busy,disk.busy,{opt:drive},12
+
+text=20,14,11,left,semibold,option:tint,DISK
+text=20,36,20,left,light,option:number,{sys:read}
+text=20,62,10,left,regular,dim,read
+text=20,80,20,left,light,option:number,{sys:write}
+text=20,106,10,left,regular,dim,written
+text=238,56,22,center,light,option:number,{sys:busy}
+text=238,84,10,center,regular,dim,% busy
+click=options
