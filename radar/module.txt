@@ -1,0 +1,19 @@
+format=3
+name=Radar
+kind=widget
+author=WinEx
+version=1.0
+description=A small map of the windows that are open, with the one you are working in marked and a count of them. Ctrl+click it for its options.
+category=System
+entry=radar.hlsl
+size=300x200
+anchor=top-right
+offset=40,1110
+# What the user can change, in the module options window; the shader reads
+# each one as opt_<key>. Ctrl+click on the radar opens that window.
+option=tint,colour,Rim and windows,accent
+option=focus,colour,The window in use,highlight
+option=here,toggle,Show where this widget is,on
+option=glass,slider,Glass,0.74,0,1
+text=20,14,11,left,semibold,option:tint,WINDOWS
+click=options
