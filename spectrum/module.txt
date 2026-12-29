@@ -1,0 +1,26 @@
+format=19
+name=Spectrum
+kind=widget
+author=WinEx
+version=1.0
+description=The sound that plays as bars by pitch, low on the left and high on the right. It asks before it reads the sound. Ctrl+click it for its options.
+category=Sound
+entry=spectrum.hlsl
+size=360x170
+anchor=bottom-left
+offset=40,40
+# What this module reads of the machine: how loud the sound that plays is,
+# by pitch (never the sound itself, and not the microphone), and where the
+# mouse is, for the light under it. WinEx asks the user before any sound
+# is read; until then the bars rest.
+reads=audio,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=bars,choice,Bars,32,16|32|64
+option=style,choice,Style,bars,bars|mirrored
+option=tint,colour,Rim,accent
+option=bar,colour,Bars,accent
+option=top,colour,Loud end of a bar,highlight
+option=glass,slider,Glass,0.74,0,1
+click=options
