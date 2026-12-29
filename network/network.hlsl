@@ -5,8 +5,9 @@
 // lit and the faster the dashes run.
 //
 // What it knows comes from the readings module.txt names: sys_down and
-// sys_up, each with .y from 0 to 1 (the speed against the fastest it has
-// been of late) and .w 1 once it is known. It shows this moment only: a
+// sys_up, each with .x the speed in MB/s and .w 1 once it is known. A track
+// is lit by the speed itself on a fixed scale, a step for each tenfold from
+// 10 KB/s to 1 GB/s, so the same speed always lights it as far. It shows this moment only: a
 // shader keeps nothing of what went before.
 
 // An arrow in a box about 12 across, pointing down (way 1) or up (way -1).
@@ -52,8 +53,9 @@ float4 widget(float2 uv, float2 px)
     color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
-    float down = saturate(sys_down.y) * sys_down.w;
-    float up = saturate(sys_up.y) * sys_up.w;
+    // 0.01 MB/s is the empty end and 1000 MB/s the full one.
+    float down = saturate((log10(max(sys_down.x, 0.01)) + 2.0) / 5.0) * sys_down.w;
+    float up = saturate((log10(max(sys_up.x, 0.01)) + 2.0) / 5.0) * sys_up.w;
 
     // What comes in: its dashes run towards the arrow. What goes out:
     // away from it.
