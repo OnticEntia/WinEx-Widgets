@@ -31,4 +31,4 @@ unifi-network	1.4	WinEx	module.txt	network.hlsl
 unifi-protect	1.4	WinEx	module.txt	protect.hlsl
 unifi-sensor	1.8	WinEx	module.txt	sensor.hlsl
 weather	2.4	WinEx	module.txt	weather.hlsl
-week	1.4	WinEx	module.txt	week.hlsl
+week	1.5	WinEx	module.txt	week.hlsl
