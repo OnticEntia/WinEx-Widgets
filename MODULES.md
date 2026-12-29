@@ -6,11 +6,15 @@ small live panel on the desktop) to WinEx without rebuilding the program.
 A module is a folder of plain files: a short manifest, one shader file and
 optionally a picture. It contains no program code. The shader runs on the
 graphics card, where it can draw but cannot read files, use the network or
-touch other programs. Beyond drawing, a module can ask for two things, both
+touch other programs. Beyond drawing, a module can ask for three things, all
 written in plain sight in its manifest: to open a Windows Settings page or
-an `https://` web page when its widget is Ctrl+clicked, and to have WinEx
+an `https://` web page when its widget is Ctrl+clicked; to have WinEx
 read named values from named sites for it, which happens only after the
-user allows that module. See [Online data](#online-data).
+user allows that module (see [Online data](#online-data)); and to be told
+named things about the machine, such as how busy it is or how full a
+drive is, which WinEx gathers only while the module is on the desktop and
+which never leave the machine (see
+[What a module reads of the machine](#what-a-module-reads-of-the-machine)).
 
 - [Quick start](#quick-start)
 - [Where modules live](#where-modules-live)
@@ -21,6 +25,7 @@ user allows that module. See [Online data](#online-data).
 - [Clicks](#clicks)
 - [Options the user can change](#options-the-user-can-change)
 - [What a shader can use](#what-a-shader-can-use)
+- [What a module reads of the machine](#what-a-module-reads-of-the-machine)
 - [The wx_ library](#the-wx_-library)
 - [Placing widgets](#placing-widgets)
 - [Sharing: .winex packages](#sharing-winex-packages)
@@ -127,7 +132,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -142,6 +147,8 @@ One `key=value` per line. Lines starting with `#` are comments.
 | `click` | widget | What Ctrl+click on the widget does. See [Clicks](#clicks). |
 | `option` | both | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
 | `site`, `fetch`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | widget | What the module reads from the internet once the user allows it. See [Online data](#online-data). |
+| `reads` | both | What the module reads of the machine it is on: `reads=cpu,memory`. Nothing is gathered that no module on the desktop reads. See [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
+| `reading` | both | One reading of the machine by name, such as the room on a drive: `reading=free,drive.free,{opt:disk},412`; up to 24. See [Readings by name](#readings-by-name). |
 | `desktop` | widget | `on` if the shader also draws across the whole desktop. See [A layer across the desktop](#a-layer-across-the-desktop). |
 
 Keys this version does not know are ignored, so later formats can add to
@@ -240,8 +247,8 @@ Placeholders in the template are replaced as the readings change:
 | `{day}` `{dd}` | Day of the month: `7`, `07`. |
 | `{month}` `{monthname}` `{mon}` | `6`, `June`, `Jun`. |
 | `{year}` | `2026`. |
-| `{cpu}` `{mem}` | Processor and memory use, `0` to `100`. |
-| `{battery}` | Battery charge `0` to `100`, or `--` without a battery. |
+| `{cpu}` `{mem}` | Processor and memory use, `0` to `100`. Need `reads=cpu`, `reads=memory`. |
+| `{battery}` | Battery charge `0` to `100`, or `--` without a battery. Needs `reads=battery`. |
 | `{opt:key}` | What the module's option `key` is set to. |
 | `{net:key}` `{net:status}` | What the module read online. See [Online data](#online-data). |
 
@@ -336,14 +343,14 @@ Values, the same for backgrounds and widgets:
 | --- | --- | --- |
 | `time` | `float` | Seconds since WinEx started. |
 | `resolution` | `float2` | Size of the canvas (or widget) in pixels. |
-| `mouse` | `float2` | Cursor position in pixels, in the same space as `px`. |
+| `mouse` | `float2` | Cursor position in pixels, in the same space as `px`. Needs `reads=pointer`. |
 | `accent` | `float3` | The user's main colour. |
 | `highlight` | `float3` | The user's secondary colour. |
 | `clock` | `float4` | Hours (0–24), minutes (0–60), seconds (0–60), each including its fraction so hands sweep; then the weekday, 0 = Sunday. Use `floor(clock.x)` for the whole hour. |
 | `date` | `float4` | Year, month (1–12), day of the month, day of the year. |
-| `stats` | `float4` | Processor use (0–1), memory use (0–1), battery charge (0–1, or -1 with no battery), 1 on mains power. Updated once a second. |
-| `windows[16]`, `window_count` | `float4[]`, `float` | Open windows as x, y, width, height in pixels, front to back. |
-| `focus_rect`, `focus_on`, `focus_time` | | The active window, whether there is one, and when it last changed. |
+| `stats` | `float4` | Processor use (0–1), memory use (0–1), battery charge (0–1, or -1 with no battery), 1 on mains power. Updated once a second. Needs `reads=cpu`, `memory`, `battery`: see [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
+| `windows[16]`, `window_count` | `float4[]`, `float` | Open windows as x, y, width, height in pixels, front to back. Needs `reads=windows`. |
+| `focus_rect`, `focus_on`, `focus_time` | | The active window, whether there is one, and when it last changed. Needs `reads=windows`. |
 | `wallpaper`, `wallpaper_sampler`, `wallpaper_size` | | The module's `picture` if it has one. Without one it is the picture of the built-in `image` background, which is plain black unless that background is in use. Sample with `wallpaper.Sample(wallpaper_sampler, uv)`. |
 
 Using `accent` and `highlight` instead of fixed colours makes a module
@@ -353,6 +360,182 @@ General helpers: `hash(float2)` (a random number per point), `noise(float2)`
 (smooth noise), `fbm(float2)` (layered noise, good for clouds and smoke),
 `sq(float)` (square), `rect_distance(px, rect)` and
 `round_distance(px, rect, radius)` (distance to a window rectangle).
+
+## What a module reads of the machine
+
+WinEx gathers nothing about the machine unless a background or a widget
+that is **on the desktop** says it reads it. A module says so in its
+manifest:
+
+```
+reads=cpu,memory
+```
+
+| Name | What it is | Where the module gets it |
+| --- | --- | --- |
+| `cpu` | How busy the processor is. | `stats.x`, `{cpu}` |
+| `memory` | How much of the memory is in use. | `stats.y`, `{mem}` |
+| `battery` | The battery's charge, and whether the machine is on mains. | `stats.z`, `stats.w`, `{battery}` |
+| `windows` | Where the open windows are, and which is active. Their places only: no titles, no names of programs. | `windows`, `window_count`, `focus_rect`, `focus_on`, `focus_time` |
+| `pointer` | Where the mouse is. | `mouse`, `wx_hover()` |
+| `drives` | How much room the drives have. | [readings](#readings-by-name) |
+| `network` | How fast the network adapters send and receive. Not what, and not to whom. | [readings](#readings-by-name) |
+| `disk` | How much the disks read and write a second, and how busy they are. Not which files, and not by which program. | [readings](#readings-by-name) |
+| `gpu` | How busy the graphics card is, how much of its memory is in use, and how warm it is. | [readings](#readings-by-name) |
+
+Names are parted by commas; several `reads=` lines add up. A name that is
+not in the table is refused, so a module is never left believing it reads
+something it does not. The time and the date (`clock`, `date`, `time`,
+`{hh}` and the rest) are not part of this: every module has them.
+
+- **Gathering starts and stops with the desktop.** A reading is taken
+  while at least one module that names it is on the desktop: a widget
+  that is switched on, a background that is in use. It stops when the
+  last one leaves. A module that is installed and not in use counts for
+  nothing.
+- **What is not read is empty.** With no module reading it, `stats` is
+  0, 0, -1 (no battery), 1; `window_count` is 0; and `mouse` is far off
+  every canvas, so `wx_hover()` is 0. A module that draws with one of
+  these and does not name it sees the same, unless another module on the
+  desktop happens to read it: name what you use.
+- **From format 18 on the line is the whole of it.** A module of format
+  18 or higher reads what its `reads=` line says, and nothing if it has
+  none.
+- **A module without the line**, of format 17 or lower, is looked through
+  instead: it reads what its shader and its text name (`stats` counts as
+  `cpu`, `memory` and `battery` together, and notes in the shader do not
+  count). That is how modules from before the line go on working. A
+  module **with** the line reads what the line says and nothing more.
+  The line needs no newer `format`: a WinEx from before it passes the
+  line over and gives the module everything, as it always did.
+- **`winex --modules`** says under each module what it reads, whether
+  that was declared or looked up, and warns about anything its shader or
+  text names that its `reads=` line leaves out.
+- **The user sees it.** A module's card in the Library and in the Store
+  says `Reads: processor, memory`, and so does its options window. A
+  collection's catalog carries it, so it is known before the module is
+  got.
+- **WinEx's own.** The effects around windows (the glow, the trails, the
+  highlight of the active window) are WinEx's, not a module's: for them
+  WinEx follows where windows are while their strength, in Personalize,
+  is above nothing. Likewise it asks where the mouse is while you move a
+  widget.
+
+### Readings by name
+
+`stats` holds three numbers and no more. Everything else of the machine
+is asked for one reading at a time, each under a name of the module's
+choosing:
+
+```
+format=18
+reads=drives,network
+option=disk,text,Drive,
+list=disk,sys:drives
+reading=free,drive.free,{opt:disk},412
+reading=down,network.down,,2.4
+text=20,40,40,left,light,highlight,{sys:free.n}
+text=280,58,14,right,regular,dim,{sys:free.u} free
+text=20,112,13,left,regular,dim?sys:down,down {sys:down}
+```
+
+`reading=key,what,which,sample`:
+
+| Part | Meaning |
+| --- | --- |
+| `key` | The module's name for it: up to 24 lower-case letters, digits and `_`, starting with a letter. |
+| `what` | One of the readings in the table below. Its source has to be in the module's `reads=` line. |
+| `which` | Which drive, adapter or core, where there are several (see below). Empty for the usual one. |
+| `sample` | What previews show: a number in the reading's unit, or the words for a name. |
+
+| `what` | Source | Unit | As text | `which` |
+| --- | --- | --- | --- | --- |
+| `cpu.load` | `cpu` | % | `37` | |
+| `cpu.core` | `cpu` | % | `37` | The core's number, from 1 (of the first 64). |
+| `cpu.cores` | `cpu` | count | `8` | |
+| `memory.used`, `memory.free`, `memory.total` | `memory` | GB | `12 GB` | |
+| `memory.load` | `memory` | % | `62` | |
+| `memory.commit` | `memory` | GB | `30 GB` (what programs have asked for, out of what Windows can give) | |
+| `battery.charge` | `battery` | % | `80`; not known without a battery | |
+| `battery.left` | `battery` | hours | `2:14`; not known on mains or while Windows has no estimate | |
+| `battery.mains` | `battery` | 1 or 0 | `mains` or `battery` | |
+| `uptime` | none needed | hours | `3d 4h`, `4h 12m`, `12m` | |
+| `drive.free`, `drive.used`, `drive.total` | `drives` | GB | `412 GB`, `1.8 TB` | A drive. |
+| `drive.load` | `drives` | % | `16` (how full) | A drive. |
+| `drive.name` | `drives` | | `C:` | A drive. |
+| `drives` | `drives` | count | `3` (the fixed drives) | |
+| `network.down`, `network.up` | `network` | MB/s | `2.4 MB/s`, `310 KB/s` | An adapter. |
+| `network.name` | `network` | | `Wi-Fi` | An adapter. |
+| `disk.read`, `disk.write` | `disk` | MB/s | `16 MB/s` | A disk. |
+| `disk.busy` | `disk` | % | `12` (the share of the time it is at work) | A disk. |
+| `gpu.load` | `gpu` | % | `24` (its busiest kind of work, as Task Manager shows it) | A card. |
+| `gpu.memory` | `gpu` | GB | `2.8 GB` (of the card's own memory) | A card. |
+| `gpu.name` | `gpu` | | `NVIDIA GeForce RTX 5080` (up to 40 letters) | A card. |
+| `gpu.temp` | `gpu` | °C | `54°`; not known where the card's driver does not tell Windows | A card. |
+
+How long the machine has been on (`uptime`) is time, like the clock: it
+needs no source and is not gathered by anything.
+
+**Which one.** A drive is its letter (`D` or `D:`), or a number: `2` is
+the second fixed drive, in the order of their letters. Nothing is the
+drive Windows is on. An adapter is its name as Windows shows it
+(`Wi-Fi`), or a number in the order of the names. Nothing is the adapter
+the internet goes by. A disk is the letter of a drive on it, or the
+number Windows gives the disk (from 0, as Disk Management has it);
+nothing is all disks together. A graphics card is a number: `1`, or
+nothing, is the card with the most memory of its own, `2` the next. A
+drive (and with it a disk) or an adapter can be left to the user: `{opt:key}` names
+a `text` option of the module, and a `list` line makes that option a
+drop-down WinEx fills:
+
+```
+option=disk,text,Drive,
+list=disk,sys:drives
+option=card,text,Adapter,
+list=card,sys:adapters
+```
+
+`sys:drives` offers the letters of the fixed, removable and network
+drives; `sys:adapters` the adapters that are up. The first entry of
+either stands for the usual one. To show several, declare one reading
+for each place (`drive.free,1`, `drive.free,2`, ...) and let the lines
+of those that are not there hide themselves with `?sys:key`.
+
+**In text.** `{sys:key}` is the reading as the table shows it. The number
+alone is `{sys:key.n}` and the unit alone `{sys:key.u}`, for setting one
+large and the other small. A reading that is not known (yet, or because
+there is no such drive) reads `--`, and a line whose colour ends in
+`?sys:key` shows only while it is known (`?!sys:key`: while it is not).
+
+**In the shader.** Each reading is a `float4` under the name `sys_<key>`:
+
+| Part | Holds |
+| --- | --- |
+| `.x` | The value in the reading's unit: %, GB, MB/s, a count, hours, °C. |
+| `.y` | Its share of the whole, 0 to 1: of 100%, of the drive, of the memory, of 100 °C. For a speed, of the fastest it has been of late (a network's never under 100 KB/s, a disk's never under 1 MB/s), so a bar has something to be full at. |
+| `.z` | The whole, in the same unit. |
+| `.w` | 1 once the reading is known, else 0 (and the rest 0). |
+
+```hlsl
+float full = step(uv.x, 1.0 - sys_free.y) * sys_free.w;
+```
+
+**No temperatures but the graphics card's.** The processor's and the
+disks' cannot be read without a driver of WinEx's own or without
+running as administrator, and WinEx has and does neither.
+
+**How it is gathered.** Once a second, a drive every fifteen seconds and
+the graphics cards every other second, on a thread of WinEx's own that runs only while a module on
+the desktop has a reading; only the sources those readings are of are
+gathered, and only the drives they name are asked. A drive that does
+not answer (a network drive that is away) leaves its own reading at
+`--` and holds up nothing else. Readings are shown as `--`, not as an
+old value, once a drive has not answered for a minute and a half.
+
+**What stays on the machine.** A reading can be drawn and written on
+the widget, and that is all. It cannot be put into an address, a header
+or a condition of anything the module asks [online](#online-data): a
+manifest that has `{sys:...}` in such a line is refused.
 
 ## The wx_ library
 
@@ -512,7 +695,7 @@ Only that is fetched; a module's own files are not, and no shader of it
 runs, until you get it.
 
 - **Get** installs one module, **Update** its newer version, the bin
-  removes it. **Get everything** does what `winex --fetch` does.
+  removes it. **Get the whole Store** does what `winex --fetch` does.
 - Type to search (name, id, author, category, description; every word
   has to be found), or pick a category. Twenty-one cards show at first
   and more as you scroll, and only the pictures of the cards that show
@@ -523,6 +706,56 @@ runs, until you get it.
   `store_check`, on by default; the switch is in the Store's footer) and
   says how many there are on the Store tab and in the tray menu. Nothing
   is installed by it.
+- The cards come in three groups, each by name from A to Z: first
+  what has a newer version waiting, then what is not installed, then
+  what is. A module you get or update keeps its place while you look,
+  and is in its new group the next time the list is made (a search, a
+  choice in a box, coming back to the Store).
+- One row under the tabs narrows the list: a box for the kind
+  (**Widgets**, **Backgrounds** or **Everything**), a box for the
+  category (each with how many modules it has), a box for what to show,
+  and the search. The Store shows one kind at a time, as the Library's
+  own tabs do: come to from the Backgrounds or the Widgets tab it shows
+  that kind, and opened by itself the kind last chosen in the box
+  (setting `store_kind`: `widgets`, `backgrounds` or `all`; widgets at
+  first). The categories, the counts, the search and what is newer are
+  all of the kind that shows; newer versions waiting in the other kind
+  are said on the closed box (`All · 1 update · 2 in Backgrounds`), and
+  the tab counts them all. **Get the whole Store** in the footer gets
+  both kinds, whichever shows. A box opens on a list; click a line, or use the arrows and
+  Enter; Esc closes it.
+- What to show is **All**, **Not installed** or **Updates**. Not
+  installed leaves out what you have already, so that only what you
+  could get is listed; a module with a newer version waiting still
+  shows, and a module you get leaves the list once it is installed. It
+  is kept as the setting `store_hide_installed` (off by default).
+  Updates lists only what has a newer version; how many there are is
+  said on the closed box and on the Store's tab.
+- Each time you come to the Store (the Library opened on it, or its tab
+  chosen) the collections are read again in the background, though not
+  sooner than 45 seconds after the last time. The list you had stays
+  until the answer is there and then changes in place, where you were:
+  new modules appear, versions and Update buttons follow, withdrawn
+  modules go. The status bar says `Looking for what is new…` and then
+  what changed (`3 new in the Store.`), or nothing if nothing did. This
+  happens with `store_check` off too: coming to the Store is asking.
+  A collection read before is only asked whether its `index.txt` and
+  `catalog.txt` changed (`If-None-Match`), and a picture is fetched
+  again only for a module that is new or whose version or preview mark
+  in the catalog is another.
+- A host may hand out a file for a while after it changed.
+  `raw.githubusercontent.com`, where the official collections are, does
+  so for about five minutes: what was just pushed there can take that
+  long to show, and WinEx does nothing to get around it.
+- The same is said where you look at what you have: on the Backgrounds
+  and Widgets tabs a module with a newer version shows `1.3 → 1.4` and
+  an **Update** button, and the tab counts them. The newer version is
+  always the one of the collection the module came from: a module from a
+  collection you added is never offered the official one's, and one
+  installed by hand is offered none. These tabs ask the collections
+  nothing per card; they go by what was last read of them (by the daily
+  look, or when the Library opened, which reads them in the background
+  unless `store_check` is off).
 - Removing a module takes it off the desktop, deletes its folder and
   clears what was kept for it: its options, whether it may go online,
   and the devices it trusted. What it shared with a suite stays for the
@@ -532,7 +765,9 @@ runs, until you get it.
 and nothing else. Any other collection is added with **Add a
 collection** (an `https://` address or a folder; the setting is
 `collections`, entries parted by `|`) and is looked through as itself:
-its own entry beside the Store, marked **unofficial**, every card marked
+its own entry beside the official one (a third box in the Store's row,
+**Official** and each added one, there only once there is something to
+choose between), marked **unofficial**, every card marked
 **Not official**. That goes for a folder on your own computer too, and
 for `widgets_source` or `wallpapers_source` pointed anywhere but the
 official address: to try out a checkout of a collection, add its folder.
@@ -642,7 +877,7 @@ tabs.
 
 ```
 WinEx module catalog 1
-clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with the time in digits underneath.
+clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with the time in digits underneath.	-
 ```
 
 | Field | What it is |
@@ -653,6 +888,7 @@ clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with 
 | online | `online` if the module reads from the internet, else `-`. |
 | preview | Whose picture `previews\<id>.jpg` is (below). |
 | name, description | From the manifest. |
+| reads | What the module reads of the machine, as its `reads=` line has it (`cpu,memory`), or `-`. A catalog from before this field reads as `-`, and a name a reader does not know is passed over. |
 
 A reader passes over fields after these. A collection without a catalog
 can still be looked through, by id, version and author, without
@@ -844,8 +1080,11 @@ value=up,devs,data,count:state=ONLINE,11
 decoded in memory, scaled to at most 1600 pixels on its longer side, and
 never written to disk; it is dropped as soon as a fetch fails or the
 module is no longer allowed, so an old picture never passes for a current
-one. In previews (`--render`) a module's own `picture=` file stands in for
-it. The collection's `unifi-camera` widget is the worked example.
+one. In previews (`--render`, the Library, and the pictures `--index`
+draws for the Store) a module's own `picture=` file stands in for it:
+`net_picture` is 1 and text lines that ask `?net:picture` show, as with
+a fetched one. On the desktop the stand-in is never shown as if it were
+fetched. Use a picture that shows nothing real. The collection's `unifi-camera` widget is the worked example.
 
 **A video stream** is played with `stream=`: see [Live video](#live-video).
 
@@ -1196,6 +1435,9 @@ storms. Draw one frame of it with
 - Shaders are compiled as Direct3D 11 pixel shaders (`ps_5_0`).
   `#include` is not available: a module's shader is one file.
 - A module has one picture.
+- What a module reads of the machine is named in its `reads=` line, is
+  gathered only while the module is on the desktop, and cannot be sent
+  anywhere.
 - Widget text is one font per widget, without wrapping, and its
   placeholders are in English.
 - Widgets sit behind the desktop icons, so moving and resizing need Alt
