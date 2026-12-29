@@ -132,7 +132,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -140,7 +140,8 @@ One `key=value` per line. Lines starting with `#` are comments.
 | `entry` | both | The shader file. Defaults to `module.hlsl`. |
 | `launch` | widget | How many buttons the widget has for the user to fill with things to open, 1 to 12: `launch=6`. A number and nothing else. See [Buttons the user fills](#buttons-the-user-fills). |
 | `picture` | both | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
-| `size` | widget | The widget's own size, `WIDTHxHEIGHT`, in units of one pixel at 100% scaling. Defaults to `240x240`. |
+| `size` | widget | The widget's own size, `WIDTHxHEIGHT`, in units of one pixel at 100% scaling. Defaults to `240x240`. With `?condition` after it, the size while that holds. See [A size that follows the options](#a-size-that-follows-the-options). |
+| `scale` | widget | The option that makes the whole widget larger or smaller: `scale=icons,0.8,1,1.25`. See [A size that follows the options](#a-size-that-follows-the-options). |
 | `anchor` | widget | Where it sits until the user moves it: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Defaults to `top-right`. |
 | `offset` | widget | Distance from the anchored edges, `X,Y`. Defaults to `32,32`. |
 | `text` | widget | A line of text drawn over the shader; up to 16. See [Text on widgets](#text-on-widgets). |
@@ -235,7 +236,7 @@ text=x,y,size,align,weight,colour,template
 | `size` | The font size, in the same units. |
 | `align` | `left`, `center` or `right`. With `:width` after it the line is held to that width: `left:390`. See [A width for a line](#a-width-for-a-line). |
 | `weight` | `light`, `regular`, `semibold` or `bold`. |
-| `colour` | `accent` or `highlight` (the user's colours), `white`, `dim` (soft white), `#RRGGBB`, or `option:<key>` for the colour of one of the module's [options](#options-the-user-can-change). Add `?<key>` to show the line only while that toggle is on (or that choice is past its first entry): `white?seconds`; `?!<key>` shows it while it is not. |
+| `colour` | `accent` or `highlight` (the user's colours), `white`, `dim` (soft white), `#RRGGBB`, or `option:<key>` for the colour of one of the module's [options](#options-the-user-can-change). Add `?<key>` to show the line only while that toggle is on (or that choice is past its first entry): `white?seconds`; `?!<key>` shows it while it is not. More under [Conditions](#conditions). |
 | `template` | Everything after the sixth comma, commas included. |
 
 Placeholders in the template are replaced as the readings change:
@@ -300,6 +301,30 @@ line without one is as it always was. It needs `format=22`: WinEx 0.4.0
 and earlier cannot read such a line and refuse the module as made for
 a newer WinEx. There is no scrolling text.
 
+## Conditions
+
+A `text` line, a `region` and a `size` can each wait on a condition,
+written after a `?`. A condition is one or more parts:
+
+| Part | Holds while |
+| --- | --- |
+| `names` | The toggle `names` is on, or the choice `names` is past its first name. `!names` for the opposite. |
+| `net:key`, `sys:key`, `alerts:1` | That value has been read. `!` for the opposite. |
+| `launch:2`, `launch:2.name` | The widget's second button is filled; it has a name. |
+| `count=8`, `icons=large` | The option is set to that: a choice's name, a slider's number, a text. Words are compared whatever their case. `!=` for anything else. |
+| `count>=6`, `glass<0.5` | The option's value is a number and stands so: `>=`, `<=`, `>`, `<`. A choice whose names are numbers (`4\|6\|8\|12`) compares as numbers. |
+| `launch>=3` | At least three of the widget's buttons are filled; with any of the comparisons. |
+| `net:temp>=18`, `sys:title=Night Ferry` | A value that was read, compared in the same way. |
+
+Parts joined by `&` must all hold. Groups parted by `|` are alternatives:
+`count=4&icons=small|launch>=9` holds while either group does. Something
+that is not there (an option the module does not have, a value not read)
+equals nothing, so `=` and the order comparisons fail on it and `!=`
+holds.
+
+The comparisons and `|` need `format=24`. Everything else is as it was
+in every format.
+
 ## Clicks
 
 ```
@@ -340,7 +365,7 @@ region=more,0,60,300,40,library?!quiet
 | `key` | The module's name for it: up to 24 lower-case letters, digits and `_`, starting with a letter. |
 | `x,y,width,height` | Where it is, in the units of the widget's `size=` (as a `text=` line is placed), from the top left corner. It grows and shrinks with the widget. |
 | `action` | What the click does: one of the actions below, and nothing else. |
-| `?condition` | After the action, for a region that is not always there: the same conditions as a line of text (`?option`, `?!option`, `?sys:key`, `?net:key`, several joined by `&`). While it does not hold there is no region: a click goes to what lies under it. |
+| `?condition` | After the action, for a region that is not always there: the same conditions as a line of text (`?option`, `?!option`, `?sys:key`, `?net:key`, several joined by `&`; all of them under [Conditions](#conditions)). While it does not hold there is no region: a click goes to what lies under it. |
 
 | Action | A click on the region |
 | --- | --- |
@@ -533,6 +558,7 @@ Values, the same for backgrounds and widgets:
 | --- | --- | --- |
 | `time` | `float` | Seconds since WinEx started. |
 | `resolution` | `float2` | Size of the canvas (or widget) in pixels. |
+| `wx_units` | `float4` | For a widget: its size in its own units as it is now (`xy`), and how many times as large its `scale=` line makes it (`z`). `resolution.x / wx_units.x` is the pixels of one unit. |
 | `mouse` | `float2` | Cursor position in pixels, in the same space as `px`. Needs `reads=pointer`. |
 | `accent` | `float3` | The user's main colour. |
 | `highlight` | `float3` | The user's secondary colour. |
@@ -1051,6 +1077,69 @@ Constants: `WX_PI`, `WX_TAU`.
 
 Every library name starts with `wx_` or `WX_`. Do not start your own
 function names that way, so future additions cannot clash with them.
+
+## A size that follows the options
+
+A widget's size can depend on what its options are set to and on how
+many of its buttons are filled. Two lines do it, and they are made for
+two things: how large the icons are, and how many buttons show.
+
+**How large: `scale=`.** One option makes the whole widget larger or
+smaller: its size, every `text` and `region` measure, and the shader's
+unit, all at once. Nothing else in the module changes.
+
+```
+option=icons,choice,Icon size,medium,small|medium|large
+scale=icons,0.8,1,1.25
+```
+
+A number for each name of the choice, 0.25 to 4. `scale=zoom` alone,
+for a slider option, uses the slider's value. The user's own Alt+wheel
+size is on top of it.
+
+**What shape: `size=` with a condition.** Besides its plain `size=`, a
+widget can have up to 24 sizes that wait on a [condition](#conditions).
+The first one that holds is its size; the plain one when none does.
+
+```
+option=count,choice,Buttons,6,4|6|8|12
+size=444x104
+size=308x104?count=4
+size=580x104?count=8
+size=852x104?count=12
+region=b7,426,10,68,84,launch:7?count>=8
+text=460,72,11,center:64,regular,dim?names&launch:7.name&count>=8,{launch:7}
+```
+
+`text` and `region` lines stay where they are written, measured from
+the top left corner in the same units, so a layout that grows to the
+right or downwards needs each line once, with the condition from which
+it is there. A layout that moves things needs a line for each place.
+`size=300x92?launch<=4` sizes a widget by how many of its buttons are
+filled.
+
+**The shader** is told the size it now has: `wx_units.xy` is the
+widget's size in its own units, so
+
+```hlsl
+float unit = resolution.x / wx_units.x;     // pixels of one unit
+float2 p = px / unit;                       // this point in units
+float card = box(p - wx_units.xy * 0.5, wx_units.xy * 0.5, 18.0);
+```
+
+draws a frame that hugs whatever size holds.
+
+**Where it stays.** A widget whose size changes stays where its anchor
+holds it, as when the screen changes: one in the left third of the
+screen keeps its left edge, one in the right third its right edge, one
+in the middle third its middle; and the same up and down. A dock at the
+bottom middle grows to both sides; a side dock against the right edge
+grows away from it. (The anchor is the manifest's until the user drags
+the widget, and then the part of the screen it was left in.)
+
+In pictures (the Library, the Store) a widget has the size its options
+give it as they come, with made-up buttons. WinEx 0.5.0 and earlier
+refuse a module with `format=24` as made for a newer WinEx.
 
 ## Placing widgets
 
