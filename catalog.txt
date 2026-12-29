@@ -14,6 +14,7 @@ drives	1.0	widget	WinEx	System	-	1.0:0e912365681d2e50	Drive	The room left on a d
 gauge	1.2	widget	WinEx	System	-	1.2:0daf7395976b8f11	Gauge	Processor use on a dial of lit segments, with memory use as a thin arc inside it.	cpu,memory,pointer
 gpu	1.1	widget	WinEx	System	-	1.1:dd27803e960428a8	Graphics card	How busy the graphics card is, how much of its memory is in use, and how warm it is where the card says. Ctrl+click it for its options.	pointer,gpu
 hourdial	1.2	widget	WinEx	Time	-	1.2:ed4951228bf5b84f	Hour dial	A timer dial for the hour: a band that shrinks as the hour runs out, with the minutes left in the middle. It can count half hours, quarters or 25-minute work spells with 5-minute breaks instead.	pointer
+levels	1.0	widget	WinEx	Sound	-	1.0:f23472f4a9357ba3	Levels	How loud the sound that plays is, with a mark at its latest peak, and the bass, middle and treble beside it. It asks before it reads the sound. Ctrl+click it for its options.	pointer,audio
 meters	1.3	widget	WinEx	System	-	1.3:9d374dd03b50b3c9	System meters	Processor and memory use as two labelled rings, with the percentages.	cpu,memory,pointer
 network	1.1	widget	WinEx	System	-	1.1:af1b1f35f317e03d	Network	How fast the network is receiving and sending, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.	pointer,network
 power	1.4	widget	WinEx	System	-	1.4:cf207630436942cc	Power	A battery pill with the charge as a percentage and a bolt on mains power. Ctrl+click it for the power settings.	battery,pointer

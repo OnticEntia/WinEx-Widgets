@@ -1,0 +1,29 @@
+format=19
+name=Levels
+kind=widget
+author=WinEx
+version=1.0
+description=How loud the sound that plays is, with a mark at its latest peak, and the bass, middle and treble beside it. It asks before it reads the sound. Ctrl+click it for its options.
+category=Sound
+entry=levels.hlsl
+size=300x130
+anchor=bottom-left
+offset=40,230
+# What this module reads of the machine: how loud the sound that plays is
+# (never the sound itself, and not the microphone), and where the mouse
+# is, for the light under it. WinEx asks the user before any sound is
+# read; until then the meters rest.
+reads=audio,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=tint,colour,Rim and labels,accent
+option=bar,colour,Meters,accent
+option=top,colour,Loud end and peak,highlight
+option=glass,slider,Glass,0.74,0,1
+
+text=20,14,11,left,semibold,option:tint,LEVEL
+text=20,104,10,left,regular,dim,bass
+text=114,104,10,left,regular,dim,middle
+text=208,104,10,left,regular,dim,treble
+click=options
