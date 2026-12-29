@@ -19,7 +19,7 @@ network	1.0	WinEx	module.txt	network.hlsl
 power	1.4	WinEx	module.txt	power.hlsl
 progress	1.2	WinEx	module.txt	progress.hlsl
 radar	1.1	WinEx	module.txt	radar.hlsl
-square	1.1	WinEx	module.txt	square.hlsl
+square	1.2	WinEx	module.txt	square.hlsl
 sysbar	1.3	WinEx	module.txt	sysbar.hlsl
 ticker	1.0	WinEx	module.txt	ticker.hlsl
 unifi-camera	1.6	WinEx	camera.hlsl	module.txt	sample.jpg
