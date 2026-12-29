@@ -132,7 +132,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -382,6 +382,7 @@ reads=cpu,memory
 | `network` | How fast the network adapters send and receive. Not what, and not to whom. | [readings](#readings-by-name) |
 | `disk` | How much the disks read and write a second, and how busy they are. Not which files, and not by which program. | [readings](#readings-by-name) |
 | `gpu` | How busy the graphics card is, how much of its memory is in use, and how warm it is. | [readings](#readings-by-name) |
+| `audio` | How loud the sound playing on the computer is, by pitch. Not the sound itself. The user is asked before a module reads it. | [the sound](#the-sound) |
 
 Names are parted by commas; several `reads=` lines add up. A name that is
 not in the table is refused, so a module is never left believing it reads
@@ -402,15 +403,18 @@ something it does not. The time and the date (`clock`, `date`, `time`,
   18 or higher reads what its `reads=` line says, and nothing if it has
   none.
 - **A module without the line**, of format 17 or lower, is looked through
-  instead: it reads what its shader and its text name (`stats` counts as
-  `cpu`, `memory` and `battery` together, and notes in the shader do not
-  count). That is how modules from before the line go on working. A
+  instead: it reads what its shader and its text name, and notes in the
+  shader do not count. Of `stats` it is the parts taken that count:
+  `stats.x` is `cpu`, `stats.y` is `memory`, `stats.z` and `stats.w` are
+  `battery`. Where `stats` is used whole (handed to a function, kept
+  under another name) it counts as all three. That is how modules from before the line go on working. A
   module **with** the line reads what the line says and nothing more.
   The line needs no newer `format`: a WinEx from before it passes the
   line over and gives the module everything, as it always did.
 - **`winex --modules`** says under each module what it reads, whether
   that was declared or looked up, and warns about anything its shader or
-  text names that its `reads=` line leaves out.
+  text names that its `reads=` line leaves out, going by the same parts
+  of `stats`.
 - **The user sees it.** A module's card in the Library and in the Store
   says `Reads: processor, memory`, and so does its options window. A
   collection's catalog carries it, so it is known before the module is
@@ -469,7 +473,8 @@ text=20,112,13,left,regular,dim?sys:down,down {sys:down}
 | `disk.read`, `disk.write` | `disk` | MB/s | `16 MB/s` | A disk. |
 | `disk.busy` | `disk` | % | `12` (the share of the time it is at work) | A disk. |
 | `gpu.load` | `gpu` | % | `24` (its busiest kind of work, as Task Manager shows it) | A card. |
-| `gpu.memory` | `gpu` | GB | `2.8 GB` (of the card's own memory) | A card. |
+| `gpu.memory` | `gpu` | GB | `2.8 GB` (of the card's own memory, in use) | A card. |
+| `gpu.total` | `gpu` | GB | `16 GB` (the card's own memory in all); not known for a card with none of its own. Since WinEx 0.2.1: an earlier one refuses a module that names it. | A card. |
 | `gpu.name` | `gpu` | | `NVIDIA GeForce RTX 5080` (up to 40 letters) | A card. |
 | `gpu.temp` | `gpu` | °C | `54°`; not known where the card's driver does not tell Windows | A card. |
 
@@ -512,7 +517,7 @@ there is no such drive) reads `--`, and a line whose colour ends in
 | Part | Holds |
 | --- | --- |
 | `.x` | The value in the reading's unit: %, GB, MB/s, a count, hours, °C. |
-| `.y` | Its share of the whole, 0 to 1: of 100%, of the drive, of the memory, of 100 °C. For a speed, of the fastest it has been of late (a network's never under 100 KB/s, a disk's never under 1 MB/s), so a bar has something to be full at. |
+| `.y` | Its share of the whole, 0 to 1: of 100%, of the drive, of the memory, of the graphics card's own memory, of 100 °C. For a speed, of the fastest it has been of late (a network's never under 100 KB/s, a disk's never under 1 MB/s), so a bar has something to be full at. |
 | `.z` | The whole, in the same unit. |
 | `.w` | 1 once the reading is known, else 0 (and the rest 0). |
 
@@ -536,6 +541,116 @@ old value, once a drive has not answered for a minute and a half.
 the widget, and that is all. It cannot be put into an address, a header
 or a condition of anything the module asks [online](#online-data): a
 manifest that has `{sys:...}` in such a line is refused.
+
+### The sound
+
+A module that names `audio` in its `reads=` line is told how loud the
+sound playing on the computer is, by pitch: what a visualizer draws from.
+It is for widgets and backgrounds alike, and it needs `format=19`.
+
+```
+format=19
+reads=audio
+```
+
+**The user is asked first.** When such a module is put on the desktop,
+the Library asks whether it may read the sound, and keeps the answer
+either way. Until the answer is yes, and whenever it is no, the module
+is on the desktop all the same and everything below is 0: draw something
+that looks right in silence. The answer is for the module (every widget
+of it), is shown and changed in the module's options window, and is
+forgotten when the module is removed or replaced by one from somewhere
+else. `winex --sound` lists the answers.
+
+**In the shader:**
+
+| Name | Type | Holds |
+| --- | --- | --- |
+| `wx_band(i)` | `float` | How loud band `i` is, 0 to 1. There are 64 bands, `0` the lowest pitch (40 Hz) and `63` the highest (16 kHz), each a like step higher than the one before, as the ear hears pitch. |
+| `wx_spectrum(x)` | `float` | The same along a line: `x` = 0 is the lowest pitch and 1 the highest, smooth from one band to the next. For any number of bars, or a curve. |
+| `sound.x` | `float` | How loud it is overall, 0 to 1. |
+| `sound.y`, `sound.z`, `sound.w` | `float` | The bass (up to 250 Hz), the middle, and the treble (from 4 kHz), 0 to 1 each. |
+| `sound_peak` | `float` | The loudest moment of late as it really is: 1 is as loud as sound can be. It jumps up and sinks back over about a second. |
+| `sound_on` | `float` | 1 while the sound is being listened to for this module, else 0: not allowed, or no output to listen to. Silence alone is `sound_on` 1 with everything else 0. |
+
+`sound`, `sound_peak` and `sound_on` exist only in the shader of a
+module that reads `audio`; `wx_band` and `wx_spectrum` are there for
+every module and give 0 to one that does not.
+
+- **They are ready to draw.** Every level rises at once with the sound
+  and falls back over about a quarter of a second, so a bar drawn
+  straight from `wx_band` moves as a bar should. A module needs no
+  memory of the frame before, and has none.
+- **They follow the music, not the volume.** The bands, `sound.x` and
+  the bass, middle and treble are told against how loud the sound has
+  been over the last seconds, so music played quietly moves a module as
+  much as music played loud. Only `sound_peak` is the true loudness.
+  Very faint sound (the hiss of an idle device) is not made up for.
+- **New about sixty times a second** while sound plays.
+- **Not in text.** There is no `{...}` for the sound in a `text=` line:
+  text is written once a second, which is no use for sound.
+- **Pictures show made-up levels.** The module's card in the Library and
+  the Store, and `winex --render`, draw it with a made-up spectrum that
+  moves with `time`; nothing is listened to for a picture.
+
+**What is listened to, and what is not.** The sound as it goes to the
+default output of Windows (speakers or headphones; when the user picks
+another, WinEx follows). Not the microphone. It is listened to only
+while a module that reads `audio` and was allowed to is on the desktop,
+and let go of when the last one leaves. It is turned into the levels
+above at once, on a thread of its own, and only those levels leave that
+thread: the sound itself is never kept, written anywhere or handed to a
+module, and there is no waveform. Like every reading of the machine, the
+levels cannot be part of anything a module asks [online](#online-data).
+
+A working module, `soundbars`. Its `module.txt`:
+
+```
+format=19
+name=Sound bars
+kind=widget
+author=Example
+version=1.0
+description=The sound that plays, as bars by pitch.
+category=Sound
+size=360x160
+reads=audio
+option=bars,slider,Bars,32,8,64
+option=tint,colour,Colour,accent
+```
+
+and its `module.hlsl`:
+
+```hlsl
+// Bars for the sound that plays: low pitches on the left, high on the
+// right. `reads=audio` in module.txt is what gives a shader `sound` and
+// the bands; until the user allows the module, all of it is 0.
+
+float4 widget(float2 uv, float2 px)
+{
+    float3 color = float3(0.04, 0.04, 0.05);
+
+    // Which bar this pixel is in, and where across it.
+    float count = max(opt_bars, 1.0);
+    float bar = floor(uv.x * count);
+    float across = frac(uv.x * count);
+
+    // How loud the sound is at that bar's pitch, 0..1.
+    float loud = wx_spectrum((bar + 0.5) / count);
+
+    // The bar stands on the bottom edge, with a gap to the next.
+    float height = 0.06 + 0.86 * loud;
+    float lit = step(1.0 - uv.y, height) * step(0.15, across) * step(across, 0.85);
+
+    // Brighter towards the top, and a little with the bass.
+    float3 tint = lerp(opt_tint, highlight, saturate(1.0 - uv.y));
+    color = lerp(color, tint * (0.75 + 0.5 * sound.y), lit);
+
+    // Dim while nothing is listened to for this widget.
+    color *= lerp(0.45, 1.0, sound_on);
+    return float4(color, 0.92);
+}
+```
 
 ## The wx_ library
 
@@ -656,11 +771,12 @@ the devices trusted for it.
 | `winex --set effect_2 <id>` | Uses it on the second monitor only. |
 | `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. |
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
+| `winex --sound [allow\|refuse\|forget <id>]` | Lists the modules that read how loud the sound is and whether each may, or gives or forgets the answer for one. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
 To remove a module, use the bin on its card in the Library's Store (it
-asks first: its options, its online approval and the devices it trusted
-are cleared with it), or switch it off and delete its folder.
+asks first: its options, its online approval, whether it may read the
+sound and the devices it trusted are cleared with it), or switch it off and delete its folder.
 
 ## Collections
 
@@ -1437,7 +1553,8 @@ storms. Draw one frame of it with
 - A module has one picture.
 - What a module reads of the machine is named in its `reads=` line, is
   gathered only while the module is on the desktop, and cannot be sent
-  anywhere.
+  anywhere. The sound is read only once the user has said yes, and only
+  as levels.
 - Widget text is one font per widget, without wrapping, and its
   placeholders are in English.
 - Widgets sit behind the desktop icons, so moving and resizing need Alt
