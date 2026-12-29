@@ -462,7 +462,7 @@ the devices trusted for it.
 | --- | --- |
 | `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
 | `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates the ones that came from that same collection. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
-| `winex --index <folder>` | Writes the `index.txt` of a collection from the modules in it. |
+| `winex --index <folder>` | Writes the `index.txt` and `catalog.txt` of a collection from the modules in it, and draws the previews that are missing. |
 | `winex --library` | Opens the Library. |
 | `winex --new-module <background\|widget> <id>` | Creates a working module to edit. |
 | `winex --install <folder\|file.winex> [--replace]` | Installs a module. |
@@ -475,16 +475,23 @@ the devices trusted for it.
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
-To remove a module, switch it off and delete its folder.
+To remove a module, use the bin on its card in the Library's Store (it
+asks first: its options, its online approval and the devices it trusted
+are cleared with it), or switch it off and delete its folder.
 
 ## Collections
 
-A collection is a folder of module folders with an `index.txt` beside
-them, kept somewhere WinEx can read it: in practice a repository.
+A collection is a folder of module folders with an `index.txt` and a
+`catalog.txt` beside them, kept somewhere WinEx can read it: in practice
+a repository.
 
 ```
 widgets\
   index.txt
+  catalog.txt
+  previews\
+    clock.jpg
+    weather.jpg
   clock\
     module.txt
     clock.hlsl
@@ -496,6 +503,42 @@ WinEx looks in two, named by the settings `widgets_source` and
 `wallpapers_source`. Each is an `https://` address the files sit under, a
 folder on this computer (a checkout of the repository), or `none`.
 
+### Looking through a collection: the Store
+
+The Library's **Store** tab shows what the collections hold before any of
+it is installed: for each module its picture, name, version, author and
+description, from the collection's [catalog](#the-catalog-and-the-previews).
+Only that is fetched; a module's own files are not, and no shader of it
+runs, until you get it.
+
+- **Get** installs one module, **Update** its newer version, the bin
+  removes it. **Get everything** does what `winex --fetch` does.
+- Type to search (name, id, author, category, description; every word
+  has to be found), or pick a category. Twenty-one cards show at first
+  and more as you scroll, and only the pictures of the cards that show
+  are fetched.
+- A module is offered as an **update** when the collection's version is
+  greater than the installed one, number by number (`1.12` over `1.4`).
+  WinEx looks for that once a day in the collections you have (setting
+  `store_check`, on by default; the switch is in the Store's footer) and
+  says how many there are on the Store tab and in the tray menu. Nothing
+  is installed by it.
+- Removing a module takes it off the desktop, deletes its folder and
+  clears what was kept for it: its options, whether it may go online,
+  and the devices it trusted. What it shared with a suite stays for the
+  suite's other modules.
+
+**The Store is the two official collections**, at their own addresses,
+and nothing else. Any other collection is added with **Add a
+collection** (an `https://` address or a folder; the setting is
+`collections`, entries parted by `|`) and is looked through as itself:
+its own entry beside the Store, marked **unofficial**, every card marked
+**Not official**. That goes for a folder on your own computer too, and
+for `widgets_source` or `wallpapers_source` pointed anywhere but the
+official address: to try out a checkout of a collection, add its folder.
+A collection without a catalog can still be looked through, by id,
+version and author, without pictures.
+
 ```powershell
 winex --fetch                              # from both collections
 winex --fetch D:\work\widgets              # from one, named on the spot
@@ -506,7 +549,8 @@ Fetching installs the modules that are missing here and updates the ones
 that came from that same collection, when the collection's `version` of
 one is another than the installed one. A module that was installed from
 anywhere else is left alone, whatever its `author`. Nothing is fetched
-until you ask: with the command, or with **Get modules** in the Library.
+until you ask: with the command, with **Get modules** in the Library, or
+one module at a time in its Store.
 
 What is fetched is checked exactly as a package is before it is
 installed, and holds the same: text and pictures, no program code.
@@ -572,7 +616,7 @@ clock	1.3	WinEx	clock.hlsl	module.txt
 ```
 
 That is the id, the `version` and `author` of its manifest, and its
-files. WinEx writes it:
+files. WinEx writes it, along with the catalog and the previews below:
 
 ```powershell
 winex --index D:\work\widgets
@@ -583,8 +627,72 @@ Write it anew whenever a module is added, gains a file or changes its
 `version`: a module whose version in the index has not changed is not
 fetched again. A folder is read as it is, index or not.
 
+The index is what installing goes by, and its format does not change:
+a WinEx from before the catalog reads the same collection.
+
 To add a module to a collection, put its folder in, raise its `version`
-when you change it later, and write the index.
+when you change it later, run `winex --index`, and publish what it
+wrote: `index.txt`, `catalog.txt` and the `previews` folder.
+
+### The catalog and the previews
+
+The catalog is how a module is shown to someone who has not got it yet:
+`catalog.txt`, a header and one line a module, its fields parted by
+tabs.
+
+```
+WinEx module catalog 1
+clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with the time in digits underneath.
+```
+
+| Field | What it is |
+|---|---|
+| id, version | As in the index. |
+| kind | `widget` or `background`. |
+| author, category | From the manifest. |
+| online | `online` if the module reads from the internet, else `-`. |
+| preview | Whose picture `previews\<id>.jpg` is (below). |
+| name, description | From the manifest. |
+
+A reader passes over fields after these. A collection without a catalog
+can still be looked through, by id, version and author, without
+pictures.
+
+**The version has to be one that can be compared**: one to three
+numbers with dots between (`2`, `1.4`, `1.18.3`), each compared in turn,
+a missing one counting as 0. A module whose `version=` is anything else
+(`1.0-beta`) can still be installed by hand, but a catalog line with it
+is passed over, and `--index` says so.
+
+**The previews** are small JPEGs, `previews\<id>.jpg`, at most 352 by
+196 pixels as `--index` draws them (a widget in its own shape). It draws
+a module as it comes: with the options at their defaults, WinEx's own
+colours, and, for a module that reads from the internet, the `sample=`
+values of its manifest. Nothing is fetched, and nothing of the computer
+it runs on shows. For the two official collections that comes to about
+190 KB and 100 KB, catalog and all.
+
+You can make a picture yourself instead: put your own `<id>.jpg` in
+`previews`. `--index` never draws over it. It tells its own pictures
+from yours by the catalog: when it draws one, it writes the module's
+version and the first 16 hex digits of the picture's SHA-256 into the
+preview field. Next time,
+
+- a module with no picture gets one drawn;
+- a picture whose hash is the one in the catalog is one it drew: it is
+  kept while the module's version is the same, and drawn again when the
+  version has changed;
+- any other picture is yours (you made it, or changed one it drew, or
+  the catalog was not there), and is kept and marked `own`.
+
+To have a picture drawn again, delete it. A module that cannot be drawn
+is listed without one.
+
+WinEx takes what a collection says as it takes anything from a host. A
+preview is fetched only from `previews/<id>.jpg` under the collection's
+own address, and is not shown if it is over 256 KB or says it is more
+than 2048 pixels a side. No shader of a module is run until the module
+is installed.
 
 ## Online data
 
