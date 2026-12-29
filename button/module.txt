@@ -1,0 +1,34 @@
+format=23
+name=Button
+kind=widget
+author=WinEx
+version=1.0
+description=One button that opens what you put in it: a program, a file, a folder, a shortcut or a web address. Click it while it is empty to fill it; Ctrl+click it for its options. Add it again for another.
+category=Launch
+entry=button.hlsl
+size=88x106
+anchor=top-left
+offset=40,40
+# Where the mouse is, for the light under it. Nothing else is read.
+reads=pointer
+click=options
+
+# One button. What it opens, what it is called and its picture are the
+# user's, set in the widget's options.
+launch=1
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the button).
+option=name,toggle,Name under it,on
+option=frame,toggle,Frame,on
+option=shape,choice,Shape of the frame,square,square|circle
+option=tint,colour,Rim and light,accent
+option=glass,slider,Glass,0.74,0,1
+
+# A plain click opens what is in the button; while it is empty it opens
+# the options, where it is filled.
+region=b1,4,4,80,80,launch:1
+
+# The name the user gave it, held to the widget's width so that a long one
+# ends in an ellipsis; shown only while the button is filled.
+text=44,88,11,center:86,regular,dim?name&launch:1,{launch:1}
