@@ -1,0 +1,45 @@
+format=27
+name=Countdown
+kind=widget
+author=WinEx
+version=1.0
+description=How long it still is to a day that matters, once or every year; and, once it has come, how long ago that was. Pick the date in its options: Ctrl+click it.
+category=Time
+entry=countdown.hlsl
+size=300x120
+anchor=top-right
+offset=40,260
+# Where the mouse is, for the light under it.
+reads=pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=when,date,Date,
+option=what,text,What for,The big day
+option=tint,colour,Rim and ring,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# The last part is what previews show.
+until=day,{opt:when},12d 4h
+
+text=112,18,13,left:168:scroll,semibold,option:tint,{opt:what}
+# In the ring: the days, on the last one the hours and minutes, and on the
+# day itself that it is today.
+text=58,40,30,center:72,light,option:number?until:day&until:day.days>=1,{until:day.days}
+text=58,48,20,center:76,light,option:number?until:day&until:day.days=0&!until:day.past,{until:day.hh}:{until:day.mm}
+text=58,50,16,center:76,semibold,option:number?until:day.past&until:day.days=0,Today
+# Beside it, in words.
+text=112,40,18,left,light,white?until:day.days>=2&!until:day.past,days to go
+text=112,40,18,left,light,white?until:day.days=1&!until:day.past,day to go
+text=112,40,18,left,light,white?until:day.days=0&!until:day.past,to go
+text=112,40,18,left,light,white?until:day.days=0&until:day.past,It is here
+text=112,40,18,left,light,white?until:day.days=1&until:day.past,day ago
+text=112,40,18,left,light,white?until:day.days>=2&until:day.past,days ago
+text=112,68,11,left,regular,dim?until:day&!until:day.past&until:day.days>=1,and {until:day.hh}:{until:day.mm}:{until:day.ss}
+text=112,68,11,left,regular,dim?until:day.days=0&!until:day.past,and {until:day.ss} seconds
+text=112,68,11,left,regular,dim?until:day.past,and {until:day.hh}:{until:day.mm}:{until:day.ss} since
+text=112,86,11,left:168,regular,dim?until:day,{until:day.weekday} {until:day.date}
+text=112,40,18,left,light,white?!until:day,No date yet
+text=112,68,11,left,regular,dim?!until:day,Ctrl+click to pick one
+click=options
