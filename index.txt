@@ -13,7 +13,7 @@ disk	1.0	WinEx	disk.hlsl	module.txt
 drives	1.0	WinEx	drives.hlsl	module.txt
 gauge	1.2	WinEx	gauge.hlsl	module.txt
 gpu	1.0	WinEx	gpu.hlsl	module.txt
-hourdial	1.1	WinEx	hourdial.hlsl	module.txt
+hourdial	1.2	WinEx	hourdial.hlsl	module.txt
 meters	1.3	WinEx	meters.hlsl	module.txt
 network	1.0	WinEx	module.txt	network.hlsl
 power	1.4	WinEx	module.txt	power.hlsl
