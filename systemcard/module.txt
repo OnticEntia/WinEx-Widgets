@@ -1,0 +1,68 @@
+format=27
+name=System card
+kind=widget
+author=WinEx
+version=1.0
+description=Processor, memory, network and graphics card on one card, a page each, with the last two minutes of it as a graph. Click a tab, or turn the wheel over the graph. Ctrl+click it for its options.
+category=System
+entry=systemcard.hlsl
+size=300x160
+anchor=bottom-right
+offset=40,800
+# What this module reads of the machine: how busy the processor and the
+# graphics card are, how much memory is in use, how fast the network is
+# (not what goes over it, and not to whom), and where the mouse is.
+reads=cpu,memory,network,gpu,pointer
+
+# The page is turned on the widget itself, so it is not among the options.
+option=page,choice,Page,processor,processor|memory|network|graphics,quiet
+option=tint,colour,Rim and graph,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# The last part of a reading is the sample shown in previews.
+reading=cpu,cpu.load,,37
+reading=cores,cpu.cores,,16
+reading=share,memory.load,,62
+reading=used,memory.used,,19.8
+reading=all,memory.total,,32
+reading=down,network.down,,2.4
+reading=up,network.up,,0.31
+reading=line,network.name,,Ethernet
+reading=gpu,gpu.load,,24
+reading=card,gpu.name,,Graphics card
+reading=warm,gpu.temp,,54
+
+# The last two minutes of one number of each page, in memory only, while
+# the widget is on the desktop.
+history=cpu,120
+history=share,120
+history=down,120
+history=gpu,120
+
+region=tab1,14,10,68,26,option:page=processor
+region=tab2,82,10,68,26,option:page=memory
+region=tab3,150,10,68,26,option:page=network
+region=tab4,218,10,68,26,option:page=graphics
+region=graph,20,90,260,54,option:page:next
+
+text=48,15,11,center,semibold,white?page=processor,CPU
+text=48,15,11,center,semibold,dim?page!=processor,CPU
+text=116,15,11,center,semibold,white?page=memory,Memory
+text=116,15,11,center,semibold,dim?page!=memory,Memory
+text=184,15,11,center,semibold,white?page=network,Network
+text=184,15,11,center,semibold,dim?page!=network,Network
+text=252,15,11,center,semibold,white?page=graphics,GPU
+text=252,15,11,center,semibold,dim?page!=graphics,GPU
+
+text=20,46,26,left,light,option:number?page=processor,{sys:cpu}%
+text=280,60,11,right,regular,dim?page=processor,{sys:cores} threads
+text=20,46,26,left,light,option:number?page=memory,{sys:used}
+text=280,60,11,right,regular,dim?page=memory,of {sys:all}
+text=20,46,26,left,light,option:number?page=network,{sys:down}
+text=280,46,11,right,regular,dim?page=network&sys:line,{sys:line}
+text=280,60,11,right,regular,dim?page=network,{sys:up} up
+text=20,46,26,left,light,option:number?page=graphics,{sys:gpu}%
+text=280,46,11,right:170,regular,dim?page=graphics&sys:card,{sys:card}
+text=280,60,11,right,regular,dim?page=graphics&sys:warm,{sys:warm} warm
+click=options
