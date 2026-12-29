@@ -1,0 +1,65 @@
+format=23
+name=Side dock
+kind=widget
+author=WinEx
+version=1.0
+description=An upright bar of up to twelve buttons that open what you put in them: a program, a file, a folder or a web address. Click the plus to fill the next one; Ctrl+click the dock for its options.
+category=Launch
+entry=sidedock.hlsl
+size=184x700
+anchor=top-left
+offset=40,40
+# Where the mouse is, for the lights under it. Nothing else is read.
+reads=pointer
+click=options
+
+# Twelve buttons. The number is all a module says about them: what each
+# opens, what it is called and its picture are the user's, set in the
+# widget's options.
+launch=12
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the dock).
+option=names,toggle,Names beside the icons,off
+option=frame,toggle,Frame,on
+option=tint,colour,Rim and light,accent
+option=glass,slider,Glass,0.74,0,1
+
+# The dock is as tall as it is filled: the buttons in use, from the first,
+# and one more with a plus on it to fill next. A widget's size is fixed,
+# so the room for all twelve, and for their names, is always there and the
+# rest of it is left clear. Make the whole dock larger or smaller with Alt
+# and the wheel.
+#
+# One place a button, 56 apart, over its icon. A plain click opens what is
+# in it; on the plus it opens the options, where the button is filled. A
+# button is there to click only once the one before it is filled, so that
+# the clear part of the widget does nothing. (It follows that a button
+# emptied in the middle hides the ones after it until it is filled again.)
+region=b1,8,14,60,56,launch:1
+region=b2,8,70,60,56,launch:2?launch:1
+region=b3,8,126,60,56,launch:3?launch:2
+region=b4,8,182,60,56,launch:4?launch:3
+region=b5,8,238,60,56,launch:5?launch:4
+region=b6,8,294,60,56,launch:6?launch:5
+region=b7,8,350,60,56,launch:7?launch:6
+region=b8,8,406,60,56,launch:8?launch:7
+region=b9,8,462,60,56,launch:9?launch:8
+region=b10,8,518,60,56,launch:10?launch:9
+region=b11,8,574,60,56,launch:11?launch:10
+region=b12,8,630,60,56,launch:12?launch:11
+
+# The name the user gave each button, held to a width so that a long one
+# ends in an ellipsis; shown only while the button is filled.
+text=72,35,11,left:98,regular,dim?names&launch:1,{launch:1}
+text=72,91,11,left:98,regular,dim?names&launch:2,{launch:2}
+text=72,147,11,left:98,regular,dim?names&launch:3,{launch:3}
+text=72,203,11,left:98,regular,dim?names&launch:4,{launch:4}
+text=72,259,11,left:98,regular,dim?names&launch:5,{launch:5}
+text=72,315,11,left:98,regular,dim?names&launch:6,{launch:6}
+text=72,371,11,left:98,regular,dim?names&launch:7,{launch:7}
+text=72,427,11,left:98,regular,dim?names&launch:8,{launch:8}
+text=72,483,11,left:98,regular,dim?names&launch:9,{launch:9}
+text=72,539,11,left:98,regular,dim?names&launch:10,{launch:10}
+text=72,595,11,left:98,regular,dim?names&launch:11,{launch:11}
+text=72,651,11,left:98,regular,dim?names&launch:12,{launch:12}
