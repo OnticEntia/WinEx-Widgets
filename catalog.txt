@@ -16,6 +16,7 @@ progress	1.1	widget	WinEx	Calendar	-	1.1:26e2160a6dfeac2e	Progress	How much of t
 radar	1.0	widget	WinEx	System	-	own	Radar	A small map of the windows that are open, with the one you are working in marked and a count of them. Ctrl+click it for its options.
 square	1.1	widget	WinEx	Time	-	1.1:0c28e40aa843a735	Square clock	A square analogue clock whose rim fills with the seconds, a dot running round it.
 sysbar	1.2	widget	WinEx	System	-	1.2:d9a987a6e81dbf39	System strip	A slim strip with processor and memory use as segmented bars and percentages.
+ticker	1.0	widget	WinEx	Finance	online	1.0:6fbfa5819f63a07a	Ticker	The price of a pair you choose and how far it has moved in a day. It reads Bitstamp.net once you allow it. Ctrl+click it for its options.
 unifi-camera	1.6	widget	WinEx	UniFi Protect	online	1.6:670bad29eaa22a44	UniFi Camera	A picture from one camera on your own UniFi Protect console, refreshed every few seconds. Read-only, and the picture is never saved. Ctrl+click it for its options.
 unifi-clips	1.19	widget	WinEx	UniFi Protect	online	1.19:99501739e28e3c39	UniFi Clips	Shows UniFi Protect events that fit what you choose (camera, zone, what was seen): the camera live while one is going on, then its clip a few times over. Then, and with nothing that fits, it waits. Si
 unifi-events	1.5	widget	WinEx	UniFi Protect	online	1.5:7854ae35a4ab59a9	UniFi Events	The latest event from your UniFi Protect console (motion, a detection, the doorbell) with its picture, camera and time. Signs in with a local account you give it; it only reads. Ctrl+click it for its 

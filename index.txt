@@ -16,6 +16,7 @@ progress	1.1	WinEx	module.txt	progress.hlsl
 radar	1.0	WinEx	module.txt	radar.hlsl
 square	1.1	WinEx	module.txt	square.hlsl
 sysbar	1.2	WinEx	module.txt	sysbar.hlsl
+ticker	1.0	WinEx	module.txt	ticker.hlsl
 unifi-camera	1.6	WinEx	camera.hlsl	module.txt	sample.jpg
 unifi-clips	1.19	WinEx	clips.hlsl	module.txt	sample.jpg
 unifi-events	1.5	WinEx	events.hlsl	module.txt	sample.jpg

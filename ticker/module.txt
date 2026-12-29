@@ -1,0 +1,46 @@
+format=4
+name=Ticker
+kind=widget
+author=WinEx
+version=1.0
+description=The price of a pair you choose and how far it has moved in a day. It reads Bitstamp.net once you allow it. Ctrl+click it for its options.
+category=Finance
+entry=ticker.hlsl
+size=300x130
+anchor=top-right
+offset=40,960
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+# A pair as Bitstamp writes it in its addresses, without the stroke:
+# BTCUSD, ETHEUR, XRPGBP. One it does not trade shows no price.
+option=pair,text,Pair,BTCUSD
+option=up,colour,Rising,#4CC38A
+option=down,colour,Falling,#E5645A
+option=tint,colour,Rim and labels,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# Going online. Nothing is asked until the user allows this module, and
+# then only of this one site, which needs no key. The pair typed is the
+# only thing sent.
+site=www.bitstamp.net
+# Once a minute. The last part of a value is the sample shown in previews.
+fetch=now,60s,https://www.bitstamp.net/api/v2/ticker/{opt:pair}/
+# The price as the exchange writes it, for the card, and as a number, for
+# the shader.
+value=price,now,last,text,48250.00
+value=last,now,last,number:2,48250.00
+value=low,now,low,number:2,47120.00
+value=high,now,high,number:2,48900.00
+# Percent against the price 24 hours ago; below nothing when it has fallen.
+value=change,now,percent_change_24,number:2,1.84
+
+# {net:status} is empty while the reading is live, and says why otherwise.
+text=20,14,11,left,semibold,option:tint,{opt:pair}
+text=280,14,10,right,regular,dim,{net:status}
+text=19,30,36,left,light,option:number,{net:price}
+text=42,87,13,left,regular,white,{net:change}%
+text=42,105,10,left,regular,dim,in 24 hours
+text=280,105,10,right,regular,dim,low to high today
+click=options
