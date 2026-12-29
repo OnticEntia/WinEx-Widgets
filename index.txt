@@ -17,6 +17,7 @@ hourdial	1.2	WinEx	hourdial.hlsl	module.txt
 levels	1.0	WinEx	levels.hlsl	module.txt
 meters	1.3	WinEx	meters.hlsl	module.txt
 network	1.1	WinEx	module.txt	network.hlsl
+nowplaying	1.0	WinEx	cover.jpg	module.txt	nowplaying.hlsl
 power	1.4	WinEx	module.txt	power.hlsl
 progress	1.2	WinEx	module.txt	progress.hlsl
 radar	1.1	WinEx	module.txt	radar.hlsl
