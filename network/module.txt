@@ -1,9 +1,9 @@
-format=18
+format=27
 name=Network
 kind=widget
 author=WinEx
-version=1.1
-description=How fast the network is receiving and sending, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.
+version=1.2
+description=How fast the network is receiving and sending, now and over the last two minutes, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.
 category=System
 entry=network.hlsl
 size=300x130
@@ -22,12 +22,21 @@ option=adapter,text,Adapter,
 list=adapter,sys:adapters
 option=tint,colour,Rim and lines,accent
 option=number,colour,Number colour,highlight
+# What the top of the graphs stands for: the highest speed in the time
+# shown, of each graph its own, or a fixed scale with a step for each
+# tenfold from 10 KB/s to 1 GB/s, by which the two can be compared.
+option=scale,choice,Graph scale,highest,highest|fixed
 option=glass,slider,Glass,0.74,0,1
 
 # The last part of a reading is the sample shown in previews.
 reading=name,network.name,{opt:adapter},Ethernet
 reading=down,network.down,{opt:adapter},2.4
 reading=up,network.up,{opt:adapter},0.31
+
+# WinEx remembers the two speeds for the graphs: the last two minutes,
+# in memory only, while the widget is on the desktop.
+history=down,120
+history=up,120
 
 text=20,14,11,left,semibold,option:tint,NETWORK
 text=280,14,10,right,regular,dim?sys:name,{sys:name}

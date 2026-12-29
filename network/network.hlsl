@@ -1,14 +1,13 @@
-// Network: a glass card with two lines, one for what comes in and one for
-// what goes out. The speeds are text= lines in module.txt; this shader
-// draws the card, an arrow for each line, and under each a track with
-// dashes running along it: the busier the line, the more of the track is
-// lit and the faster the dashes run.
+// Network: a glass card with two graphs, one for what comes in and one for
+// what goes out, over the last two minutes. The speeds are text= lines in
+// module.txt; this shader draws the card, an arrow for each line, and
+// behind each speed its graph, the present at the right.
 //
 // What it knows comes from the readings module.txt names: sys_down and
-// sys_up, each with .x the speed in MB/s and .w 1 once it is known. A track
-// is lit by the speed itself on a fixed scale, a step for each tenfold from
-// 10 KB/s to 1 GB/s, so the same speed always lights it as far. It shows this moment only: a
-// shader keeps nothing of what went before.
+// sys_up, each with .x the speed in MB/s and .w 1 once it is known; and from
+// its history lines, past_down and past_up. A graph is drawn where its
+// history is known: it grows in from the right after a start, and has a gap
+// where the machine slept.
 
 // An arrow in a box about 12 across, pointing down (way 1) or up (way -1).
 float arrow(float2 q, float2 at, float way)
@@ -20,23 +19,18 @@ float arrow(float2 q, float2 at, float way)
     return min(stem, head);
 }
 
-// One line's track, from `from` to `to`, lit for `share` of its length.
-// Dashes run along the lit part, towards `to` when way is 1.
-float4 flow(float4 color, float2 q, float2 from, float2 to, float share, float way, float3 paint, float soft)
+// One line's graph with the foot it stands on, and a dot at the present.
+float4 past(float4 color, float2 q, float4 box, float which, float2 range, float tens, float3 paint, float soft)
 {
-    float track = wx_segment(q, from, to) - 2.0;
-    color = wx_over(color, paint, wx_fill(track, soft) * 0.18);
-    if (share > 0.004)
+    float foot = wx_segment(q, float2(box.x, box.y + box.w), box.xy + box.zw) - 0.5;
+    color = wx_over(color, paint, wx_fill(foot, soft) * 0.22);
+    color = wx_graph(color, q, box, which, range, tens, paint, soft);
+    if (wx_past_known(which, 1.0) > 0.5)
     {
-        float2 end = lerp(from, to, share);
-        float lit = wx_segment(q, from, end) - 2.0;
-        // Dashes 14 units apart; they cross the card in about a second
-        // on a line at its fastest, and creep on a quiet one.
-        float run = (q.x - from.x) * way - time * (10.0 + 220.0 * share);
-        float dash = 0.55 + 0.45 * sin(run * WX_TAU / 14.0);
-        color = wx_over(color, paint, wx_fill(lit, soft) * dash);
-        color = wx_over(color, paint, wx_glow(lit, 5.0) * 0.16 * share);
-        color = wx_over(color, paint, wx_fill(wx_circle(q, end, 3.2), soft));
+        float share = wx_graph_share(wx_past(which, 1.0), range.x, range.y, tens);
+        float dot_ = wx_circle(q, box.xy + float2(box.z, box.w * (1.0 - share)), 2.4);
+        color = wx_over(color, paint, wx_glow(dot_, 3.0) * 0.3);
+        color = wx_over(color, paint, wx_fill(dot_, soft));
     }
     return color;
 }
@@ -53,15 +47,18 @@ float4 widget(float2 uv, float2 px)
     color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
-    // 0.01 MB/s is the empty end and 1000 MB/s the full one.
-    float down = saturate((log10(max(sys_down.x, 0.01)) + 2.0) / 5.0) * sys_down.w;
-    float up = saturate((log10(max(sys_up.x, 0.01)) + 2.0) / 5.0) * sys_up.w;
+    // Each graph goes by its own highest value, since most lines send far
+    // less than they receive, and never by less than 0.1 MB/s, so that a
+    // quiet line stays low; or both by a step for each tenfold from 0.01
+    // to 1000 MB/s.
+    float tens = opt_scale;
+    float2 fixed_ = float2(0.01, 1000.0);
+    float2 down = tens > 0.5 ? fixed_ : float2(0.0, max(0.1, wx_past_high(past_down) * 1.05));
+    float2 up = tens > 0.5 ? fixed_ : float2(0.0, max(0.1, wx_past_high(past_up) * 1.05));
 
-    // What comes in: its dashes run towards the arrow. What goes out:
-    // away from it.
     color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 46.0), 1.0), soft) * (0.45 + 0.55 * sys_down.w));
-    color = flow(color, q, float2(44.0, 64.0), float2(278.0, 64.0), down, -1.0, opt_tint, soft);
+    color = past(color, q, float4(134.0, 36.0, 108.0, 32.0), past_down, down, tens, opt_tint, soft);
     color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 90.0), -1.0), soft) * (0.45 + 0.55 * sys_up.w));
-    color = flow(color, q, float2(44.0, 108.0), float2(278.0, 108.0), up, 1.0, opt_tint, soft);
+    color = past(color, q, float4(134.0, 80.0, 108.0, 32.0), past_up, up, tens, opt_tint, soft);
     return color;
 }
