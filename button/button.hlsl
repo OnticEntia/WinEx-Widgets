@@ -2,27 +2,38 @@
 // button is filled, its icon and (in its text line) its name. It does not
 // know what it opens.
 //
+// The widget is as large as what it shows (the manifest's size= lines):
+// the tile alone, taller for a name under it, wider for a name beside
+// it. wx_units.xy is the size that holds now, and a wide one tells the
+// shader to draw the frame around the icon and the name together.
+//
 // The tile lights and its icon grows under the mouse, and sinks while
-// pressed (hit_b1, from the region= line: 1 under the mouse, 2 pressed).
+// pressed (hit_b1 over the icon and hit_b2 over a name beside it, from
+// the region= lines: 1 under the mouse, 2 pressed).
 // Empty, it is a quiet dashed outline with a plus; with its target gone,
 // the icon is grey. It is drawn with few and heavy lines, to stay clear
 // when the widget is made small.
 
 float4 widget(float2 uv, float2 px)
 {
-    float2 size = float2(88.0, 106.0);
+    // The widget's size in the manifest's units, as it is now. One unit
+    // grows with the icon size and with Alt and the wheel.
+    float2 size = wx_units.xy;
     float2 q = uv * size;
     float soft = 1.5 * size.x / resolution.x;
     float4 color = float4(0.0, 0.0, 0.0, 0.0);
 
-    float under = step(0.5, hit_b1);
-    float pressed = step(1.5, hit_b1);
+    float hit = max(hit_b1, hit_b2);
+    float under = step(0.5, hit);
+    float pressed = step(1.5, hit);
     float filled = launch_filled(1);
     float broken = launch_broken(1);
 
-    // The tile: a rounded square, or a circle.
+    // The tile: a rounded square, or a circle. With a name beside the
+    // icon it is as wide as the widget, with square or round ends.
     float2 centre = float2(44.0, 44.0);
-    float tile = opt_shape > 0.5 ? wx_circle(q, centre, 40.0) : wx_box(q, centre, float2(40.0, 40.0), 18.0);
+    float2 middle = float2(max(size.x, 88.0) * 0.5, 44.0);
+    float tile = wx_box(q, middle, float2(middle.x - 4.0, 40.0), opt_shape > 0.5 ? 40.0 : 18.0);
     float lit = under * 0.35;
     color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * (0.05 * lit + 0.10 * pressed), wx_fill(tile, soft) * opt_glass * opt_frame);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(tile, 2.0, soft) * opt_frame);

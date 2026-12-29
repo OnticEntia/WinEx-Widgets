@@ -2,7 +2,7 @@ WinEx module index 1
 airquality	1.1	WinEx	airquality.hlsl	module.txt
 alerts	1.2	WinEx	alerts.hlsl	module.txt
 binary	1.3	WinEx	binary.hlsl	module.txt
-button	1.0	WinEx	button.hlsl	module.txt
+button	1.1	WinEx	button.hlsl	module.txt
 calendar	1.2	WinEx	calendar.hlsl	module.txt
 cell	1.2	WinEx	cell.hlsl	module.txt
 clock	1.2	WinEx	clock.hlsl	module.txt
