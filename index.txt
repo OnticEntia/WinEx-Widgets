@@ -1,4 +1,5 @@
 WinEx module index 1
+airquality	1.0	WinEx	airquality.hlsl	module.txt
 alerts	1.1	WinEx	alerts.hlsl	module.txt
 binary	1.2	WinEx	binary.hlsl	module.txt
 calendar	1.1	WinEx	calendar.hlsl	module.txt

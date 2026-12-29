@@ -1,0 +1,65 @@
+format=12
+name=Air Quality
+kind=widget
+author=WinEx
+version=1.0
+description=The air quality index for a place you type, with fine dust and the UV index. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.
+category=Weather
+entry=airquality.hlsl
+size=320x160
+anchor=top-right
+offset=40,780
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=place,text,Place,
+# The US index runs from 0 to 500, the European one from 0 to a little
+# over 100. Both are read; this chooses the one shown and alerted on.
+option=scale,choice,Index,us,us|european
+option=warn,toggle,Alert on bad air or strong sun,on
+option=tint,colour,Rim and labels,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# Going online. Nothing is asked until the user allows this module, and
+# then only of these two sites.
+site=geocoding-api.open-meteo.com
+site=air-quality-api.open-meteo.com
+# The place the user typed, looked up once a week. The coordinates are kept
+# to two decimals (about a kilometre), which is also how they are sent on.
+fetch=where,7d,https://geocoding-api.open-meteo.com/v1/search?name={opt:place}&count=1&language=en&format=json
+value=lat,where,results.0.latitude,number:2,48.85
+value=lon,where,results.0.longitude,number:2,2.35
+value=town,where,results.0.name,text,Paris
+# The air there, twice an hour. The last part of a value is the sample
+# shown in previews.
+fetch=air,30m,https://air-quality-api.open-meteo.com/v1/air-quality?latitude={net:lat}&longitude={net:lon}&current=us_aqi,european_aqi,pm2_5,pm10,uv_index
+value=us,air,current.us_aqi,number:0,42
+value=eu,air,current.european_aqi,number:0,34
+value=pm25,air,current.pm2_5,number:1,8.1
+value=pm10,air,current.pm10,number:1,11.7
+value=uv,air,current.uv_index,number:1,3.4
+# Which step of its index each reading is on, for the word beside it: the
+# US index in steps of 50, the European one in steps of 20.
+value=usstep,air,current.us_aqi,number:0*0.02+0.49,1
+value=eustep,air,current.european_aqi,number:0*0.05+0.49,2
+map=usword,usstep,0:Good|1:Good|2:Moderate|3:Sensitive groups|4:Unhealthy|5:Very unhealthy|6:Very unhealthy|*:Hazardous
+map=euword,eustep,0:Good|1:Good|2:Fair|3:Moderate|4:Poor|5:Very poor|*:Extremely poor
+
+# The index chosen: unhealthy air on the US one (over 150), very poor on
+# the European one (over 80). And a UV index over 8, whichever is shown.
+alert=air,amber,30m,opt:warn=1&opt:scale=0&net:us>150|opt:warn=1&opt:scale=1&net:eu>80
+alert=sun,amber,30m,opt:warn=1&net:uv>8
+
+# {net:status} is empty while the reading is live, and says why otherwise.
+text=70,52,34,center,light,option:number?!scale,{net:us}
+text=70,52,34,center,light,option:number?scale,{net:eu}
+text=70,96,10,center,regular,dim?!scale,US AQI
+text=70,96,10,center,regular,dim?scale,EU AQI
+text=134,24,17,left,semibold,option:tint?!scale,{net:usword}{net:status}
+text=134,24,17,left,semibold,option:tint?scale,{net:euword}{net:status}
+text=134,54,13,left,regular,dim,PM2.5 {net:pm25} · PM10 {net:pm10} µg/m³
+text=134,76,13,left,regular,dim,UV {net:uv} · {net:town}
+# The service asks for this credit next to its data.
+text=134,128,9.5,left,regular,option:tint,Air quality data by Open-Meteo.com
+click=options
