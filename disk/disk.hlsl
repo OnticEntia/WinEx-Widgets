@@ -4,8 +4,9 @@
 // and the ring.
 //
 // What it knows comes from the readings module.txt names: sys_read and
-// sys_write (.y is the speed against the fastest it has been of late) and
-// sys_busy (.y is the share of the time the disk is at work); .w is 1
+// sys_write (.x is the speed in MB/s; a bar goes by the speed itself on a
+// fixed scale, a step for each tenfold from 100 KB/s to 10 GB/s, so the
+// same speed always fills it as far) and sys_busy (.y is the share of the time the disk is at work); .w is 1
 // once a reading is known. Before that the bars and the ring are empty.
 
 // An upright bar at `at` (its foot), `tall` high, filled for `share`.
@@ -22,6 +23,13 @@ float4 level(float4 color, float2 q, float2 at, float tall, float share, float3 
     return color;
 }
 
+// How far a speed fills its bar: 0.1 MB/s is the empty end and 10000 MB/s
+// the full one.
+float filled_by(float4 speed)
+{
+    return saturate((log10(max(speed.x, 0.1)) + 1.0) / 5.0) * speed.w;
+}
+
 float4 widget(float2 uv, float2 px)
 {
     float2 size = float2(300.0, 130.0);
@@ -35,8 +43,8 @@ float4 widget(float2 uv, float2 px)
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft));
 
     // A bar to the right of each speed.
-    color = level(color, q, float2(150.0, 72.0), 32.0, saturate(sys_read.y) * sys_read.w, opt_tint, soft);
-    color = level(color, q, float2(150.0, 116.0), 32.0, saturate(sys_write.y) * sys_write.w, opt_tint, soft);
+    color = level(color, q, float2(150.0, 72.0), 32.0, filled_by(sys_read), opt_tint, soft);
+    color = level(color, q, float2(150.0, 116.0), 32.0, filled_by(sys_write), opt_tint, soft);
 
     // A hairline between the speeds and the ring.
     float rule = wx_segment(q, float2(172.0, 36.0), float2(172.0, 112.0));
