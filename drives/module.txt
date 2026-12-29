@@ -1,0 +1,39 @@
+format=18
+name=Drive
+kind=widget
+author=WinEx
+version=1.0
+description=The room left on a drive you pick, with a bar of how full it is. Ctrl+click it for its options.
+category=System
+entry=drives.hlsl
+size=300x130
+anchor=bottom-right
+offset=40,240
+# What this module reads of the machine: the room on the drives, and
+# where the mouse is, for the light under it.
+reads=drives,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+# WinEx fills the drop-down with the drives there are. Left as it is, the
+# drive is the one Windows is on.
+option=drive,text,Drive,
+list=drive,sys:drives
+option=tint,colour,Rim and bar,accent
+option=number,colour,Number colour,highlight
+option=full,colour,When nearly full,#FFB020
+option=glass,slider,Glass,0.74,0,1
+
+# The last part of a reading is the sample shown in previews.
+reading=name,drive.name,{opt:drive},C:
+reading=free,drive.free,{opt:drive},412
+reading=total,drive.total,{opt:drive},931
+reading=load,drive.load,{opt:drive},56
+
+text=20,14,11,left,semibold,option:tint,DRIVE {sys:name}
+text=280,14,10,right,regular,dim?!sys:free,Not there
+text=19,30,36,left,light,option:number,{sys:free.n}
+text=280,52,13,right,regular,dim,{sys:free.u} free
+text=20,104,10,left,regular,dim,{sys:load}% full
+text=280,104,10,right,regular,dim,of {sys:total}
+click=options
