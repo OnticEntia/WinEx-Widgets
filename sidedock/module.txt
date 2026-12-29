@@ -1,12 +1,11 @@
-format=23
+format=24
 name=Side dock
 kind=widget
 author=WinEx
-version=1.0
-description=An upright bar of up to twelve buttons that open what you put in them: a program, a file, a folder or a web address. Click the plus to fill the next one; Ctrl+click the dock for its options.
+version=1.1
+description=An upright bar of up to twelve buttons that open what you put in them: a program, a file, a folder or a web address. Click a plus to fill a button; Ctrl+click the dock for its options.
 category=Launch
 entry=sidedock.hlsl
-size=184x700
 anchor=top-left
 offset=40,40
 # Where the mouse is, for the lights under it. Nothing else is read.
@@ -20,46 +19,78 @@ launch=12
 
 # What the user can change (from the gear on the module's card in the
 # Library, or Ctrl+click on the dock).
+option=icons,choice,Icon size,medium,small|medium|large
+option=count,choice,Buttons,as filled,as filled|4|6|8|12
 option=names,toggle,Names beside the icons,off
 option=frame,toggle,Frame,on
 option=tint,colour,Rim and light,accent
 option=glass,slider,Glass,0.74,0,1
 
-# The dock is as tall as it is filled: the buttons in use, from the first,
-# and one more with a plus on it to fill next. A widget's size is fixed,
-# so the room for all twelve, and for their names, is always there and the
-# rest of it is left clear. Make the whole dock larger or smaller with Alt
-# and the wheel.
+# How large the whole dock is drawn for each icon size. Every measure
+# below stays as written. Alt and the wheel are on top of it.
+scale=icons,0.8,1,1.25
+
+# The dock is as tall as the buttons it shows, and narrow without names:
+# 28 of rim and 56 a button. With a number chosen it shows that many,
+# the empty ones with a plus. "As filled" shows up to the last one that
+# is filled and one more with a plus on it, to fill next; a button
+# emptied in the middle keeps its place, with a plus.
 #
+# The first line whose condition holds is the size; the plain one is
+# for a dock with nothing in it yet.
+size=76x84
+size=76x700?!names&count=12|!names&count=as filled&launch:11|!names&count=as filled&launch:12
+size=76x644?!names&count=as filled&launch:10
+size=76x588?!names&count=as filled&launch:9
+size=76x532?!names&count=as filled&launch:8
+size=76x476?!names&count=8|!names&count=as filled&launch:7
+size=76x420?!names&count=as filled&launch:6
+size=76x364?!names&count=6|!names&count=as filled&launch:5
+size=76x308?!names&count=as filled&launch:4
+size=76x252?!names&count=4|!names&count=as filled&launch:3
+size=76x196?!names&count=as filled&launch:2
+size=76x140?!names&count=as filled&launch:1
+size=184x700?names&count=12|names&count=as filled&launch:11|names&count=as filled&launch:12
+size=184x644?names&count=as filled&launch:10
+size=184x588?names&count=as filled&launch:9
+size=184x532?names&count=as filled&launch:8
+size=184x476?names&count=8|names&count=as filled&launch:7
+size=184x420?names&count=as filled&launch:6
+size=184x364?names&count=6|names&count=as filled&launch:5
+size=184x308?names&count=as filled&launch:4
+size=184x252?names&count=4|names&count=as filled&launch:3
+size=184x196?names&count=as filled&launch:2
+size=184x140?names&count=as filled&launch:1
+size=184x84?names&count=as filled
+
 # One place a button, 56 apart, over its icon. A plain click opens what is
-# in it; on the plus it opens the options, where the button is filled. A
-# button is there to click only once the one before it is filled, so that
-# the clear part of the widget does nothing. (It follows that a button
-# emptied in the middle hides the ones after it until it is filled again.)
+# in it; on a plus it opens the options, where the button is filled. A button is
+# there to click while the dock shows it: by the number chosen, or by
+# the one before it, or any after it, being filled.
 region=b1,8,14,60,56,launch:1
-region=b2,8,70,60,56,launch:2?launch:1
-region=b3,8,126,60,56,launch:3?launch:2
-region=b4,8,182,60,56,launch:4?launch:3
-region=b5,8,238,60,56,launch:5?launch:4
-region=b6,8,294,60,56,launch:6?launch:5
-region=b7,8,350,60,56,launch:7?launch:6
-region=b8,8,406,60,56,launch:8?launch:7
-region=b9,8,462,60,56,launch:9?launch:8
-region=b10,8,518,60,56,launch:10?launch:9
-region=b11,8,574,60,56,launch:11?launch:10
-region=b12,8,630,60,56,launch:12?launch:11
+region=b2,8,70,60,56,launch:2?count>=4|count=as filled&launch:1|count=as filled&launch:2|count=as filled&launch:3|count=as filled&launch:4|count=as filled&launch:5|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b3,8,126,60,56,launch:3?count>=4|count=as filled&launch:2|count=as filled&launch:3|count=as filled&launch:4|count=as filled&launch:5|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b4,8,182,60,56,launch:4?count>=4|count=as filled&launch:3|count=as filled&launch:4|count=as filled&launch:5|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b5,8,238,60,56,launch:5?count>=6|count=as filled&launch:4|count=as filled&launch:5|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b6,8,294,60,56,launch:6?count>=6|count=as filled&launch:5|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b7,8,350,60,56,launch:7?count>=8|count=as filled&launch:6|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b8,8,406,60,56,launch:8?count>=8|count=as filled&launch:7|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b9,8,462,60,56,launch:9?count>=12|count=as filled&launch:8|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b10,8,518,60,56,launch:10?count>=12|count=as filled&launch:9|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b11,8,574,60,56,launch:11?count>=12|count=as filled&launch:10|count=as filled&launch:11|count=as filled&launch:12
+region=b12,8,630,60,56,launch:12?count>=12|count=as filled&launch:11|count=as filled&launch:12
 
 # The name the user gave each button, held to a width so that a long one
-# ends in an ellipsis; shown only while the button is filled.
-text=72,35,11,left:98,regular,dim?names&launch:1,{launch:1}
-text=72,91,11,left:98,regular,dim?names&launch:2,{launch:2}
-text=72,147,11,left:98,regular,dim?names&launch:3,{launch:3}
-text=72,203,11,left:98,regular,dim?names&launch:4,{launch:4}
-text=72,259,11,left:98,regular,dim?names&launch:5,{launch:5}
-text=72,315,11,left:98,regular,dim?names&launch:6,{launch:6}
-text=72,371,11,left:98,regular,dim?names&launch:7,{launch:7}
-text=72,427,11,left:98,regular,dim?names&launch:8,{launch:8}
-text=72,483,11,left:98,regular,dim?names&launch:9,{launch:9}
-text=72,539,11,left:98,regular,dim?names&launch:10,{launch:10}
-text=72,595,11,left:98,regular,dim?names&launch:11,{launch:11}
-text=72,651,11,left:98,regular,dim?names&launch:12,{launch:12}
+# ends in an ellipsis; shown while the button has a name and is shown.
+text=72,35,11,left:98,regular,dim?names&launch:1.name,{launch:1}
+text=72,91,11,left:98,regular,dim?names&launch:2.name,{launch:2}
+text=72,147,11,left:98,regular,dim?names&launch:3.name,{launch:3}
+text=72,203,11,left:98,regular,dim?names&launch:4.name,{launch:4}
+text=72,259,11,left:98,regular,dim?names&launch:5.name&count!=4,{launch:5}
+text=72,315,11,left:98,regular,dim?names&launch:6.name&count!=4,{launch:6}
+text=72,371,11,left:98,regular,dim?names&launch:7.name&count!=4&count!=6,{launch:7}
+text=72,427,11,left:98,regular,dim?names&launch:8.name&count!=4&count!=6,{launch:8}
+text=72,483,11,left:98,regular,dim?names&launch:9.name&count!=4&count!=6&count!=8,{launch:9}
+text=72,539,11,left:98,regular,dim?names&launch:10.name&count!=4&count!=6&count!=8,{launch:10}
+text=72,595,11,left:98,regular,dim?names&launch:11.name&count!=4&count!=6&count!=8,{launch:11}
+text=72,651,11,left:98,regular,dim?names&launch:12.name&count!=4&count!=6&count!=8,{launch:12}

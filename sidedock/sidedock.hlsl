@@ -2,10 +2,10 @@
 // knows how many buttons there are, which are filled, their icons and (in
 // its text lines) their names. It does not know what any of them opens.
 //
-// The bar is as tall as it is filled: the buttons in use, counted from
-// the first, and one more with a plus on it. The widget itself is always
-// twelve buttons tall, and wide enough for names; what is past the bar is
-// left clear.
+// The widget is exactly as large as the bar: the manifest's size= lines
+// give it a size for each number of buttons shown, with and without
+// names, and wx_units.xy is the one that holds now. So the frame is drawn
+// to it, and how many buttons there are is read back from its height.
 //
 // A button lights under the mouse and sinks while pressed (hit_b1 to
 // hit_b12, from the region= lines: 1 under the mouse, 2 pressed). One
@@ -16,41 +16,26 @@ static const float EDGE = 14.0;      // from the bar's end to the first button
 static const float ICON = 40.0;      // an icon's side
 static const float COLUMN = 38.0;    // the icons' middle, from the left
 
-// How many buttons the bar shows: those filled from the first without a
-// gap, and the one after them.
-float shown_buttons()
-{
-    float run = 0.0;
-    float open_run = 1.0;
-    for (int n = 1; n <= 12; n++)
-    {
-        open_run *= launch_filled(n);
-        run += open_run;
-    }
-    return min(run + 1.0, 12.0);
-}
-
 float4 widget(float2 uv, float2 px)
 {
-    float2 size = float2(184.0, 700.0);
-    float2 q = uv * size;
-    float soft = 1.5 * size.x / resolution.x;
+    // The widget's size in the manifest's units, as it is now. One unit
+    // grows with the icon size and with Alt and the wheel; nothing here
+    // needs to know by how much.
+    float2 bar = wx_units.xy;
+    float2 q = uv * bar;
+    float soft = 1.5 * bar.x / resolution.x;
     float4 color = float4(0.0, 0.0, 0.0, 0.0);
 
-    float shown = shown_buttons();
-    // The bar: as tall as the buttons shown, and narrow without names.
-    float2 bar = float2(opt_names > 0.5 ? 184.0 : 76.0, EDGE * 2.0 + PITCH * shown);
+    // How many buttons the size has room for.
+    float shown = floor((bar.y - EDGE * 2.0) / PITCH + 0.5);
     float card = wx_box(q, bar * 0.5, bar * 0.5 - 3.0, 18.0);
-    // Lit while the mouse is over the bar itself, not the clear part.
-    float2 m = mouse / resolution * size;
-    float over = step(m.x, bar.x) * step(m.y, bar.y) * step(0.0, m.x) * step(0.0, m.y);
-    float lit = over * 0.35;
+    float lit = wx_hover() * 0.35;
     color = wx_over(color, float3(0.02, 0.02, 0.03) + opt_tint * 0.05 * lit, wx_fill(card, soft) * opt_glass * opt_frame);
     color = wx_over(color, opt_tint * (0.55 + lit), wx_stroke(card, 1.6, soft) * opt_frame);
 
     // Which button this point belongs to.
     float place = floor((q.y - EDGE) / PITCH);
-    if (place < 0.0 || place >= shown || q.x > bar.x) return color;
+    if (place < 0.0 || place >= shown) return color;
     int n = (int)place + 1;
     float hits[12] = { hit_b1, hit_b2, hit_b3, hit_b4, hit_b5, hit_b6, hit_b7, hit_b8, hit_b9, hit_b10, hit_b11, hit_b12 };
     float hit = hits[(int)place];
