@@ -1,8 +1,8 @@
-format=22
+format=26
 name=Now playing
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=What is playing in any app that tells Windows, with its cover, how far in it is, and buttons to play, pause and skip. It asks before it reads what plays. Ctrl+click it for its options.
 category=Sound
 entry=nowplaying.hlsl
@@ -25,6 +25,7 @@ option=app,toggle,Name of the app that plays,on
 option=tint,colour,Rim and bar,accent
 option=title,colour,Title,highlight
 option=small,toggle,Smaller title,off
+option=long,choice,Long titles,scroll,scroll|dots
 option=glass,slider,Glass,0.74,0,1
 
 # The last part of a reading is the sample shown in previews: invented
@@ -41,25 +42,24 @@ reading=prev,media.canprevious,,yes
 
 # Every line waits on its own reading, since apps differ in what they
 # tell. The second line is the artist of a song or, where there is none,
-# the subtitle: what an episode is from. A line of text is not cut short
-# to fit, so the title is set small on a wide card: it has room for about
-# 38 letters beside the cover and 55 without it, and a fifth more with
-# "Smaller title" on. A longer one runs to the card's edge.
+# the subtitle: what an episode is from. Each is held to the room it has
+# beside the cover or without it; one that is longer scrolls through that
+# room, or ends in dots, as "Long titles" says.
 # With the cover shown:
 text=132,16,10,left,semibold,option:tint?cover&app&sys:app,{sys:app}
 text=132,16,10,left,semibold,option:tint?cover&!sys:title,NOW PLAYING
-text=132,31,14,left:278,semibold,option:title?cover&!small&sys:title,{sys:title}
-text=132,33,12,left:278,semibold,option:title?cover&small&sys:title,{sys:title}
-text=132,53,12,left:278,regular,dim?cover&sys:artist,{sys:artist}
-text=132,53,12,left:278,regular,dim?cover&sys:sub&!sys:artist,{sys:sub}
+text=132,31,14,left:278:option:long,semibold,option:title?cover&!small&sys:title,{sys:title}
+text=132,33,12,left:278:option:long,semibold,option:title?cover&small&sys:title,{sys:title}
+text=132,53,12,left:278:option:long,regular,dim?cover&sys:artist,{sys:artist}
+text=132,53,12,left:278:option:long,regular,dim?cover&sys:sub&!sys:artist,{sys:sub}
 text=132,40,15,left,regular,dim?cover&!sys:title,Nothing is playing
 # Without it, the same from the card's left edge:
 text=20,16,10,left,semibold,option:tint?!cover&app&sys:app,{sys:app}
 text=20,16,10,left,semibold,option:tint?!cover&!sys:title,NOW PLAYING
-text=20,31,14,left:390,semibold,option:title?!cover&!small&sys:title,{sys:title}
-text=20,33,12,left:390,semibold,option:title?!cover&small&sys:title,{sys:title}
-text=20,53,12,left:390,regular,dim?!cover&sys:artist,{sys:artist}
-text=20,53,12,left:390,regular,dim?!cover&sys:sub&!sys:artist,{sys:sub}
+text=20,31,14,left:390:option:long,semibold,option:title?!cover&!small&sys:title,{sys:title}
+text=20,33,12,left:390:option:long,semibold,option:title?!cover&small&sys:title,{sys:title}
+text=20,53,12,left:390:option:long,regular,dim?!cover&sys:artist,{sys:artist}
+text=20,53,12,left:390:option:long,regular,dim?!cover&sys:sub&!sys:artist,{sys:sub}
 text=20,40,15,left,regular,dim?!cover&!sys:title,Nothing is playing
 # How far in and how long, only where the app says how long it is.
 text=410,97,11,right,regular,dim?sys:of,{sys:at} / {sys:of}
