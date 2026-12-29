@@ -1,0 +1,27 @@
+format=19
+name=Loudness needle
+kind=widget
+author=WinEx
+version=1.0
+description=A needle on a dial for how loud the sound that plays is, with a lamp that lights when it peaks. It asks before it reads the sound. Ctrl+click it for its options.
+category=Sound
+entry=vu.hlsl
+size=300x180
+anchor=bottom-left
+offset=40,660
+# What this module reads of the machine: how loud the sound that plays is
+# (never the sound itself, and not the microphone), and where the mouse
+# is, for the light under it. WinEx asks the user before any sound is
+# read; until then the needle rests at the quiet end.
+reads=audio,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=tint,colour,Rim and scale,accent
+option=needle,colour,Needle,highlight
+option=top,colour,Loud end and lamp,#E5645A
+option=glass,slider,Glass,0.74,0,1
+
+text=20,14,11,left,semibold,option:tint,LOUDNESS
+text=264,14,10,right,regular,dim,peak
+click=options
