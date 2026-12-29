@@ -132,12 +132,13 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
 | `category` | both | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. The Library shows one chip per category found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
 | `entry` | both | The shader file. Defaults to `module.hlsl`. |
+| `launch` | widget | How many buttons the widget has for the user to fill with things to open, 1 to 12: `launch=6`. A number and nothing else. See [Buttons the user fills](#buttons-the-user-fills). |
 | `picture` | both | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
 | `size` | widget | The widget's own size, `WIDTHxHEIGHT`, in units of one pixel at 100% scaling. Defaults to `240x240`. |
 | `anchor` | widget | Where it sits until the user moves it: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Defaults to `top-right`. |
@@ -347,10 +348,13 @@ region=more,0,60,300,40,library?!quiet
 | `library` | Opens the Library. |
 | `options` | Opens the module's own options window. |
 | `media:toggle`, `media:next`, `media:previous` | Plays or pauses what is playing, or skips on or back: for a module that reads `media` and that the user has allowed. `format=21`. See [What is playing](#what-is-playing). |
+| `launch:1` to `launch:12` | Opens what the user put in that button of the widget, or the widget's options while the button is empty: for a widget with a `launch` line. `format=23`. See [Buttons the user fills](#buttons-the-user-fills). |
 
 An action is always something WinEx itself does. A region cannot open an
-address or a Settings page, start a program, or press a key. A kind of
-action that has several is written `kind:what`, as `media:next` is.
+address or a Settings page, start a program, or press a key. (`launch:3`
+opens what the user put in the widget's third button; the module says
+which button the place is, never what is in it.) A kind of action that
+has several is written `kind:what`, as `media:next` is.
 
 - **Up to 16** regions a widget. Where two overlap, the later line wins.
 - **A plain click**, with no key held: pressed and let go of on the
@@ -373,6 +377,105 @@ color = lerp(color, accent, on_gear * (0.25 + 0.25 * hit_gear));
 ```
 
 Backgrounds have no regions.
+
+### Buttons the user fills
+
+A widget can have buttons that open things: a program, a file, a folder,
+a shortcut, a web address. **What a button opens is chosen by the user,
+never by the module.** A module says how many buttons it has and where
+they are, and that is all it can say:
+
+```
+format=23
+launch=6
+region=b1,18,10,68,84,launch:1
+region=b2,86,10,68,84,launch:2
+text=52,72,11,center:64,regular,dim?launch:1,{launch:1}
+```
+
+`launch=6` is a count, 1 to 12. There is no line, here or anywhere in a
+manifest, that names a target, suggests one, gives a button a name or
+fills it to begin with: buttons start empty on every PC.
+
+**Filling a button** is done by hand in the widget's options window
+(Shift+right-click the widget, or a click on an empty button), which
+has a row for each: *File* and *Folder* open the standard Windows
+picker, and *Web* takes a typed address (`http://` or `https://` only).
+A filled button's name can be clicked and changed to anything, or to
+nothing (it starts as the name Explorer shows; a web button has its
+address under *Web* and its name beside it). *Icon* picks a picture of
+the user's own (png, jpg, bmp, ico, webp) to show in place of the icon
+Windows has, and then reads *Auto*, which goes back to that icon. The
+cross empties the button, and *Empty all* every button of the widget;
+"Back to defaults" is for the options and leaves the buttons alone.
+Nothing can be dropped onto a widget: widgets lie behind the desktop
+icons, where Windows delivers no drops.
+
+**A click** on a `launch:n` region opens what is in button n as a
+double-click in Explorer would: handed to Windows with the verb *open*,
+with no arguments, never elevated by WinEx. A second click on the same
+button within the system's double-click time is ignored, so a
+double-click opens one window. A button whose file is gone does
+nothing. An empty one opens the options window, where it is filled.
+
+**What the module is given** of its buttons, and all it is given:
+
+| In | Name | Meaning |
+| --- | --- | --- |
+| text | `{launch:1}` to `{launch:12}` | The name the user gave the button; nothing for an empty one, or for one the user left without a name. |
+| condition | `?launch:1` | Holds while button 1 is filled, whatever it is called and also with no name; `?!launch:1` while it is empty. On a text line or a region: `region=b2,78,8,64,76,launch:2?launch:1` is a second button that is there once the first is filled. |
+| condition | `?launch:1.name` | Holds while button 1 has a name: for a line or a layout that depends on there being a label. |
+| shader | `launch_slots` | How many buttons the manifest declares. |
+| shader | `launch_filled(n)` | 1 while button n (from 1) is filled. |
+| shader | `launch_broken(n)` | 1 while what button n opened is no longer there. |
+| shader | `launch_icon(n, uv)` | The icon of button n, as a `float4` with its colour multiplied by its alpha; `uv` runs 0 to 1 across the place the icon is drawn in, and outside it the answer is 0. |
+| shader | `launch_icons` | All the icons in one picture, each 128 by 128, side by side in the buttons' order: what `launch_icon()` samples. Large enough for a single button drawn at 96 units or so on a dense screen. |
+
+The path and the address are not among them. They are not readings,
+have no placeholder, and reach no text line, shader or online line; a
+button's name is the user's own word and cannot be part of anything a
+module asks online (the manifest is refused). The icon is the one
+Explorer shows for the target, read from Windows when the button is
+filled; a web address gets a globe WinEx draws (no favicon is fetched).
+Where the user picked a picture of their own it is in the icon's place,
+the whole of it fitted into the square; the module cannot tell which it
+has, and is not told where the picture is. A picture that is gone or
+cannot be read gives way to the icon again.
+
+To draw button n's icon in a square of `side` units centred on `c`,
+lay it over what is there:
+
+```hlsl
+float4 icon = launch_icon(n, (p - c) / side + 0.5);
+col   = icon.rgb + col * (1.0 - icon.a);      // already multiplied by its alpha
+alpha = icon.a + alpha * (1.0 - icon.a);
+```
+
+and draw an empty button yourself (a dashed square, a plus) where
+`launch_filled(n)` is 0. Hover and pressed states come from the regions:
+`hit_b1` is 1 under the mouse and 2 while pressed, with `reads=pointer`.
+
+- **Where targets are kept**: in WinEx's own folder, per widget on the
+  desktop (the second of two docks has its own). Never in the module's
+  folder, a `.winex` package, or a collection.
+- **When they are forgotten**: when the user empties them, when the
+  module is removed, and when a module of the same id arrives from
+  another source (as permissions are). An update from the same source
+  keeps them, and so does switching the widget off: they are there when
+  it is on again. A second widget of the module that is closed keeps
+  its own too, and a second one opened later has them, as it has its
+  place and its options.
+- **Nothing is asked.** A module with buttons reads nothing of the PC,
+  so there is no permission to give; its card (in the Library and in
+  the Store, from the catalog) and its options window say "Has 6
+  buttons you set to open things".
+- **In pictures** (the Library, the Store, `--render`) the buttons are
+  made-up ones: Notes, Files, Music, Web, Mail, Photos, with icons WinEx
+  draws, and the last left empty where there are three or more.
+- `winex --launch <widget>` lists a widget's buttons. No command sets
+  one.
+- WinEx 0.4.1 and earlier refuse a module with `format=23` as made for
+  a newer WinEx.
 
 ## Options the user can change
 
@@ -538,7 +641,7 @@ text=20,112,13,left,regular,dim?sys:down,down {sys:down}
 | `key` | The module's name for it: up to 24 lower-case letters, digits and `_`, starting with a letter. |
 | `what` | One of the readings in the table below. Its source has to be in the module's `reads=` line. |
 | `which` | Which drive, adapter or core, where there are several (see below). Empty for the usual one. |
-| `sample` | What previews show: a number in the reading's unit, or the words for a name. |
+| `sample` | What previews show: a number in the reading's unit, or the words for a name. Up to 40 letters are kept; for what is playing up to 80, as much as the real thing is told in. |
 
 | `what` | Source | Unit | As text | `which` |
 | --- | --- | --- | --- | --- |
@@ -872,6 +975,8 @@ is read: each reading shows its sample, the bar stands at 38% (a
 position's share is 38% whatever its sample: pick samples that agree,
 like `83` of `217`), `media_playing` and `media_on` are 1, and the
 module's own `picture=` stands in for the cover with `media_cover` 1.
+To see how a line [held to a width](#a-width-for-a-line) ends, give its
+reading a sample longer than the line has room for.
 **Use invented names and a picture of your own making**: no real artist,
 song, album or cover.
 
@@ -1039,6 +1144,7 @@ the devices trusted for it.
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
 | `winex --sound [allow\|refuse\|forget <id>]` | Lists the modules that read how loud the sound is and whether each may, or gives or forgets the answer for one. |
 | `winex --media [allow\|refuse\|forget <id>]` | The same for the modules that read what is playing. |
+| `winex --launch <widget>` | Lists the widget's buttons and what the user put in them. They are set in the widget's options window only. |
 | `winex --media now` | Lists everything Windows says of every app that has something to play: title, subtitle, artist, album artist, album, kind, status, timeline, which buttons it takes, and which one is current. It only looks. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
@@ -1273,6 +1379,7 @@ clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with 
 | preview | Whose picture `previews\<id>.jpg` is (below). |
 | name, description | From the manifest. |
 | reads | What the module reads of the machine, as its `reads=` line has it (`cpu,memory`), or `-`. A catalog from before this field reads as `-`, and a name a reader does not know is passed over. |
+| buttons | How many buttons the module has for the user to fill (its `launch=` line), for a module that has any; a module without has no such field, so its line is as it was before. A WinEx from before this field passes it over. |
 
 A reader passes over fields after these. A collection without a catalog
 can still be looked through, by id, version and author, without
@@ -1826,6 +1933,8 @@ storms. Draw one frame of it with
   and until then a module's play, pause and skip buttons do nothing.
 - A click on a widget does only what WinEx itself can do: a module names
   an action from a list and cannot add to it.
+- What a widget's button opens is chosen by the user, by hand, in
+  WinEx's own window. A module cannot name, suggest or read it.
 - Widget text is one font per widget, without wrapping, and its
   placeholders are in English.
 - Widgets sit behind the desktop icons, so moving and resizing need Alt
