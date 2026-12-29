@@ -287,6 +287,8 @@ text=20,36,12,left:390:fade,regular,dim,{sys:artist}
 | --- | --- |
 | `left:390` | Ends with `…` after the last letter that fits. |
 | `left:390:fade` | Fades out over its last stretch, with no `…`. |
+| `left:390:scroll` | Scrolls: see [below](#long-lines-that-scroll). |
+| `left:390:option:key` | Whichever of these the user chose. |
 
 The width is the room the line has, measured from its `x` the way it is
 aligned: to the right of `x` for `left` (`left:390` at x 20 stops at
@@ -299,7 +301,41 @@ is read.
 A line that fits is drawn exactly as it would be without a width, and a
 line without one is as it always was. It needs `format=22`: WinEx 0.4.0
 and earlier cannot read such a line and refuse the module as made for
-a newer WinEx. There is no scrolling text.
+a newer WinEx.
+
+### Long lines that scroll
+
+```
+format=26
+option=long,choice,Long titles,scroll,scroll|dots
+text=20,14,14,left:390:option:long,semibold,white,{sys:title}
+text=20,36,12,left:390:scroll,regular,dim,{sys:artist}
+```
+
+A line that ends in `:scroll` and is too long for its width rests at its
+start for 4 seconds, moves left at 30 units a second, and comes round
+again after a gap of 40 units, to rest once more. A longer line takes
+longer; it does not go faster. Its edges are soft where it comes in and
+where it leaves, and nothing of it is drawn outside its room. Whatever
+its alignment it starts at the left edge of the room. A line that fits
+stands still, aligned as it is, exactly as without the suffix.
+
+- **It starts again when it says something else**, and only then. A line
+  drawn again with the same words, or beside another line that changed,
+  carries on where it was. Each line scrolls by itself.
+- **With `:option:key` the user chooses** how the line ends: `key` is a
+  `choice` option of the module, with names out of `scroll`, `dots` (the
+  `…`) and `fade`.
+- **When Windows' animation effects are off** (Settings, Accessibility,
+  Visual effects), nothing scrolls: the line fades out as with `:fade`.
+- **In pictures** (the Library, the Store, `--render`) it is at rest.
+  `winex --render <module> out.bmp scroll=6.5` draws it as it is 6.5
+  seconds after it first showed.
+- The words are drawn once and then only moved, so a line that scrolls
+  costs next to nothing more than one that is still. A line too long for
+  the graphics card (16,384 pixels) fades out instead.
+- It needs `format=26`: WinEx 0.6.1 and earlier cannot read such a line,
+  and refuse the module as made for a newer WinEx.
 
 ## Conditions
 
