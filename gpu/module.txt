@@ -1,0 +1,37 @@
+format=18
+name=Graphics card
+kind=widget
+author=WinEx
+version=1.0
+description=How busy the graphics card is, how much of its memory is in use, and how warm it is where the card says. Ctrl+click it for its options.
+category=System
+entry=gpu.hlsl
+size=300x150
+anchor=bottom-right
+offset=40,540
+# What this module reads of the machine: the graphics card's load, memory
+# and temperature, and where the mouse is, for the light under it.
+reads=gpu,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=tint,colour,Rim and ring,accent
+option=number,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+# The card with the most memory of its own. The last part of a reading is
+# the sample shown in previews.
+reading=name,gpu.name,,Graphics card
+reading=load,gpu.load,,24
+reading=mem,gpu.memory,,2.8
+reading=temp,gpu.temp,,54
+
+text=20,14,11,left,semibold,option:tint?sys:name,{sys:name}
+text=20,14,11,left,semibold,option:tint?!sys:name,GRAPHICS CARD
+text=62,64,28,center,light,option:number,{sys:load}
+text=62,98,11,center,regular,dim,% busy
+text=130,42,26,left,light,option:number,{sys:mem.n}
+text=280,56,12,right,regular,dim,{sys:mem.u} of its memory
+# Not every card tells Windows how warm it is: the line is left out then.
+text=130,112,12,left,regular,dim?sys:temp,{sys:temp} warm
+click=options
