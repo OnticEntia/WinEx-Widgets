@@ -1,0 +1,52 @@
+format=18
+name=Processor cores
+kind=widget
+author=WinEx
+version=1.0
+description=A bar for each processor core, up to sixteen, with the load of them all and how long the machine has been on. Ctrl+click it for its options.
+category=System
+entry=cores.hlsl
+size=300x150
+anchor=bottom-right
+offset=40,700
+# What this module reads of the machine: how busy the processor is, and
+# where the mouse is, for the light under it. How long the machine has
+# been on is time, like the clock, and needs no naming.
+reads=cpu,pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget).
+option=tint,colour,Rim and bars,accent
+option=number,colour,Number colour,highlight
+option=uptime,toggle,How long the machine has been on,on
+option=glass,slider,Glass,0.74,0,1
+
+# The last part of a reading is the sample shown in previews.
+reading=load,cpu.load,,37
+reading=count,cpu.cores,,8
+reading=up,uptime,,76
+# One reading a core, the first sixteen. A machine with fewer leaves the
+# rest unknown, and the shader spreads the bars there are across the card.
+reading=c1,cpu.core,1,62
+reading=c2,cpu.core,2,18
+reading=c3,cpu.core,3,44
+reading=c4,cpu.core,4,9
+reading=c5,cpu.core,5,81
+reading=c6,cpu.core,6,27
+reading=c7,cpu.core,7,35
+reading=c8,cpu.core,8,12
+reading=c9,cpu.core,9,
+reading=c10,cpu.core,10,
+reading=c11,cpu.core,11,
+reading=c12,cpu.core,12,
+reading=c13,cpu.core,13,
+reading=c14,cpu.core,14,
+reading=c15,cpu.core,15,
+reading=c16,cpu.core,16,
+
+text=20,14,11,left,semibold,option:tint,PROCESSOR
+text=280,14,10,right,regular,dim,{sys:count} cores
+text=19,34,36,left,light,option:number,{sys:load}
+text=20,82,10,left,regular,dim,% in use
+text=20,122,10,left,regular,dim?uptime,on for {sys:up}
+click=options
