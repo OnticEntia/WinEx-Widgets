@@ -132,7 +132,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -145,6 +145,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 | `text` | widget | A line of text drawn over the shader; up to 16. See [Text on widgets](#text-on-widgets). |
 | `font` | widget | The font family for the widget's text. Defaults to `Segoe UI Variable Display`. |
 | `click` | widget | What Ctrl+click on the widget does. See [Clicks](#clicks). |
+| `region` | widget | A place on the widget that acts on a plain click: a button. Up to 16. See [Regions](#regions-buttons-on-a-widget). |
 | `option` | both | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
 | `site`, `fetch`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | widget | What the module reads from the internet once the user allows it. See [Online data](#online-data). |
 | `reads` | both | What the module reads of the machine it is on: `reads=cpu,memory`. Nothing is gathered that no module on the desktop reads. See [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
@@ -231,7 +232,7 @@ text=x,y,size,align,weight,colour,template
 | --- | --- |
 | `x`, `y` | Where the text goes, in the widget's own units (the ones `size` uses). `y` is the top of the line; `x` is its left edge, middle or right edge, according to `align`. |
 | `size` | The font size, in the same units. |
-| `align` | `left`, `center` or `right`. |
+| `align` | `left`, `center` or `right`. With `:width` after it the line is held to that width: `left:390`. See [A width for a line](#a-width-for-a-line). |
 | `weight` | `light`, `regular`, `semibold` or `bold`. |
 | `colour` | `accent` or `highlight` (the user's colours), `white`, `dim` (soft white), `#RRGGBB`, or `option:<key>` for the colour of one of the module's [options](#options-the-user-can-change). Add `?<key>` to show the line only while that toggle is on (or that choice is past its first entry): `white?seconds`; `?!<key>` shows it while it is not. |
 | `template` | Everything after the sixth comma, commas included. |
@@ -267,6 +268,37 @@ text=110,172,17,center,regular,dim,{monthname} {year}
 Text is redrawn only when what it says changes, so a clock with seconds
 costs one small redraw a second and a date costs one a day.
 
+### A width for a line
+
+A line is one line: it does not wrap, and left to itself it runs on to
+the edge of the widget. A line whose words are not yours to choose (a
+title that is playing, a name read online) can be held to a width, in
+the widget's units, after its alignment:
+
+```
+format=22
+text=20,14,14,left:390,semibold,white,{sys:title}
+text=20,36,12,left:390:fade,regular,dim,{sys:artist}
+```
+
+| Written | A line too long for its width |
+| --- | --- |
+| `left:390` | Ends with `…` after the last letter that fits. |
+| `left:390:fade` | Fades out over its last stretch, with no `…`. |
+
+The width is the room the line has, measured from its `x` the way it is
+aligned: to the right of `x` for `left` (`left:390` at x 20 stops at
+410), to the left of `x` for `right`, and half to each side of `x` for
+`center`. Nothing of the line is drawn outside that room. A line cut
+with `…` stays aligned as it is; a line that fades starts at the left
+edge of its room whatever its alignment, so that its beginning is what
+is read.
+
+A line that fits is drawn exactly as it would be without a width, and a
+line without one is as it always was. It needs `format=22`: WinEx 0.4.0
+and earlier cannot read such a line and refuse the module as made for
+a newer WinEx. There is no scrolling text.
+
 ## Clicks
 
 ```
@@ -281,11 +313,66 @@ click=settings:dateandtime
 | `settings:<page>` | Opens a page of Windows Settings (`ms-settings:<page>`), such as `dateandtime`, `powersleep`, `display` or `about`. |
 | `https://...` | Opens that web page in the browser. Only `https://` addresses are accepted. |
 
-A plain click on a widget never does anything, so a stray click on the
-desktop cannot open a window; the action needs Ctrl held down. A module
-cannot start a program or open a file. A widget without `click` ignores
-Ctrl+click too, and a click on a desktop icon lying over a widget goes to
-the icon.
+A plain click on a widget does nothing, so a stray click on the desktop
+cannot open a window; the action needs Ctrl held down. (The one
+exception is a [region](#regions-buttons-on-a-widget) the module
+declared, below.) A module cannot start a program or open a file. A
+widget without `click` ignores Ctrl+click too, and a click on a desktop
+icon lying over a widget goes to the icon.
+
+### Regions: buttons on a widget
+
+A `region` line names a rectangle on the widget and what a **plain**
+click there does:
+
+```
+format=20
+reads=pointer
+region=gear,270,8,22,22,options
+region=more,0,60,300,40,library?!quiet
+```
+
+`region=key,x,y,width,height,action`:
+
+| Part | Meaning |
+| --- | --- |
+| `key` | The module's name for it: up to 24 lower-case letters, digits and `_`, starting with a letter. |
+| `x,y,width,height` | Where it is, in the units of the widget's `size=` (as a `text=` line is placed), from the top left corner. It grows and shrinks with the widget. |
+| `action` | What the click does: one of the actions below, and nothing else. |
+| `?condition` | After the action, for a region that is not always there: the same conditions as a line of text (`?option`, `?!option`, `?sys:key`, `?net:key`, several joined by `&`). While it does not hold there is no region: a click goes to what lies under it. |
+
+| Action | A click on the region |
+| --- | --- |
+| `personalize` | Opens WinEx's Personalize window. |
+| `library` | Opens the Library. |
+| `options` | Opens the module's own options window. |
+| `media:toggle`, `media:next`, `media:previous` | Plays or pauses what is playing, or skips on or back: for a module that reads `media` and that the user has allowed. `format=21`. See [What is playing](#what-is-playing). |
+
+An action is always something WinEx itself does. A region cannot open an
+address or a Settings page, start a program, or press a key. A kind of
+action that has several is written `kind:what`, as `media:next` is.
+
+- **Up to 16** regions a widget. Where two overlap, the later line wins.
+- **A plain click**, with no key held: pressed and let go of on the
+  region without moving off. With Ctrl it is the widget's `click=`
+  instead, with Alt the widget is moved, and Shift+right-click opens its
+  options, all as on the rest of the widget.
+- **The rest of the widget is as before**: a plain click there does
+  nothing.
+- **Icons come first.** Widgets lie behind the desktop icons, so a click
+  on an icon that lies over a region is the icon's.
+- **Draw it yourself.** A region draws nothing. The shader draws the
+  button, and can tell how the mouse stands to it: `hit_<key>` is 1
+  while the mouse is over the region, 2 while its button is held down
+  there, and 0 otherwise. That needs `reads=pointer`, as `wx_hover()`
+  does; without it `hit_<key>` stays 0 and the click works all the same.
+
+```hlsl
+float on_gear = step(270.0, p.x) * step(p.x, 292.0) * step(8.0, p.y) * step(p.y, 30.0);
+color = lerp(color, accent, on_gear * (0.25 + 0.25 * hit_gear));
+```
+
+Backgrounds have no regions.
 
 ## Options the user can change
 
@@ -383,6 +470,7 @@ reads=cpu,memory
 | `disk` | How much the disks read and write a second, and how busy they are. Not which files, and not by which program. | [readings](#readings-by-name) |
 | `gpu` | How busy the graphics card is, how much of its memory is in use, and how warm it is. | [readings](#readings-by-name) |
 | `audio` | How loud the sound playing on the computer is, by pitch. Not the sound itself. The user is asked before a module reads it. | [the sound](#the-sound) |
+| `media` | What is playing on the computer, in any app: its title, artist, album, cover and app, whether it plays, and how far in it is; and its buttons can play, pause and skip it. The user is asked before a module reads it. | [what is playing](#what-is-playing) |
 
 Names are parted by commas; several `reads=` lines add up. A name that is
 not in the table is refused, so a module is never left believing it reads
@@ -652,6 +740,184 @@ float4 widget(float2 uv, float2 px)
 }
 ```
 
+### What is playing
+
+A module that names `media` in its `reads=` line is told what is playing
+on the computer, and its [regions](#regions-buttons-on-a-widget) can
+play, pause and skip it: a now-playing widget. It needs `format=21`.
+
+```
+format=21
+reads=media,pointer
+picture=cover.jpg
+reading=title,media.title,,Night Ferry
+reading=artist,media.artist,,The Lanterns
+reading=sub,media.subtitle,,
+reading=at,media.position,,83
+reading=of,media.length,,217
+reading=toggle,media.cantoggle,,yes
+reading=next,media.cannext,,yes
+reading=prev,media.canprevious,,yes
+text=122,14,17,left,semibold,white?sys:title,{sys:title}
+text=122,38,13,left,regular,dim?sys:artist,{sys:artist}
+text=122,38,13,left,regular,dim?sys:sub&!sys:artist,{sys:sub}
+text=122,14,15,left,regular,dim?!sys:title,Nothing is playing
+text=326,88,11,right,regular,dim?sys:of,{sys:at} / {sys:of}
+region=back,122,82,28,28,media:previous?sys:prev
+region=play,156,82,28,28,media:toggle?sys:toggle
+region=skip,190,82,28,28,media:next?sys:next
+```
+
+It is what Windows itself says is playing: the same that the volume
+flyout and the lock screen show, from any app that tells Windows (music
+players, browsers, video players). Where several apps play, it is the
+one Windows calls current.
+
+**The user is asked first**, as for [the sound](#the-sound), and in
+words of its own: the module would learn what the user listens to and
+watches, in any app, and could play, pause and skip it. One question
+covers the reading and the buttons. Until the answer is yes, and
+whenever it is no, the module is on the desktop all the same, nothing
+below is known and its buttons do nothing: draw something that looks
+right with nothing playing. The answer is for the module, is shown and
+changed in its options window, and is forgotten when the module is
+removed or replaced by one from somewhere else. `winex --media` lists
+the answers. A module that reads `audio` as well is asked each in turn.
+
+**Readings.** What plays is asked for as [readings by
+name](#readings-by-name), and used as they are: `{sys:key}` in a line of
+text, `?sys:key` to show a line or have a region only while it is known,
+`sys_<key>` in the shader.
+
+| Reading | Unit in the shader | As text | Known |
+| --- | --- | --- | --- |
+| `media.title` | | `Night Ferry` (up to 80 letters, then cut with `…`) | While something is there to play. |
+| `media.artist` | | `The Lanterns` | Where the app says. Where it names only whose album it is, that. |
+| `media.subtitle` | | A second line some apps give; of a video, often what it is from. | Where the app says. |
+| `media.albumartist` | | Whose album it is, where the app says so apart from the artist. | Where the app says. |
+| `media.album` | | `Harbour Lights` | Where the app says. |
+| `media.app` | | The name of the app that plays it, as the Start menu has it. | While something is there. |
+| `media.state` | 1 playing, 0 paused | `playing` or `paused` | While something is there. |
+| `media.playing` | 1 | `playing` | Only while it plays: `?sys:key` of it shows a line only then. |
+| `media.paused` | 1 | `paused` | Only while it is paused or stopped. |
+| `media.type` | 1 music, 2 video, 3 image | `music`, `video` or `image` | Where the app says what kind of thing it plays. |
+| `media.music`, `media.video` | 1 | `music`, `video` | Only while it is of that kind: `?sys:key` shows a line only for music, or only for video. |
+| `media.cantoggle`, `media.cannext`, `media.canprevious` | 1 | `yes` | Only while the app will take that button. See Buttons below. |
+| `media.position` | seconds | `1:23`, `1:02:05` | Where the app says how long it is. In the shader `.y` is its share of the length, `.z` the length. |
+| `media.length` | seconds | `3:37` | Where the app says. |
+
+**Apps differ in what they tell.** A music player mostly gives a title,
+an artist, an album and a length. A video player may give a title alone,
+or the name of the show as the subtitle, the artist or the album, and
+often no length. Every reading is known only where the app gave it, so
+make each line wait on its own reading (`?sys:artist`, and
+`?sys:sub&!sys:artist` for a line that stands in the same place: the
+artist of a song, or what an episode is from). A video player may give a
+timeline of all noughts while it plays, which is no timeline. An app
+that gives no length gives no position either: `media.position` and
+`media.length` are then not known (not known and nought), a line that
+waits on either hides, `sys_<key>.w` is 0 and `media_progress` is 0.
+Hide the bar by the length's `.w`. `winex --media now` lists everything
+Windows says of every app that plays, to see what one gives.
+
+None takes a "which one". With nothing playing (no app has anything, or
+what it has has no title) none of them is known: every `?sys:` line
+hides, every region that waits on one is gone, and `sys_<key>.w` is 0.
+Readings come when Windows says something changed, not by asking over
+and over; how far in it is, between two such tellings, is worked out
+from the clock, so `{sys:at}` moves once a second and the bar below
+every frame.
+
+**In the shader**, for a module that reads `media` only:
+
+| Name | Type | Holds |
+| --- | --- | --- |
+| `media_on` | `float` | 1 while something is there to play, else 0. |
+| `media_playing` | `float` | 1 while it plays, 0 paused. |
+| `media_progress` | `float` | How far in it is, 0 to 1, moving smoothly; 0 where the app does not say. For a progress bar. |
+| `media_cover` | `float` | 1 while what plays has a cover picture. |
+| `cover`, `cover_sampler`, `cover_size` | `Texture2D`, `SamplerState`, `float2` | The cover, to sample: `cover.Sample(cover_sampler, uv)`. Its longest side is at most 512 pixels; `cover_size` is its size, to crop it square. |
+
+**The cover** comes where a module's picture does (`cover` is another
+name for `wallpaper`). While there is none (`media_cover` 0: nothing
+plays, the app gave no picture, or the user said no) `cover` is the
+module's own `picture=` file if it has one, and otherwise not worth
+sampling: draw a tile of your own by `media_cover`. A module that reads
+`media` cannot fetch a picture online as well (`image=`).
+
+**Buttons.** Three actions for `region=` lines, each needing
+`reads=media`:
+
+| Action | A click on the region |
+| --- | --- |
+| `media:toggle` | Plays if it is paused, pauses if it plays. |
+| `media:next` | Skips to the next one. |
+| `media:previous` | Skips to the previous one (in most apps, first back to the start of this one). |
+
+They are asked of the same app the readings are of, through Windows, as
+the media keys of a keyboard would; no key is pressed. An app may not
+take one (a radio stream has no next): then nothing happens. There is no
+seeking and no volume.
+
+Many apps do not take every button: a video player often has no next and
+no previous. `media.cantoggle`, `media.cannext` and `media.canprevious`
+are known only while the app says it will take that one. Declare a
+reading of each and end the region with it (`media:next?sys:next`), so
+that the button is there only when a click on it would do something, and
+draw it faint by `sys_next.w` when it is not. (`hit_<key>` stays 0 on a
+region that is not there.) Draw play or pause by `media_playing`.
+
+**In previews** (`--render`, the Library, the Store's pictures) nothing
+is read: each reading shows its sample, the bar stands at 38% (a
+position's share is 38% whatever its sample: pick samples that agree,
+like `83` of `217`), `media_playing` and `media_on` are 1, and the
+module's own `picture=` stands in for the cover with `media_cover` 1.
+**Use invented names and a picture of your own making**: no real artist,
+song, album or cover.
+
+**It never goes online.** Nothing of what plays can be put in an
+address, a header or anything else a module asks online: such a line is
+refused when the module is read. A module that reads `media` may still
+go online for something else.
+
+**What it costs.** Nothing while no module that reads `media` is on the
+desktop: there is no thread and WinEx does not ask Windows about media
+at all. With one that is allowed, a thread waits for Windows to say that
+something changed, and reads again then. It lets go when the last such
+module is taken off the desktop or refused.
+
+A whole widget (the manifest above goes with it):
+
+```hlsl
+float bar_(float2 p, float2 centre, float2 half_size)
+{
+    return wx_fill(wx_box(p, centre, half_size, 0.5), 1.0);
+}
+
+float4 widget(float2 uv, float2 px)
+{
+    float2 p = uv * float2(340.0, 120.0);
+    float3 color = float3(0.05, 0.05, 0.06);
+
+    // The cover, cropped to a square; a plain tile while there is none.
+    float2 c = (p - float2(10.0, 10.0)) / 100.0;
+    float2 fit = cover_size / max(min(cover_size.x, cover_size.y), 1.0);
+    float3 art = cover.Sample(cover_sampler, (c - 0.5) / fit + 0.5).rgb;
+    float box = wx_fill(wx_box(p, float2(60.0, 60.0), float2(50.0, 50.0), 8.0), 1.0);
+    color = lerp(color, lerp(float3(0.10, 0.10, 0.12), art, media_cover), box);
+
+    // How far in it is, where the app says how long it is.
+    float track = bar_(p, float2(224.0, 72.0), float2(102.0, 1.5));
+    color = lerp(color, accent, track * step(p.x, 122.0 + 204.0 * media_progress) * sys_of.w);
+
+    // The play button: lit under the mouse, more when pressed, and only
+    // while the app will take it.
+    float disc = wx_fill(wx_circle(p, float2(170.0, 96.0), 13.0), 1.0);
+    color = lerp(color, accent, disc * (0.10 + 0.15 * hit_play) * sys_toggle.w);
+    return float4(color, 0.94);
+}
+```
+
 ## The wx_ library
 
 Drawing helpers for shapes, clock faces and numbers. A shape is described
@@ -772,6 +1038,8 @@ the devices trusted for it.
 | `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. |
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
 | `winex --sound [allow\|refuse\|forget <id>]` | Lists the modules that read how loud the sound is and whether each may, or gives or forgets the answer for one. |
+| `winex --media [allow\|refuse\|forget <id>]` | The same for the modules that read what is playing. |
+| `winex --media now` | Lists everything Windows says of every app that has something to play: title, subtitle, artist, album artist, album, kind, status, timeline, which buttons it takes, and which one is current. It only looks. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
 To remove a module, use the bin on its card in the Library's Store (it
@@ -1554,7 +1822,10 @@ storms. Draw one frame of it with
 - What a module reads of the machine is named in its `reads=` line, is
   gathered only while the module is on the desktop, and cannot be sent
   anywhere. The sound is read only once the user has said yes, and only
-  as levels.
+  as levels. What is playing is read only once the user has said yes,
+  and until then a module's play, pause and skip buttons do nothing.
+- A click on a widget does only what WinEx itself can do: a module names
+  an action from a list and cannot add to it.
 - Widget text is one font per widget, without wrapping, and its
   placeholders are in English.
 - Widgets sit behind the desktop icons, so moving and resizing need Alt
