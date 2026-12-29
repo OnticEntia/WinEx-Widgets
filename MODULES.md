@@ -132,7 +132,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `25` for one with a `cores` line; `26` for one with a line of text that scrolls; `27` for one with a `history` line, a region that changes an option (`option:...`), a `quiet` option, `volume` in its `reads` line, a `zone` or `until` line, or a `zone` or `date` option; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -409,7 +409,9 @@ region=more,0,60,300,40,library?!quiet
 | `library` | Opens the Library. |
 | `options` | Opens the module's own options window. |
 | `media:toggle`, `media:next`, `media:previous` | Plays or pauses what is playing, or skips on or back: for a module that reads `media` and that the user has allowed. `format=21`. See [What is playing](#what-is-playing). |
+| `volume:slide`, `volume:mute`, `volume:up`, `volume:down` | Changes how loud Windows plays: for a module that reads `volume`. `format=27`. See [The volume](#the-volume). |
 | `launch:1` to `launch:12` | Opens what the user put in that button of the widget, or the widget's options while the button is empty: for a widget with a `launch` line. `format=23`. See [Buttons the user fills](#buttons-the-user-fills). |
+| `option:key=name` and others | Changes one of the widget's own options: a tab, a page, a toggle, a slider. `format=27`. See [Regions that change an option](#regions-that-change-an-option). |
 
 An action is always something WinEx itself does. A region cannot open an
 address or a Settings page, start a program, or press a key. (`launch:3`
@@ -438,6 +440,71 @@ color = lerp(color, accent, on_gear * (0.25 + 0.25 * hit_gear));
 ```
 
 Backgrounds have no regions.
+
+### Regions that change an option
+
+A region can change one of the widget's own options, so that a widget can
+have tabs, pages and toggles, and a slider that is dragged:
+
+```
+format=27
+reads=pointer
+option=page,choice,Page,now,now|day|week,quiet
+option=seconds,toggle,Second hand,on
+option=show,several,Show,people|cars,people|cars|animals
+option=glass,slider,Glass,0.7,0,1
+region=tab1,10,10,60,20,option:page=now
+region=tab2,75,10,60,20,option:page=day
+region=on,270,10,20,20,option:page:next
+region=hand,10,100,40,20,option:seconds:toggle
+region=cars,60,100,40,20,option:show:toggle=cars
+region=glass,10,130,200,12,option:glass:slide
+text=20,40,14,left,regular,white?page=day,{sys:today}
+```
+
+| Action | For a | What it does |
+| --- | --- | --- |
+| `option:key=name` | `choice` | A click sets it to that name. |
+| `option:key:next`, `option:key:previous` | `choice` | A click goes to the next or the previous name, round and round. The wheel works on both: down is next. |
+| `option:key:toggle` | `toggle` | A click turns it on or off. |
+| `option:key:toggle=name` | `several` | A click turns that name on or off. |
+| `option:key:slide` | `slider` | Pressed, it goes to that place, and then follows the mouse until the button is let go of, along the longer side of the region: from left to right, or from the bottom to the top. The wheel works on it too. |
+| `option:key:up`, `option:key:down` | `slider` | A click is a step of a fiftieth of its range. The wheel works on both. |
+
+What follows an option follows at once, in the same frame: `opt_<key>` in
+the shader, `{opt:key}`, `?page=day` on a line of text or a region, and
+[a size that follows the options](#a-size-that-follows-the-options).
+
+`opt_<key>_since` is how many seconds ago an option last changed, for a
+shader that fades or slides from one page to the next. It is very large
+(a million) while the option has not changed since the widget was put up,
+and always with Windows' animation effects off, so that a shader written
+as below is still for those who want it so. (Every option but a colour has
+it, also in a background, where it is always large.)
+
+```hlsl
+float in_view = smoothstep(0.0, 0.25, opt_page_since); // 0 to 1 after a change
+```
+
+- **`quiet`** as the last part of a `toggle`, `slider`, `choice` or
+  `several` leaves the option out of the options window, for a page that
+  is only ever turned on the widget. A region has to change it.
+- **Only the widget's own options.** A second copy of the widget has its
+  own, and so its own page. An option shared with a suite is refused.
+- **Never what is typed**, a device, a key or a colour: `text`, `device`,
+  `secret` and `colour` options are refused.
+- **Nothing asked online changes by it.** An option that any line about
+  going online names (`fetch`, `header`, `where`, `pick` and so on) is
+  refused: another name there is another question. What is *shown* of the
+  values read may depend on it, by conditions on the lines of text.
+- **Saved** where the options window saves, so that it is as it was after
+  a restart. While a slider is dragged it is saved once, at the end.
+- **When in doubt it is Windows' press.** A press on a slider, and the
+  wheel over a region, are kept from the desktop only when WinEx knows
+  that no icon lies there, no key is held and no menu is open. Else the
+  press goes to Windows, and a plain click still sets the slider.
+- With `reads=pointer`, `hit_<key>` of a slider is 2 for as long as it is
+  held, also when the mouse has left the region.
 
 ### Buttons the user fills
 
@@ -563,7 +630,13 @@ Each line is `key,type,label,default` and, for two of the types, more:
 | `several` | `,first|second|...` (2 to 6 names), any number of them on at once. The default is the names that are on (`first|second`, or nothing). In a template its value reads `first:on|second:off`, which is what `where ... among` takes: `among,{opt:show}|*:off`. | a float: one bit per name that is on, the first the lowest |
 | `text` | nothing. The default may be empty. Up to 60 characters, typed by the user. | a float: 1 when something is typed, else 0 |
 | `device` | nothing, and the default must be empty. The address of a device on the user's own network. See [Devices on your own network](#devices-on-your-own-network). | a float: 1 when set, else 0 |
+| `zone` | nothing. A time zone, picked from Windows' list by the user; the default is Windows' name for one (`Tokyo Standard Time`), or empty for the PC's own. See [Other time zones, and counting to a date](#other-time-zones-and-counting-to-a-date). | a float: 1 when one is picked, else 0 |
+| `date` | nothing. A day with a time of day, picked from a calendar; the default is empty, or a month and a day that come every year (`12-25`, `12-25 18:00`). | a float: 1 when one is set, else 0 |
 | `secret` | nothing, and the default must be empty. A key the user types or pastes; kept encrypted and never shown again. | a float: 1 when set, else 0 |
+
+`,quiet` at the very end leaves an option out of the options window, for
+one that is changed on the widget itself: see
+[Regions that change an option](#regions-that-change-an-option).
 
 A key is up to 24 lower-case letters, digits and `_`, starting with a
 letter. In the shader every option is simply there under its name:
@@ -613,6 +686,75 @@ General helpers: `hash(float2)` (a random number per point), `noise(float2)`
 `sq(float)` (square), `rect_distance(px, rect)` and
 `round_distance(px, rect, radius)` (distance to a window rectangle).
 
+## Other time zones, and counting to a date
+
+```
+format=27
+option=place,zone,First clock,Tokyo Standard Time
+option=name,text,Its name,
+option=when,date,Date,
+option=what,text,What for,The trip
+zone=a,{opt:place},{opt:name}
+until=trip,{opt:when},12d 4h
+text=20,20,11,left:120,regular,dim,{zone:a.name}
+text=20,34,28,left,light,white,{zone:a.hh}:{zone:a.mm}
+text=200,20,11,right,regular,dim,{zone:a.day} {zone:a.offset}
+text=20,80,24,left,light,white?until:trip&!until:trip.past,{until:trip.days} days to {opt:what}
+text=20,80,24,left,light,white?until:trip.past,{until:trip.days} days since {opt:what}
+```
+
+**`zone=key,{opt:place}`** is a clock of the zone the user picked with
+that `zone` option; up to 6 a module. After another comma `{opt:name}`
+names a `text` option with the user's own name for it. Leave that
+option's default empty: until the user types one, `.name` is a well-known
+place in whichever zone is picked, and the options window shows it.
+
+**`until=key,{opt:when},12d 4h`** counts to the date of that `date`
+option; up to 4 a module. The last part is what previews show, `-3d` for
+a date that has passed.
+
+| Text | What it is |
+| --- | --- |
+| `{zone:a}` | `19:08` |
+| `{zone:a.hh}`, `.h`, `.mm`, `.ss`, `.ampm`, `.weekday` | As `{hh}` and the rest, there. |
+| `{zone:a.day}` | `today`, `tomorrow` or `yesterday`, as seen from here. |
+| `{zone:a.offset}` | How far ahead of the clock here: `+9h`, `-3h 30m`, `+0h`. |
+| `{zone:a.name}`, `{zone:a.zone}` | What the user calls it; what Windows calls it. |
+| `{until:trip}` | `12d 4h`, `4h 12m`, `12m`, `42s` |
+| `{until:trip.days}`, `.hh`, `.mm`, `.ss` | Whole days, and the hours, minutes and seconds over. |
+| `{until:trip.weekday}`, `{until:trip.date}` | Of the date itself: `Friday`, `25 December 2026`. |
+
+| Shader | What it is |
+| --- | --- |
+| `zone_a` | As `clock`: hours, minutes, seconds, each with its fraction, and the weekday (0 is Sunday). |
+| `zone_a_more` | Hours ahead of here, days ahead of here (-1, 0, 1), 1 in summer time, 1 when the zone is known. |
+| `until_trip` | Whole days, the share of a day over (0 to 1), 1 once the date is past, 1 when one is set. |
+
+- **Conditions**: `?until:trip` while a date is set, `?until:trip.past`,
+  `?until:trip.days<=7`, `?zone:a` while the zone is known. An alert can
+  wait on `until:trip.past` and `until:trip.days<=1` too.
+- **Past the date it counts up**, and `.past` holds. A date that comes
+  every year stays past until that day is over, by the clock here, and
+  then counts to the next. The 29th of February is the 28th in years
+  without one.
+- **A day is 24 hours.** `1` is a day or more and less than two, to the
+  moment itself. The hour that summer time adds or takes is accounted
+  for.
+- **Between two zones there can be two days**, for an hour or two a day
+  over the date line: then `.day` is `in 2 days` or `2 days ago`.
+- **Windows knows the zones**: its list, its rules for each year, and
+  what Windows Update corrects of them. One that it does not have (any
+  more) shows `--`.
+- **No `reads=`**: like the time and the date, every module may have
+  these.
+- **They stay here.** `{zone:...}`, `{until:...}` and options that are a
+  zone or a date cannot be part of anything a module asks online: they
+  say where the user has people, and what is coming up.
+- **Previews** show 10:08:36 on Wednesday 17 June 2026, as they do for
+  the clock, in universal time, so that a picture is the same on every
+  PC. `winex --render ... until=-3d` draws the countdowns as they are
+  three days after, `until=none` with no date set.
+
 ## What a module reads of the machine
 
 WinEx gathers nothing about the machine unless a background or a widget
@@ -636,6 +778,7 @@ reads=cpu,memory
 | `gpu` | How busy the graphics card is, how much of its memory is in use, and how warm it is. | [readings](#readings-by-name) |
 | `audio` | How loud the sound playing on the computer is, by pitch. Not the sound itself. The user is asked before a module reads it. | [the sound](#the-sound) |
 | `media` | What is playing on the computer, in any app: its title, artist, album, cover and app, whether it plays, and how far in it is; and its buttons can play, pause and skip it. The user is asked before a module reads it. | [what is playing](#what-is-playing) |
+| `volume` | How loud Windows plays, whether it is muted, and the name of what it plays through; and its regions can change the first two. The card says "Shows and changes the volume". | [the volume](#the-volume) |
 
 Names are parted by commas; several `reads=` lines add up. A name that is
 not in the table is refused, so a module is never left believing it reads
@@ -836,6 +979,71 @@ float gap = step(0.15, frac(uv.x * count));            // room between bars
 - **They stay in the shader.** There is no `{...}` for them, so they can
   be part of no text and of nothing a module asks [online](#online-data).
 - WinEx 0.6.0 refuses a module with `format=25` as made for a newer
+  WinEx.
+
+### The last few minutes
+
+A module can have WinEx remember some of its readings, for a graph:
+
+```
+format=27
+reads=network
+reading=down,network.down,,2.4
+reading=up,network.up,,0.31
+history=down,120
+history=up,120
+```
+
+`history=key,seconds` or `history=key,seconds,sample`:
+
+| Part | Meaning |
+| --- | --- |
+| `key` | One of the module's readings: a number that goes up and down. Not a name, what is playing, or how long the machine has been on. |
+| `seconds` | How long it is remembered: 10 to 600. |
+| `sample` | What previews show, 2 to 60 numbers with `\|` between them, oldest first, in the unit of `sys_<key>.x`. Left out, WinEx makes up a curve that ends at the reading's sample, the same one every time. |
+
+A module can have up to 4. The shader reads them by `past_<key>`:
+
+| In the shader | Holds |
+| --- | --- |
+| `wx_past(past_down, x)` | What the reading was, in the unit of `sys_down.x`: `x` is 0 at the oldest and 1 at the newest, smooth in between. |
+| `wx_past_known(past_down, x)` | 1 where that is known, 0 where it is not. `wx_past` gives 0 there, so ask this to tell it from a real 0. |
+| `wx_past_high(past_down)` | The highest value in the time shown, for a graph that scales itself. It glides to a new one. 0 while nothing is known. |
+| `wx_past_seconds(past_down)` | How many seconds it goes back. |
+| `wx_graph(color, q, box, past_down, range, tens, paint, soft)` | `color` with a filled line graph laid over it: `box` is left, top, width and height in the units of `q`, `range` the values at its foot and its top. With `tens` at 0 the scale is even; at 1 it has a step for each tenfold, and both ends must be above 0. It draws nothing where nothing is known. |
+| `wx_graph_share(value, low, high, tens)` | How far up such a graph a value is, 0 to 1. |
+
+```hlsl
+// Scales itself, and stays low while there is next to nothing:
+float2 range = float2(0.0, max(0.1, wx_past_high(past_down) * 1.05));
+color = wx_graph(color, q, float4(20, 60, 260, 40), past_down, range, 0.0, accent, soft);
+// The same speed always as high: 10 KB/s to 1 GB/s.
+color = wx_graph(color, q, box, past_down, float2(0.01, 1000.0), 1.0, accent, soft);
+// A percentage:
+color = wx_graph(color, q, box, past_load, float2(0.0, 100.0), 0.0, accent, soft);
+```
+
+- **Remembered only while asked for.** A reading is remembered while a
+  module on the desktop has the line for it, and forgotten when the last
+  such module goes. Two that ask for the same reading of the same drive
+  or adapter share one history, as long as the longer asks.
+- **In memory only.** It is never written to a file, a restart begins
+  empty, and there is no `{...}` for it, so it can be part of no text and
+  of nothing a module asks [online](#online-data).
+- **A gap is a gap.** Where the machine slept, or a reading was not there
+  for a while, nothing is known, and no line is drawn across.
+- **It goes on through a change of settings** and while a full-screen
+  window hides the desktop. Choosing another adapter or drive starts that
+  one's history anew.
+- **It moves smoothly**, so its right edge is a little over 2 seconds
+  behind the present (3 for more than 300 seconds): both ends of the
+  piece that comes in are known by then. With Windows' animation effects
+  off it moves by whole steps, once a second or every two.
+- The points are a second apart, or two for more than 300 seconds, where
+  each is the middle of both.
+- `winex --render <module> out.bmp history=started` draws a module as it
+  is a while after a start, `history=slept` with a gap in the middle.
+- WinEx 0.6.2 refuses a module with `format=27` as made for a newer
   WinEx.
 
 ### The sound
@@ -1128,6 +1336,58 @@ float4 widget(float2 uv, float2 px)
 }
 ```
 
+### The volume
+
+A module that names `volume` in its `reads=` line knows how loud Windows
+plays, and a widget can have regions that change it: the same volume as
+that of the taskbar.
+
+```
+format=27
+kind=widget
+size=280x80
+reads=volume,pointer
+reading=level,volume.level,,40
+reading=muted,volume.muted,,no
+reading=device,volume.device,,Speakers
+region=bar,20,50,200,14,volume:slide
+region=mute,240,44,26,26,volume:mute
+text=20,18,11,left,regular,dim,{sys:device}
+text=266,14,16,right,light,white?!sys:muted,{sys:level.n}
+text=266,14,16,right,light,dim?sys:muted,muted
+```
+
+| Reading | `.x` | Text |
+| --- | --- | --- |
+| `volume.level` | 0 to 100, and its share of that in `.y` | `40`, unit `%` |
+| `volume.muted` | 1 while muted, else 0 | `yes`, or nothing: for `?sys:muted` and `?!sys:muted` |
+| `volume.device` | 0 | The name of what Windows plays through. |
+
+`.w` is 0 with nothing to play through, as it is for every reading that
+is not known. `history=level,60` works on the level.
+
+| Action | What it does |
+| --- | --- |
+| `volume:slide` | Pressed, the volume goes straight to that place, and then follows the mouse until the button is let go of, along the longer side of the region: from left to right, or from the bottom to the top. The wheel works on it too. |
+| `volume:mute` | A click mutes, or ends that. |
+| `volume:up`, `volume:down` | A click is a step of 2%. The wheel works on both. |
+
+- **Only by the user's hand.** A click, a drag or the wheel on a region
+  is the one way to the volume. A shader has none, and a manifest cannot
+  name a level: there is no `volume=80`.
+- **Turned up while muted**, it is heard again, as with the keys of a
+  keyboard.
+- **It follows Windows** to other headphones or speakers. A drag that is
+  going on then ends, so that a level meant for the one is never set on
+  the other.
+- **While it is held** `hit_<key>` is 2 (with `reads=pointer`), also when
+  the mouse has left the region.
+- A press goes to Windows when in doubt, as told in
+  [Regions that change an option](#regions-that-change-an-option).
+- **What it costs.** Windows says when the volume changes; WinEx does not
+  ask over and over, and nothing at all happens while no module that
+  reads `volume` is on the desktop.
+
 ## The wx_ library
 
 Drawing helpers for shapes, clock faces and numbers. A shape is described
@@ -1150,6 +1410,7 @@ colours with `wx_over`.
 | `wx_number(p, origin, height, value, digits)` | Distance to a whole number with leading zeros (at most 8 digits), `origin` its top-left corner. |
 | `wx_number_width(height, digits)` | How wide `wx_number` draws, for centring. |
 | `wx_over(under, color, coverage)` | `color` laid over `under` with the given coverage. Start from `float4(0, 0, 0, 0)` in a widget. |
+| `wx_graph(...)`, `wx_past(...)` | A graph of the last few minutes: see [there](#the-last-few-minutes). |
 | `wx_hover()` | 1 while the mouse is over the widget, otherwise 0. |
 
 Constants: `WX_PI`, `WX_TAU`.
@@ -1308,7 +1569,7 @@ the devices trusted for it.
 | `winex --widget <id> place <anchor> [x y] [scale] [monitor]` | Moves a widget. |
 | `winex --effect <id>` | Uses a background module (or a built-in background). |
 | `winex --set effect_2 <id>` | Uses it on the second monitor only. |
-| `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. |
+| `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. With `scroll=6.5`, text that scrolls is as it is after so many seconds; with `history=started` or `history=slept`, graphs are as after a start or a sleep; with `until=-3d` or `until=none`, countdowns are as three days after the date, or with none set. |
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
 | `winex --sound [allow\|refuse\|forget <id>]` | Lists the modules that read how loud the sound is and whether each may, or gives or forgets the answer for one. |
 | `winex --media [allow\|refuse\|forget <id>]` | The same for the modules that read what is playing. |
@@ -2101,6 +2362,9 @@ storms. Draw one frame of it with
   and until then a module's play, pause and skip buttons do nothing.
 - A click on a widget does only what WinEx itself can do: a module names
   an action from a list and cannot add to it.
+- The volume changes only by the user's click, drag or wheel on a region,
+  and an option only so or in WinEx's own window. An option that has a
+  part in what is asked online cannot be changed by a region.
 - What a widget's button opens is chosen by the user, by hand, in
   WinEx's own window. A module cannot name, suggest or read it.
 - Widget text is one font per widget, without wrapping, and its
