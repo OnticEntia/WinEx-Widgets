@@ -42,3 +42,4 @@ volume	1.0	widget	WinEx	Sound	-	1.0:2b9c8545604f0717	Volume	How loud Windows pla
 vu	1.0	widget	WinEx	Sound	-	1.0:65a8a39dfc8d112e	Loudness needle	A needle on a dial for how loud the sound that plays is, with a lamp that lights when it peaks. It asks before it reads the sound. Ctrl+click it for its options.	pointer,audio
 weather	2.4	widget	WinEx	Weather	online	2.4:e73568d650e90dc8	Weather	The weather for a place you type, with rain and snow across the desktop. It reads Open-Meteo.com once you allow it. Ctrl+click it for its options.	pointer
 week	1.5	widget	WinEx	Calendar	-	1.5:d59608d6c8a49ad4	Week	The seven days of this week with their dates, and today marked. Ctrl+click it for the Windows date settings.	pointer
+worldclock	1.0	widget	WinEx	Time	-	1.0:b1849170d2edba88	World clock	The time in up to four places, each with its day and how far it is from here. Pick the places in its options: Ctrl+click it.	pointer

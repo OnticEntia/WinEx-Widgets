@@ -1,0 +1,58 @@
+format=27
+name=World clock
+kind=widget
+author=WinEx
+version=1.0
+description=The time in up to four places, each with its day and how far it is from here. Pick the places in its options: Ctrl+click it.
+category=Time
+entry=worldclock.hlsl
+size=300x204
+size=300x66?count=1
+size=300x112?count=2
+size=300x158?count=3
+anchor=top-right
+offset=40,40
+# Where the mouse is, for the light under it. The clocks need nothing:
+# every module may know the time.
+reads=pointer
+
+# What the user can change (from the gear on the module's card in the
+# Library, or Ctrl+click on the widget). A name that is left empty is a
+# well-known place in the zone that is picked.
+option=count,choice,Places,4,1|2|3|4
+option=place_a,zone,First place,Eastern Standard Time
+option=name_a,text,What to call it,
+option=place_b,zone,Second place,GMT Standard Time
+option=name_b,text,What to call it,
+option=place_c,zone,Third place,Tokyo Standard Time
+option=name_c,text,What to call it,
+option=place_d,zone,Fourth place,AUS Eastern Standard Time
+option=name_d,text,What to call it,
+option=hours,toggle,24-hour clock,on
+option=tint,colour,Rim and dials,accent
+option=glass,slider,Glass,0.74,0,1
+
+zone=a,{opt:place_a},{opt:name_a}
+zone=b,{opt:place_b},{opt:name_b}
+zone=c,{opt:place_c},{opt:name_c}
+zone=d,{opt:place_d},{opt:name_d}
+
+# For each place its name, under it its day and how far it is ahead of
+# here, and its time.
+text=62,15,14,left:120:scroll,semibold,white,{zone:a.name}
+text=62,35,11,left,regular,dim,{zone:a.day}, {zone:a.offset}
+text=280,17,24,right,light,highlight?hours,{zone:a.hh}:{zone:a.mm}
+text=280,20,20,right,light,highlight?!hours,{zone:a.h}:{zone:a.mm} {zone:a.ampm}
+text=62,61,14,left:120:scroll,semibold,white?count>=2,{zone:b.name}
+text=62,81,11,left,regular,dim?count>=2,{zone:b.day}, {zone:b.offset}
+text=280,63,24,right,light,highlight?hours&count>=2,{zone:b.hh}:{zone:b.mm}
+text=280,66,20,right,light,highlight?!hours&count>=2,{zone:b.h}:{zone:b.mm} {zone:b.ampm}
+text=62,107,14,left:120:scroll,semibold,white?count>=3,{zone:c.name}
+text=62,127,11,left,regular,dim?count>=3,{zone:c.day}, {zone:c.offset}
+text=280,109,24,right,light,highlight?hours&count>=3,{zone:c.hh}:{zone:c.mm}
+text=280,112,20,right,light,highlight?!hours&count>=3,{zone:c.h}:{zone:c.mm} {zone:c.ampm}
+text=62,153,14,left:120:scroll,semibold,white?count>=4,{zone:d.name}
+text=62,173,11,left,regular,dim?count>=4,{zone:d.day}, {zone:d.offset}
+text=280,155,24,right,light,highlight?hours&count>=4,{zone:d.hh}:{zone:d.mm}
+text=280,158,20,right,light,highlight?!hours&count>=4,{zone:d.h}:{zone:d.mm} {zone:d.ampm}
+click=options

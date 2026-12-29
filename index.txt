@@ -42,3 +42,4 @@ volume	1.0	WinEx	module.txt	volume.hlsl
 vu	1.0	WinEx	module.txt	vu.hlsl
 weather	2.4	WinEx	module.txt	weather.hlsl
 week	1.5	WinEx	module.txt	week.hlsl
+worldclock	1.0	WinEx	module.txt	worldclock.hlsl
