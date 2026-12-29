@@ -11,7 +11,7 @@ dayring	1.2	WinEx	dayring.hlsl	module.txt
 digital	1.3	WinEx	digital.hlsl	module.txt
 disk	1.0	WinEx	disk.hlsl	module.txt
 drives	1.0	WinEx	drives.hlsl	module.txt
-gauge	1.1	WinEx	gauge.hlsl	module.txt
+gauge	1.2	WinEx	gauge.hlsl	module.txt
 gpu	1.0	WinEx	gpu.hlsl	module.txt
 hourdial	1.1	WinEx	hourdial.hlsl	module.txt
 meters	1.2	WinEx	meters.hlsl	module.txt
