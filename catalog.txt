@@ -7,7 +7,7 @@ cell	1.2	widget	WinEx	System	-	1.2:ddaa9a0d7ddcf7be	Battery ring	The battery's c
 clock	1.2	widget	WinEx	Time	-	1.2:b06948dc31ca772d	Clock	An analogue clock with the time in digits underneath.	-
 cores	1.0	widget	WinEx	System	-	1.0:bfeef2140b8859f1	Processor cores	A bar for each processor core, up to sixteen, with the load of them all and how long the machine has been on. Ctrl+click it for its options.	cpu,pointer
 date	1.4	widget	WinEx	Calendar	-	1.4:8939acbbf8889bac	Date	Today's date on a glass card. Ctrl+click it for the Windows date settings.	pointer
-dayring	1.2	widget	WinEx	Calendar	-	1.2:92a26ede5e2f7b24	Day ring	A ring that fills from midnight to midnight, with how much of today has passed as a percentage.	pointer
+dayring	1.3	widget	WinEx	Calendar	-	1.3:92a26ede5e2f7b24	Day ring	A ring that fills from midnight to midnight, with how much of today has passed as a percentage.	pointer
 digital	1.3	widget	WinEx	Time	-	1.3:4765abc8c258e218	Digital clock	The time in large digits with the seconds, a short date and a bar that fills each minute.	pointer
 disk	1.0	widget	WinEx	System	-	1.0:191e3e10e1864db2	Disk	How much the disks are reading and writing a second, and how busy they are: all of them together, or the disk of a drive you pick. Ctrl+click it for its options.	pointer,disk
 drives	1.0	widget	WinEx	System	-	1.0:0e912365681d2e50	Drive	The room left on a drive you pick, with a bar of how full it is. Ctrl+click it for its options.	pointer,drives
