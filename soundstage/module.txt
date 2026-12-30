@@ -1,0 +1,55 @@
+format=27
+name=Soundstage
+kind=widget
+author=WinEx
+version=1.0
+description=Now playing card combined with a live audio spectrum visualizer, switchable between a wide strip and a compact SquarePlayer tile. Asks before reading media or sound. Ctrl+click for options.
+category=Sound
+entry=soundstage.hlsl
+size=440x154
+size=220x286?style=tile
+anchor=bottom-left
+offset=40,860
+reads=media,audio,pointer
+picture=cover.jpg
+
+option=style,choice,Style,strip,strip|tile
+option=bars,choice,Bars,24,16|24|36
+option=tint,colour,Rim and bars,accent
+option=top,colour,Loud bar tips,highlight
+option=title,colour,Title,highlight
+option=long,choice,Long titles,scroll,scroll|dots
+option=glass,slider,Glass,0.78,0,1
+
+reading=title,media.title,,Paper Lanterns
+reading=artist,media.artist,,The Quiet Harbour
+reading=sub,media.subtitle,,
+reading=app,media.app,,Music player
+reading=at,media.position,,83
+reading=of,media.length,,217
+reading=toggle,media.cantoggle,,yes
+reading=next,media.cannext,,yes
+reading=prev,media.canprevious,,yes
+
+# Strip layout (440x154)
+text=112,13,9.5,left,semibold,option:tint?style=strip&sys:title,{sys:app}
+text=112,13,9.5,left,semibold,option:tint?style=strip&!sys:title,SOUNDSTAGE
+text=112,26,15,left:312:option:long,semibold,option:title?style=strip&sys:title,{sys:title}
+text=112,47,12,left:312:option:long,regular,dim?style=strip&sys:artist,{sys:artist}
+text=112,47,12,left:312:option:long,regular,dim?style=strip&sys:sub&!sys:artist,{sys:sub}
+text=112,35,14,left,regular,dim?style=strip&!sys:title,Nothing is playing
+text=424,86,10.5,right,regular,dim?style=strip&sys:of,{sys:at} / {sys:of}
+
+# Tile layout (220x286)
+text=110,213,13.5,center:192:option:long,semibold,option:title?style=tile&sys:title,{sys:title}
+text=110,231,11,center:192:option:long,regular,dim?style=tile&sys:artist,{sys:artist}
+text=110,231,11,center:192:option:long,regular,dim?style=tile&sys:sub&!sys:artist,{sys:sub}
+text=110,219,12,center,regular,dim?style=tile&!sys:title,Nothing is playing
+
+region=s_prev,114,82,24,24,media:previous?style=strip&sys:prev
+region=s_play,146,82,24,24,media:toggle?style=strip&sys:toggle
+region=s_next,178,82,24,24,media:next?style=strip&sys:next
+region=t_prev,66,256,24,24,media:previous?style=tile&sys:prev
+region=t_play,98,256,24,24,media:toggle?style=tile&sys:toggle
+region=t_next,130,256,24,24,media:next?style=tile&sys:next
+click=options

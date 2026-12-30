@@ -1,0 +1,28 @@
+format=27
+name=Editorial clock
+kind=widget
+author=WinEx
+version=1.0
+description=A minimalist borderless hero clock inspired by classic typographic desktop setups, with an optional subtle accent rule and halo. Ctrl+click it for its options.
+category=Time
+entry=editorial.hlsl
+reads=pointer
+size=520x196
+anchor=top
+offset=0,110
+
+option=hours,choice,Hour format,24,24|12
+option=seconds,toggle,Seconds,off
+option=style,choice,Style,classic,classic|halo
+option=rule,toggle,Accent rule,on
+option=shadow,slider,Readability scrim,0.18,0,0.8
+option=tint,colour,Accent colour,accent
+option=ink,colour,Text colour,highlight
+
+text=260,18,44,center,light,option:ink,{weekday}
+text=260,80,15,center,regular,dim,{day} {monthname} {year}
+text=260,122,38,center,light,option:ink?hours=24&!seconds,{hh}:{mm}
+text=260,122,38,center,light,option:ink?hours=24&seconds,{hh}:{mm}:{ss}
+text=260,122,38,center,light,option:ink?hours=12&!seconds,{h}:{mm} {ampm}
+text=260,122,38,center,light,option:ink?hours=12&seconds,{h}:{mm}:{ss} {ampm}
+click=options

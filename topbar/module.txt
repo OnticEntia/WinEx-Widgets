@@ -1,0 +1,68 @@
+format=27
+name=Top bar
+kind=widget
+author=WinEx
+version=1.0
+description=A sleek floating Droptop-inspired top status pill combining Personalize, Library, CPU/memory bars, clock, now playing controls, and volume. Asks before reading media. Ctrl+click for options.
+category=System
+entry=topbar.hlsl
+size=860x44
+size=560x44?compact
+anchor=top
+offset=0,12
+reads=cpu,memory,volume,media,pointer
+
+option=hours,choice,Hour format,24,24|12
+option=compact,toggle,Compact width,off
+option=media,toggle,Now playing,on
+option=tint,colour,Accent colour,accent
+option=ink,colour,Text colour,highlight
+option=glass,slider,Glass,0.80,0,1
+
+reading=title,media.title,,Paper Lanterns
+reading=toggle,media.cantoggle,,yes
+reading=next,media.cannext,,yes
+reading=level,volume.level,,40
+reading=muted,volume.muted,,no
+reading=device,volume.device,,Speakers
+
+# Left group (shared coordinates in both widths)
+region=home,10,8,28,28,personalize
+region=lib,42,8,28,28,library
+
+# Media controls (wide mode only)
+region=play,538,10,24,24,media:toggle?media&!compact&sys:toggle
+region=next,562,10,24,24,media:next?media&!compact&sys:next
+
+# Right volume controls (wide vs compact)
+region=mute,724,10,24,24,volume:mute?!compact&sys:device
+region=vol,754,6,54,32,volume:slide?!compact&sys:device
+region=mute_c,430,10,24,24,volume:mute?compact&sys:device
+region=vol_c,460,6,50,32,volume:slide?compact&sys:device
+
+# CPU & MEM (shared)
+text=86,10,9,left,semibold,option:tint,CPU
+text=144,9,10,right,semibold,option:ink,{cpu}%
+text=160,10,9,left,semibold,option:tint,MEM
+text=218,9,10,right,semibold,option:ink,{mem}%
+
+# Center clock + date (balanced between dividers 230 and 530)
+text=362,11.5,14.5,right,semibold,option:ink?!compact&hours=24,{hh}:{mm}
+text=362,11.5,14.5,right,semibold,option:ink?!compact&hours=12,{h}:{mm} {ampm}
+text=374,14.5,10.5,left,regular,dim?!compact,{wkd} {day} {mon}
+
+# Center clock + date (compact centered around 330)
+text=324,12,14,right,semibold,option:ink?compact&hours=24,{hh}:{mm}
+text=324,12,14,right,semibold,option:ink?compact&hours=12,{h}:{mm} {ampm}
+text=334,15,10.5,left,regular,dim?compact,{wkd} {day} {mon}
+
+# Now playing title (wide mode only)
+text=592,15,10.5,left:112:scroll,regular,option:ink?!compact&media&sys:title,{sys:title}
+text=554,15,10.5,left,regular,dim?!compact&media&!sys:title,Nothing playing
+
+# Volume percentage (wide vs compact)
+text=846,15,10.5,right,regular,option:ink?!compact&sys:device&!sys:muted,{sys:level}%
+text=846,15,10,right,regular,dim?!compact&sys:muted,Mute
+text=546,15,10,right,regular,option:ink?compact&sys:device&!sys:muted,{sys:level}%
+text=546,15,10,right,regular,dim?compact&sys:muted,Mute
+click=options
