@@ -1,13 +1,7 @@
-// Network: a glass card with two graphs, one for what comes in and one for
-// what goes out, over the last two minutes. The speeds are text= lines in
-// module.txt; this shader draws the card, an arrow for each line, and
-// behind each speed its graph, the present at the right.
-//
-// What it knows comes from the readings module.txt names: sys_down and
-// sys_up, each with .x the speed in MB/s and .w 1 once it is known; and from
-// its history lines, past_down and past_up. A graph is drawn where its
-// history is known: it grows in from the right after a start, and has a gap
-// where the machine slept.
+// Network: a glass card showing download and upload speeds in either
+// two-minute sparkline graphs (300x130) or UniFi WAN-matched horizontal
+// bars (320x168). Readings come from sys_down/sys_up (.x in MB/s, .w known)
+// and past_down/past_up histories.
 
 // An arrow in a box about 12 across, pointing down (way 1) or up (way -1).
 float arrow(float2 q, float2 at, float way)
@@ -37,7 +31,7 @@ float4 past(float4 color, float2 q, float4 box, float which, float2 range, float
 
 float4 widget(float2 uv, float2 px)
 {
-    float2 size = float2(300.0, 130.0);
+    float2 size = wx_units.xy;
     float2 q = uv * size;
     float soft = 1.5 * size.x / resolution.x;
     float4 color = float4(0.0, 0.0, 0.0, 0.0);
@@ -56,9 +50,51 @@ float4 widget(float2 uv, float2 px)
     float2 down = tens > 0.5 ? fixed_ : float2(0.0, max(0.1, wx_past_high(past_down) * 1.05));
     float2 up = tens > 0.5 ? fixed_ : float2(0.0, max(0.1, wx_past_high(past_up) * 1.05));
 
-    color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 46.0), 1.0), soft) * (0.45 + 0.55 * sys_down.w));
-    color = past(color, q, float4(134.0, 36.0, 108.0, 32.0), past_down, down, tens, opt_tint, soft);
-    color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 90.0), -1.0), soft) * (0.45 + 0.55 * sys_up.w));
-    color = past(color, q, float4(134.0, 80.0, 108.0, 32.0), past_up, up, tens, opt_tint, soft);
+    if (opt_style < 0.5)
+    {
+        color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 46.0), 1.0), soft) * (0.45 + 0.55 * sys_down.w));
+        color = past(color, q, float4(134.0, 36.0, 108.0, 32.0), past_down, down, tens, opt_tint, soft);
+        color = wx_over(color, opt_tint, wx_fill(arrow(q, float2(28.0, 90.0), -1.0), soft) * (0.45 + 0.55 * sys_up.w));
+        color = past(color, q, float4(134.0, 80.0, 108.0, 32.0), past_up, up, tens, opt_tint, soft);
+    }
+    else
+    {
+        // Live dot matched to UniFi WAN's bars layout.
+        float live = sys_down.w;
+        float beat = live > 0.5 ? 1.0 : 0.35 + 0.35 * sin(time * 2.0);
+        float dot = wx_circle(q, float2(302.0, 20.5), 3.5);
+        color = wx_over(color, opt_tint * (live > 0.5 ? 1.0 : 0.65), wx_fill(dot, soft) * beat);
+
+        // Header and footer dividers.
+        float top_rule = wx_segment(q, float2(18.0, 45.0), float2(302.0, 45.0));
+        float bot_rule = wx_segment(q, float2(18.0, 127.0), float2(302.0, 127.0));
+        color = wx_over(color, opt_tint, wx_fill(top_rule - 0.5, soft) * 0.30);
+        color = wx_over(color, opt_tint, wx_fill(bot_rule - 0.5, soft) * 0.30);
+
+        float bar_x = 18.0;
+        float bar_w = 284.0;
+        float bar_h = 6.5;
+        float bar_r = 3.25;
+
+        float down_share = sys_down.w * saturate(wx_graph_share(sys_down.x, down.x, down.y, tens));
+        float down_track = wx_box(q, float2(bar_x + bar_w * 0.5, 74.5), float2(bar_w * 0.5, bar_h * 0.5), bar_r);
+        color = wx_over(color, opt_tint * 0.22, wx_fill(down_track, soft));
+        float down_w = max(bar_w * down_share, bar_h);
+        float down_fill = wx_box(q, float2(bar_x + down_w * 0.5, 74.5), float2(down_w * 0.5, bar_h * 0.5), bar_r);
+        float down_on = step(0.004, down_share);
+        color = wx_over(color, opt_tint, wx_fill(down_fill, soft) * down_on);
+        color = wx_over(color, opt_tint, wx_glow(down_fill, 5.0) * 0.16 * down_on);
+
+        float up_share = sys_up.w * saturate(wx_graph_share(sys_up.x, up.x, up.y, tens));
+        float up_track = wx_box(q, float2(bar_x + bar_w * 0.5, 111.5), float2(bar_w * 0.5, bar_h * 0.5), bar_r);
+        color = wx_over(color, opt_tint * 0.22, wx_fill(up_track, soft));
+        float up_w = max(bar_w * up_share, bar_h);
+        float up_fill = wx_box(q, float2(bar_x + up_w * 0.5, 111.5), float2(up_w * 0.5, bar_h * 0.5), bar_r);
+        float3 up_col = lerp(opt_tint, highlight, 0.50);
+        float up_on = step(0.004, up_share);
+        color = wx_over(color, up_col, wx_fill(up_fill, soft) * up_on);
+        color = wx_over(color, up_col, wx_glow(up_fill, 5.0) * 0.14 * up_on);
+    }
+
     return color;
 }

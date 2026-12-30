@@ -1,13 +1,14 @@
-format=26
+format=30
 name=UniFi WAN
 kind=widget
 author=WinEx
-version=1.1
-description=Live WAN throughput, latency, ISP, status and speedtest results from your UniFi console. Signs in with a local account and only reads. Ctrl+click it for its options.
+version=1.2
+description=Live WAN throughput as bars or rolling graphs, latency, ISP, status and speedtest results from your UniFi console. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Network
 entry=wan.hlsl
 reads=pointer
 size=320x168
+size=300x130?style=graphs
 anchor=top-right
 offset=40,1500
 
@@ -15,14 +16,17 @@ option=console,device,Console address,
 option=user,text,Local account,
 option=pass,secret,Password,
 option=show_ip,toggle,Show public IP,off
+option=style,choice,Style,bars,bars|graphs
+option=scale,choice,Graph scale,highest,highest|fixed
 option=tint,colour,Rim and bars,accent
+option=number,colour,Number colour,highlight
 option=alert,colour,Alerts and high latency,#FFB020
 option=glass,slider,Glass,0.78,0,1
 suite=unifi-network,UniFi Network
 shared=console,user,pass
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
-fetch=health,10s,https://{device:console}/proxy/network/api/s/default/stat/health
+fetch=health,5s,https://{device:console}/proxy/network/api/s/default/stat/health
 value=rx,health,data.subsystem=wan.rx_bytes-r|data.subsystem=www.rx_bytes-r,number:1*0.000008,142.6
 value=tx,health,data.subsystem=wan.tx_bytes-r|data.subsystem=www.tx_bytes-r,number:1*0.000008,38.4
 value=lat,health,data.subsystem=www.latency|data.subsystem=wan.latency_avg,number:0,11
@@ -33,15 +37,26 @@ value=isp,health,data.subsystem=wan.isp_name,text,Fiber ISP
 value=ip,health,data.subsystem=wan.wan_ip,text,203.0.113.50
 words=wan_down,link,ok:|*:down
 
-text=18,14,11,left:200:scroll,semibold,option:tint,WAN · {net:isp}
-text=264,14,10,center,semibold,white,{net:lat} ms
-text=18,30,9,left:220,regular,option:tint,{net:status}
-text=18,52,12,left,semibold,white,↓ {net:rx} Mbps
-text=302,54,9.5,right,regular,dim,DOWN
-text=18,89,12,left,semibold,white,↑ {net:tx} Mbps
-text=302,91,9.5,right,regular,dim,UP
-text=18,136,10,left,regular,dim?net:st_down>=1,Speedtest {net:st_down} / {net:st_up} Mbps
-text=302,136,10,right,regular,dim?show_ip,{net:ip}
+history=net:rx,180
+history=net:tx,180
+
+text=18,14,11,left:200:scroll,semibold,option:tint?style=bars,WAN · {net:isp}
+text=264,14,10,center,semibold,white?style=bars,{net:lat} ms
+text=18,30,9,left:220,regular,option:tint?style=bars,{net:status}
+text=18,52,12,left,semibold,option:number?style=bars,↓ {net:rx} Mbps
+text=302,54,9.5,right,regular,dim?style=bars,DOWN
+text=18,89,12,left,semibold,option:number?style=bars,↑ {net:tx} Mbps
+text=302,91,9.5,right,regular,dim?style=bars,UP
+text=18,136,10,left,regular,dim?style=bars&net:st_down>=1,Speedtest {net:st_down} / {net:st_up} Mbps
+text=302,136,10,right,regular,dim?style=bars&show_ip,{net:ip}
+
+text=20,14,11,left,semibold,option:tint?style=graphs,WAN
+text=268,14,10,right:200:scroll,regular,dim?style=graphs,{net:isp} · {net:lat} ms
+text=44,35,16,left,light,option:number?style=graphs,{net:rx} Mbps
+text=280,41,10,right,regular,dim?style=graphs,down
+text=44,79,16,left,light,option:number?style=graphs,{net:tx} Mbps
+text=280,85,10,right,regular,dim?style=graphs,up
+text=150,113,9.5,center,regular,option:tint?style=graphs,{net:status}
 
 alert=down,urgent,red,30s,net:link&net:wan_down
 alert=latency,amber,60s,net:lat>=100

@@ -39,8 +39,8 @@ levels	1.0	WinEx	levels.hlsl	module.txt
 #files	levels	5966c6f2958cac06	5f710fa4f7100eec
 meters	1.3	WinEx	meters.hlsl	module.txt
 #files	meters	e4759dcb487eb8a4	b50ed3acd47a2076
-network	1.2	WinEx	module.txt	network.hlsl
-#files	network	337b20d84b59481f	0d7c2edc31324b06
+network	1.3	WinEx	module.txt	network.hlsl
+#files	network	b1eb8cd70f7ca461	4152783c8d755ccb
 nowplaying	1.1	WinEx	cover.jpg	module.txt	nowplaying.hlsl
 #files	nowplaying	1f15447af2148244	c2a8e2116d95b43a	033b42e63e23bfbf
 power	1.4	WinEx	module.txt	power.hlsl
@@ -87,8 +87,8 @@ unifi-protect	1.4	WinEx	module.txt	protect.hlsl
 #files	unifi-protect	e7765b47779c009e	9e0e5c9584039ebf
 unifi-sensor	1.8	WinEx	module.txt	sensor.hlsl
 #files	unifi-sensor	0a2174535d5b7203	80999e7df746188d
-unifi-wan	1.1	WinEx	module.txt	wan.hlsl
-#files	unifi-wan	1d5fadfb8c44c0d4	2b82272e5f18fdf3
+unifi-wan	1.2	WinEx	module.txt	wan.hlsl
+#files	unifi-wan	e0d836ba7af30b8c	9f76cf01326a3741
 volume	1.0	WinEx	module.txt	volume.hlsl
 #files	volume	d7046d30a112f8c8	a060bdec4c5558bc
 vu	1.0	WinEx	module.txt	vu.hlsl

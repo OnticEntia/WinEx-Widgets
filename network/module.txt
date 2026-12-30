@@ -2,11 +2,12 @@ format=27
 name=Network
 kind=widget
 author=WinEx
-version=1.2
-description=How fast the network is receiving and sending, now and over the last two minutes, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.
+version=1.3
+description=How fast the network is receiving and sending, as two-minute graphs or bars, on the adapter the internet goes by or one you pick. Ctrl+click it for its options.
 category=System
 entry=network.hlsl
 size=300x130
+size=320x168?style=bars
 anchor=bottom-right
 offset=40,390
 # What this module reads of the machine: how fast the adapters send and
@@ -20,6 +21,7 @@ reads=network,pointer
 # the adapter is the one the internet goes by.
 option=adapter,text,Adapter,
 list=adapter,sys:adapters
+option=style,choice,Style,graphs,graphs|bars
 option=tint,colour,Rim and lines,accent
 option=number,colour,Number colour,highlight
 # What the top of the graphs stands for: the highest speed in the time
@@ -38,11 +40,20 @@ reading=up,network.up,{opt:adapter},0.31
 history=down,120
 history=up,120
 
-text=20,14,11,left,semibold,option:tint,NETWORK
-text=280,14,10,right,regular,dim?sys:name,{sys:name}
-text=280,14,10,right,regular,dim?!sys:name,No adapter
-text=44,32,20,left,light,option:number,{sys:down}
-text=280,41,10,right,regular,dim,down
-text=44,76,20,left,light,option:number,{sys:up}
-text=280,85,10,right,regular,dim,up
+text=20,14,11,left,semibold,option:tint?style=graphs,NETWORK
+text=280,14,10,right,regular,dim?style=graphs&sys:name,{sys:name}
+text=280,14,10,right,regular,dim?style=graphs&!sys:name,No adapter
+text=44,32,20,left,light,option:number?style=graphs,{sys:down}
+text=280,41,10,right,regular,dim?style=graphs,down
+text=44,76,20,left,light,option:number?style=graphs,{sys:up}
+text=280,85,10,right,regular,dim?style=graphs,up
+
+text=18,14,11,left:250:scroll,semibold,option:tint?style=bars&sys:name,NETWORK · {sys:name}
+text=18,14,11,left:250:scroll,semibold,option:tint?style=bars&!sys:name,NETWORK
+text=18,52,12,left,semibold,option:number?style=bars,↓ {sys:down}
+text=302,54,9.5,right,regular,dim?style=bars,DOWN
+text=18,89,12,left,semibold,option:number?style=bars,↑ {sys:up}
+text=302,91,9.5,right,regular,dim?style=bars,UP
+text=18,136,10,left,regular,dim?style=bars&scale=highest,Peak scale (2 min)
+text=18,136,10,left,regular,dim?style=bars&scale=fixed,Log scale (10 KB/s – 1 GB/s)
 click=options
