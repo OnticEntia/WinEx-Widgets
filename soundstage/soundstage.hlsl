@@ -55,12 +55,21 @@ float4 draw_spectrum(float4 color, float2 q, float2 room_at, float2 room, float 
     float place = floor((q.x - room_at.x) / pitch);
     if (place < 0.0 || place >= count) return color;
 
-    float loud = saturate(wx_spectrum((place + 0.5) / count));
+    float peak_b = 0.0;
+    [unroll]
+    for (int s = 0; s < 16; s++)
+    {
+        peak_b = max(peak_b, wx_spectrum(((float)s + 0.5) / 16.0));
+    }
+    float raw = saturate(wx_spectrum((place + 0.5) / count));
+    float active = smoothstep(0.012, 0.055, peak_b);
+    float loud = pow(saturate(raw / max(peak_b, 0.08)) * active, 0.85);
     float half_w = pitch * (count > 30.0 ? 0.30 : 0.33);
     float mid_x = room_at.x + (place + 0.5) * pitch;
-    float tall = max(half_w * 2.0, room.y * loud);
+    float min_h = min(half_w * 1.15, 3.2);
+    float tall = lerp(min_h, room.y, loud);
     float2 mid = float2(mid_x, room_at.y + room.y - tall * 0.5);
-    float bar = wx_box(q, mid, float2(half_w, tall * 0.5), min(half_w, 2.2));
+    float bar = wx_box(q, mid, float2(half_w, tall * 0.5), min(half_w, min(tall * 0.5, 2.2)));
     float up = saturate((room_at.y + room.y - q.y) / max(room.y, 1.0));
     float3 paint = lerp(opt_tint, opt_top, smoothstep(0.35, 1.0, up));
     float awake = lerp(0.45, 1.0, sound_on);

@@ -38,6 +38,18 @@ float4 widget(float2 uv, float2 px)
     // Muted, the bar still says how loud it will be, but faintly.
     float strong = there * lerp(1.0, 0.35, muted);
 
+    // Clickable device header: subtle pill on hover + tiny output-swap arrows.
+    if (there > 0.5)
+    {
+        float s_h = min(hit_switch, 1.0);
+        float s_pill = wx_box(q, float2(118.0, 22.0), float2(102.0, 12.0), 8.0);
+        color = wx_over(color, opt_tint, wx_fill(s_pill, soft) * (0.12 * s_h));
+        float2 ac = float2(208.0, 22.0);
+        float top_arr = min(wx_segment(q, ac + float2(-4.5, -2.5), ac + float2(4.5, -2.5)), min(wx_segment(q, ac + float2(4.5, -2.5), ac + float2(2.0, -4.6)), wx_segment(q, ac + float2(4.5, -2.5), ac + float2(2.0, -0.4)))) - 0.65;
+        float bot_arr = min(wx_segment(q, ac + float2(4.5, 2.5), ac + float2(-4.5, 2.5)), min(wx_segment(q, ac + float2(-4.5, 2.5), ac + float2(-2.0, 0.4)), wx_segment(q, ac + float2(-4.5, 2.5), ac + float2(-2.0, 4.6)))) - 0.65;
+        color = wx_over(color, opt_tint, wx_fill(min(top_arr, bot_arr), soft) * (0.45 + 0.5 * s_h));
+    }
+
     // The button: a disc that lights under the mouse, more while pressed.
     float2 button = float2(32.0, 60.0);
     float disc = wx_circle(q, button, 14.0);

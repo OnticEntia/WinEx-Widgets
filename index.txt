@@ -3,6 +3,8 @@ airquality	1.1	WinEx	airquality.hlsl	module.txt
 #files	airquality	fa501514f1a1630e	aca59ab239654dbd
 alerts	1.2	WinEx	alerts.hlsl	module.txt
 #files	alerts	1df7875eb684e058	e0dda8c79a6b74de
+bin	1.0	WinEx	bin.hlsl	module.txt
+#files	bin	a7daeb4740b1b7e3	bed76d3ac3d33f23
 binary	1.4	WinEx	binary.hlsl	module.txt
 #files	binary	46abb41813ecf960	17b21a12325eadc3
 button	1.1	WinEx	button.hlsl	module.txt
@@ -47,10 +49,16 @@ meters	1.3	WinEx	meters.hlsl	module.txt
 #files	meters	e4759dcb487eb8a4	b50ed3acd47a2076
 network	1.3	WinEx	module.txt	network.hlsl
 #files	network	b1eb8cd70f7ca461	4152783c8d755ccb
+notes	1.0	WinEx	module.txt	notes.hlsl
+#files	notes	be1695e526c78afd	58868374db607af0
 nowplaying	1.1	WinEx	cover.jpg	module.txt	nowplaying.hlsl
 #files	nowplaying	1f15447af2148244	c2a8e2116d95b43a	033b42e63e23bfbf
+pomodoro	1.0	WinEx	module.txt	pomodoro.hlsl
+#files	pomodoro	622eff16bebebaeb	10bd867da2085a52
 power	1.4	WinEx	module.txt	power.hlsl
 #files	power	ad68f737e7c4c08b	936b5e61ef09cf2a
+powerbar	1.0	WinEx	module.txt	powerbar.hlsl
+#files	powerbar	a6b312edf04edd0d	e14b7983a3d8b50c
 progress	1.2	WinEx	module.txt	progress.hlsl
 #files	progress	6faff2f618403a42	7ccd009e51000a41
 radar	1.1	WinEx	module.txt	radar.hlsl
@@ -59,20 +67,20 @@ ring	1.0	WinEx	module.txt	ring.hlsl
 #files	ring	a0d588bd4fcc9a8c	c611771368c6a70c
 sidedock	1.1	WinEx	module.txt	sidedock.hlsl
 #files	sidedock	4c374486b5612f6a	d62580e187862727
-soundstage	1.0	WinEx	cover.jpg	module.txt	soundstage.hlsl
-#files	soundstage	1f15447af2148244	22913318ebcd0749	c1c5723e82a10893
+soundstage	1.1	WinEx	cover.jpg	module.txt	soundstage.hlsl
+#files	soundstage	1f15447af2148244	e633c2eac4f3c089	22ec3093670f0180
 spectrum	1.0	WinEx	module.txt	spectrum.hlsl
 #files	spectrum	45dd61351ff30931	299f068c0df92096
 square	1.2	WinEx	module.txt	square.hlsl
 #files	square	548c74c8cb9b9f5e	5b66dc53ff424353
 sysbar	1.3	WinEx	module.txt	sysbar.hlsl
 #files	sysbar	cb02f082e9f332e4	430f5875c54c2d6a
-systemcard	1.0	WinEx	module.txt	systemcard.hlsl
-#files	systemcard	e1346d1a14c2fcca	b9da628a8a449d26
+systemcard	1.1	WinEx	module.txt	systemcard.hlsl
+#files	systemcard	a6880fe50af9932d	b9da628a8a449d26
 ticker	1.1	WinEx	module.txt	ticker.hlsl
 #files	ticker	9202c20e285fb650	af23c9bb95f7987f
-topbar	1.0	WinEx	module.txt	topbar.hlsl
-#files	topbar	6cd89f057789a8af	c94229166b894196
+topbar	1.1	WinEx	module.txt	topbar.hlsl
+#files	topbar	85ddff544fd1a0a7	89ecb4c7e401ba4b
 unifi-camera	1.7	WinEx	camera.hlsl	module.txt	sample.jpg
 #files	unifi-camera	76725139b282f74d	40eb7ff1d67619d9	e85805941319aaa9
 unifi-clients	1.0	WinEx	clients.hlsl	module.txt
@@ -99,8 +107,8 @@ unifi-sensor	1.8	WinEx	module.txt	sensor.hlsl
 #files	unifi-sensor	0a2174535d5b7203	80999e7df746188d
 unifi-wan	1.2	WinEx	module.txt	wan.hlsl
 #files	unifi-wan	e0d836ba7af30b8c	9f76cf01326a3741
-volume	1.0	WinEx	module.txt	volume.hlsl
-#files	volume	d7046d30a112f8c8	a060bdec4c5558bc
+volume	1.1	WinEx	module.txt	volume.hlsl
+#files	volume	0fd377efb14ee23e	5b70e881b4e896bd
 vu	1.0	WinEx	module.txt	vu.hlsl
 #files	vu	4b7c771e6a84eae1	a326399296c9d5e3
 weather	2.4	WinEx	module.txt	weather.hlsl

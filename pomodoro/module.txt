@@ -1,0 +1,35 @@
+format=31
+name=Focus timer
+kind=widget
+author=WinEx
+version=1.0
+description=Interactive Pomodoro focus timer, break countdown and stopwatch with a glowing progress ring and completion chime. Click the mode pill to switch modes. Ctrl+click for options.
+category=Productivity
+entry=pomodoro.hlsl
+size=220x252
+anchor=top-right
+offset=40,40
+reads=pointer
+
+option=focus,slider,Focus minutes,25,5,90
+option=break,slider,Break minutes,5,1,30
+option=tint,colour,Ring colour,accent
+option=ink,colour,Number colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+reading=left,timer.left,,25:00
+reading=mode,timer.mode,,Focus
+reading=state,timer.state,,ready
+
+region=mode,55,14,110,24,timer:mode
+region=ring,36,46,148,148,timer:toggle
+region=play,20,206,112,32,timer:toggle
+region=reset,140,206,60,32,timer:reset
+
+text=110,19,10.5,center,semibold,option:tint,{sys:mode}
+text=110,98,32,center,light,option:ink,{sys:left}
+text=110,136,10.5,center,regular,dim,{sys:state}
+text=76,214,11,center,semibold,white?sys:state!=running,Start
+text=76,214,11,center,semibold,white?sys:state=running,Pause
+text=170,214,11,center,regular,dim,Reset
+click=options

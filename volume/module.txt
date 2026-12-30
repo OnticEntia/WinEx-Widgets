@@ -1,9 +1,9 @@
-format=27
+format=31
 name=Volume
 kind=widget
 author=WinEx
-version=1.0
-description=How loud Windows plays, with a bar to drag, a mute button and the name of what it plays through. The wheel works on the bar. Ctrl+click it for its options.
+version=1.1
+description=How loud Windows plays, with a bar to drag, a mute button and a clickable device header to switch audio outputs. The wheel works on the bar. Ctrl+click it for its options.
 category=Sound
 entry=volume.hlsl
 size=300x92
@@ -27,10 +27,11 @@ reading=device,volume.device,,Speakers
 
 # The bar is as wide as the track the shader draws, so that a press lands
 # where it is shown. Neither is there with nothing to play through.
+region=switch,16,10,204,24,volume:next?sys:device
 region=bar,62,44,214,32,volume:slide?sys:device
 region=mute,18,46,28,28,volume:mute?sys:device
 
-text=20,15,11,left:185:scroll,semibold,option:tint?sys:device,{sys:device}
+text=20,15,11,left:176:scroll,semibold,option:tint?sys:device,{sys:device}
 text=20,15,11,left,semibold,dim?!sys:device,Nothing to play through
 text=280,10,18,right,light,option:number?sys:device&!sys:muted,{sys:level}%
 text=280,14,12,right,regular,dim?sys:muted,Muted

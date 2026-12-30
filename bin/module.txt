@@ -1,0 +1,30 @@
+format=31
+name=Recycle bin
+kind=widget
+author=WinEx
+version=1.0
+description=Shows how many items and how much space sit in your Recycle Bin. Click to open it or use Empty to clear it. Ctrl+click for options.
+category=System
+entry=bin.hlsl
+size=228x88
+anchor=bottom-right
+offset=40,40
+reads=bin,pointer
+
+option=dim_empty,toggle,Dim when empty,on
+option=tint,colour,Accent colour,accent
+option=ink,colour,Text colour,highlight
+option=glass,slider,Glass,0.74,0,1
+
+reading=items,bin.items,,14
+reading=size,bin.size,,1.8
+
+region=open,10,10,144,68,bin:open
+region=empty,160,24,56,40,bin:empty
+
+text=64,17,9.5,left,semibold,option:tint,RECYCLE BIN
+text=64,33,18,left,light,option:ink?sys:items,{sys:items} items
+text=64,36,14,left,regular,dim?!sys:items,Empty
+text=64,57,11,left,regular,dim,{sys:size}
+text=188,37,10.5,center,semibold,white,Empty
+click=options

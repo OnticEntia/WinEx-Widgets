@@ -1,0 +1,28 @@
+format=31
+name=Power controls
+kind=widget
+author=WinEx
+version=1.0
+description=Quick Lock, Sleep, Restart and Shut down controls. Lock closes the Obsidian Glass Vault doors; Restart and Shut down ask for a second click to confirm. Ctrl+click for options.
+category=System
+entry=powerbar.hlsl
+size=268x76
+anchor=bottom-right
+offset=40,140
+reads=pointer
+
+option=labels,toggle,Show labels,on
+option=tint,colour,Accent colour,accent
+option=ink,colour,Icon colour,highlight
+option=glass,slider,Glass,0.76,0,1
+
+region=lock,10,10,58,56,power:lock
+region=sleep,74,10,58,56,power:sleep
+region=restart,138,10,58,56,power:restart
+region=shutdown,200,10,58,56,power:shutdown
+
+text=39,50,9.5,center,regular,dim?labels,Lock
+text=103,50,9.5,center,regular,dim?labels,Sleep
+text=167,50,9.5,center,regular,dim?labels,Restart
+text=229,50,9.5,center,regular,dim?labels,Shut down
+click=options

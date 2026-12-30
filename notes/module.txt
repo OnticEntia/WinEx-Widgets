@@ -1,0 +1,25 @@
+format=31
+name=Sticky note
+kind=widget
+author=WinEx
+version=1.0
+description=A frosted-glass desktop sticky note with multiline word-wrapped text. Click Edit (or Ctrl+click) to update your note. Enter adds a new line; Ctrl+Enter saves.
+category=Productivity
+entry=notes.hlsl
+size=296x214
+anchor=top-right
+offset=40,310
+reads=pointer
+
+option=title,text,Title,Quick notes
+option=body,notes,Notes,Click Edit to write reminders or ideas — Enter adds a new line and Ctrl+Enter saves.
+option=tint,colour,Accent colour,accent
+option=ink,colour,Text colour,highlight
+option=glass,slider,Glass,0.78,0,1
+
+region=edit,232,12,50,24,options
+
+text=22,16,12,left:202,semibold,option:tint,{opt:title}
+text=257,17,10,center,semibold,white,Edit
+text=22,52,13,left:252:wrap,regular,option:ink,{opt:body}
+click=options

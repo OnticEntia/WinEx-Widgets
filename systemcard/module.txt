@@ -1,8 +1,8 @@
-format=27
+format=31
 name=System card
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=Processor, memory, network and graphics card on one card, a page each, with the last two minutes of it as a graph. Click a tab, or turn the wheel over the graph. Ctrl+click it for its options.
 category=System
 entry=systemcard.hlsl
@@ -23,6 +23,7 @@ option=glass,slider,Glass,0.74,0,1
 # The last part of a reading is the sample shown in previews.
 reading=cpu,cpu.load,,37
 reading=cores,cpu.cores,,16
+reading=ctemp,cpu.temp,,52
 reading=share,memory.load,,62
 reading=used,memory.used,,19.8
 reading=all,memory.total,,32
@@ -56,6 +57,7 @@ text=252,15,11,center,semibold,white?page=graphics,GPU
 text=252,15,11,center,semibold,dim?page!=graphics,GPU
 
 text=20,46,26,left,light,option:number?page=processor,{sys:cpu}%
+text=280,46,11,right,regular,dim?page=processor&sys:ctemp,{sys:ctemp} warm
 text=280,60,11,right,regular,dim?page=processor,{sys:cores} threads
 text=20,46,26,left,light,option:number?page=memory,{sys:used}
 text=280,60,11,right,regular,dim?page=memory,of {sys:all}

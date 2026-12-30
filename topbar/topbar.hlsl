@@ -125,5 +125,11 @@ float4 widget(float2 uv, float2 px)
         color = wx_over(color, lerp(float3(1.0, 1.0, 1.0), float3(0.65, 0.65, 0.68), muted), wx_fill(knob, soft));
     }
 
+    // Subtle accent hover pill behind the clickable volume readout (switches output device).
+    float o_hit = compact ? min(hit_out_c, 1.0) : min(hit_out, 1.0);
+    float2 o_c = float2(compact ? 533.0 : 832.0, 22.0);
+    float o_pill = wx_box(q, o_c, float2(compact ? 19.0 : 20.0, 11.0), 8.0);
+    color = wx_over(color, opt_tint, wx_fill(o_pill, soft) * there * (0.18 * o_hit));
+
     return color;
 }

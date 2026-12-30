@@ -1,9 +1,9 @@
-format=27
+format=31
 name=Top bar
 kind=widget
 author=WinEx
-version=1.0
-description=A sleek floating Droptop-inspired top status pill combining Personalize, Library, CPU/memory bars, clock, now playing controls, and volume. Asks before reading media. Ctrl+click for options.
+version=1.1
+description=A sleek floating Droptop-inspired top status pill combining Personalize, Library, CPU/memory bars, clock, now playing controls, volume, and quick audio-output switching on the volume readout. Asks before reading media. Ctrl+click for options.
 category=System
 entry=topbar.hlsl
 size=860x44
@@ -37,8 +37,10 @@ region=next,562,10,24,24,media:next?media&!compact&sys:next
 # Right volume controls (wide vs compact)
 region=mute,724,10,24,24,volume:mute?!compact&sys:device
 region=vol,754,6,54,32,volume:slide?!compact&sys:device
+region=out,812,10,40,24,volume:next?!compact&sys:device
 region=mute_c,430,10,24,24,volume:mute?compact&sys:device
 region=vol_c,460,6,50,32,volume:slide?compact&sys:device
+region=out_c,514,10,38,24,volume:next?compact&sys:device
 
 # CPU & MEM (shared)
 text=86,10,9,left,semibold,option:tint,CPU
