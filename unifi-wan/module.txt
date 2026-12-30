@@ -2,7 +2,7 @@ format=26
 name=UniFi WAN
 kind=widget
 author=WinEx
-version=1.0
+version=1.1
 description=Live WAN throughput, latency, ISP, status and speedtest results from your UniFi console. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Network
 entry=wan.hlsl
@@ -40,7 +40,7 @@ text=18,52,12,left,semibold,white,↓ {net:rx} Mbps
 text=302,54,9.5,right,regular,dim,DOWN
 text=18,89,12,left,semibold,white,↑ {net:tx} Mbps
 text=302,91,9.5,right,regular,dim,UP
-text=18,136,10,left,regular,dim,Speedtest {net:st_down} / {net:st_up} Mbps
+text=18,136,10,left,regular,dim?net:st_down>=1,Speedtest {net:st_down} / {net:st_up} Mbps
 text=302,136,10,right,regular,dim?show_ip,{net:ip}
 
 alert=down,urgent,red,30s,net:link&net:wan_down
