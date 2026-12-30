@@ -24,13 +24,20 @@ float4 widget(float2 uv, float2 px)
     float bit = clamp(floor((base - q.y) / 26.0 + 0.5), 0.0, 3.0);
     float2 centre = float2(pair_x - 14.0 + 28.0 * ones, base - bit * 26.0);
 
-    float value = floor(pair < 0.5 ? clock.x : (pair < 1.5 ? clock.y : clock.z));
+    float hour_val = floor(clock.x);
+    if (opt_hours > 0.5)
+    {
+        hour_val = fmod(hour_val, 12.0);
+        if (hour_val < 0.5) hour_val = 12.0;
+    }
+    float value = pair < 0.5 ? hour_val : floor(pair < 1.5 ? clock.y : clock.z);
     // floor() and not fmod(), which can land a hair under a whole number.
     float tens = floor(value / 10.0 + 0.001);
     float digit = ones > 0.5 ? value - tens * 10.0 : tens;
-    // The tens of the hours never pass 2 and those of minutes and seconds
-    // never pass 5, so their columns are shorter.
-    float rows = ones > 0.5 ? 4.0 : (pair < 0.5 ? 2.0 : 3.0);
+    // The tens of the hours never pass 2 (or 1 in 12-hour mode) and those of
+    // minutes and seconds never pass 5, so their columns are shorter.
+    float hour_tens_rows = opt_hours > 0.5 ? 1.0 : 2.0;
+    float rows = ones > 0.5 ? 4.0 : (pair < 0.5 ? hour_tens_rows : 3.0);
     float exists = bit < rows - 0.5 ? 1.0 : 0.0;
     float shifted = floor(digit / exp2(bit) + 0.001);
     float on = (shifted - 2.0 * floor(shifted * 0.5 + 0.001)) * exists;

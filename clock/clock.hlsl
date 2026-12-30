@@ -34,19 +34,30 @@ float4 widget(float2 uv, float2 px)
     color = wx_over(color, opt_rim, wx_fill(seconds - 0.004, soft) * opt_seconds);
     color = wx_over(color, opt_rim, wx_fill(wx_circle(p, centre, 0.02), soft));
 
-    // The time in digits below the face: HH:MM.
+    // The time in digits below the face: HH:MM (or H:MM in 12-hour mode).
+    float hour_val = floor(clock.x);
+    float hour_digits = 2.0;
+    if (opt_hours > 0.5)
+    {
+        hour_val = fmod(hour_val, 12.0);
+        if (hour_val < 0.5) hour_val = 12.0;
+        hour_digits = hour_val >= 9.5 ? 2.0 : 1.0;
+    }
     float height = 0.10;
-    float width = wx_number_width(height, 2);
+    float h_width = wx_number_width(height, hour_digits);
+    float m_width = wx_number_width(height, 2.0);
     float gap = height * 0.35;
-    float2 corner = float2(0.5 - width - gap * 0.5, 1.02);
+    float total_w = h_width + gap + m_width;
+    float2 corner = float2(0.5 - total_w * 0.5, 1.02);
     float digits = min(
-        wx_number(p, corner, height, floor(clock.x), 2),
-        wx_number(p, corner + float2(width + gap, 0.0), height, floor(clock.y), 2));
+        wx_number(p, corner, height, hour_val, hour_digits),
+        wx_number(p, corner + float2(h_width + gap, 0.0), height, floor(clock.y), 2.0));
     // The colon blinks once a second.
     float blink = step(0.5, frac(clock.z));
+    float colon_x = corner.x + h_width + gap * 0.5;
     float colon = min(
-        wx_circle(p, float2(0.5, corner.y + height * 0.3), 0.007),
-        wx_circle(p, float2(0.5, corner.y + height * 0.7), 0.007));
+        wx_circle(p, float2(colon_x, corner.y + height * 0.3), 0.007),
+        wx_circle(p, float2(colon_x, corner.y + height * 0.7), 0.007));
     color = wx_over(color, highlight, wx_fill(digits - 0.006, soft) * opt_digits);
     color = wx_over(color, highlight, wx_fill(colon, soft) * (0.35 + 0.65 * blink) * opt_digits);
 

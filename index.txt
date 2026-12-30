@@ -3,16 +3,16 @@ airquality	1.1	WinEx	airquality.hlsl	module.txt
 #files	airquality	fa501514f1a1630e	aca59ab239654dbd
 alerts	1.2	WinEx	alerts.hlsl	module.txt
 #files	alerts	1df7875eb684e058	e0dda8c79a6b74de
-binary	1.3	WinEx	binary.hlsl	module.txt
-#files	binary	7eac5c1506b223f9	725cc20fd6a2f961
+binary	1.4	WinEx	binary.hlsl	module.txt
+#files	binary	46abb41813ecf960	17b21a12325eadc3
 button	1.1	WinEx	button.hlsl	module.txt
 #files	button	145e88812c4e09fd	336b11e398f3f0cc
 calendar	1.2	WinEx	calendar.hlsl	module.txt
 #files	calendar	454d37b0d4cf8094	1052951fd1c3e9db
 cell	1.2	WinEx	cell.hlsl	module.txt
 #files	cell	206053612b36c680	8cf3572030f34455
-clock	1.2	WinEx	clock.hlsl	module.txt
-#files	clock	3488930016fa79ee	a5d4f756dd0a120e
+clock	1.3	WinEx	clock.hlsl	module.txt
+#files	clock	439a19eaa8d75cae	baf564774f3d95c3
 cores	1.1	WinEx	cores.hlsl	module.txt
 #files	cores	09e1e87e978c491b	8dbc71638ee5f537
 countdown	1.0	WinEx	countdown.hlsl	module.txt
