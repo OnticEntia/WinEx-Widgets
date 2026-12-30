@@ -1,0 +1,55 @@
+format=26
+name=UniFi Device
+kind=widget
+author=WinEx
+version=1.0
+description=CPU, memory, uplink speed and uptime for one UniFi Network device, with firmware update status. Read-only via your console API key. Ctrl+click it for its options.
+category=UniFi Network
+entry=device.hlsl
+reads=pointer
+size=260x168
+anchor=top-right
+offset=40,950
+
+option=console,device,Console address,
+option=key,secret,API key,
+option=device,text,Device,
+option=tint,colour,Rim and bars,accent
+option=alert,colour,Offline and updates,#FFB020
+option=glass,slider,Glass,0.78,0,1
+suite=unifi-network,UniFi Network
+shared=console,key
+
+header=console,X-API-KEY,{secret:key}
+header=console,Accept,application/json
+fetch=sites,1h,https://{device:console}/proxy/network/integration/v1/sites?limit=1
+value=site,sites,data.0.id,text,default
+fetch=devs,60s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices?limit=200
+list=device,devs,data,name
+value=devid,devs,data.name={opt:device}.id|data.0.id,text
+value=label,devs,data.name={opt:device}.name|data.0.name,text,UDM Pro
+value=model,devs,data.name={opt:device}.model|data.0.model,text,UDM-Pro
+value=devstate,devs,data.name={opt:device}.state|data.0.state,text,ONLINE
+value=fwup,devs,data.name={opt:device}.firmwareUpdatable|data.0.firmwareUpdatable,number:0,0
+fetch=stats,15s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices/{net:devid}/statistics/latest
+value=cpu,stats,cpuUtilizationPct,number:0,18
+value=mem,stats,memoryUtilizationPct,number:0,44
+value=rx,stats,uplink.rxRateBps,number:1*0.000001,124.5
+value=tx,stats,uplink.txRateBps,number:1*0.000001,28.2
+value=days,stats,uptimeSec,number:1*0.000011574,14.3
+words=offline,devstate,ONLINE:|*:offline
+
+text=18,14,12,left:165:scroll,semibold,white,{net:label}
+text=228,15,9.5,right,semibold,option:alert?net:fwup>=1,Update
+text=18,32,10,left:155,regular,dim,{net:model}
+text=242,32,9.5,right,regular,option:tint,{net:status}
+text=18,59,10,left,semibold,option:tint,CPU
+text=242,59,10,right,semibold,white,{net:cpu}%
+text=18,90,10,left,semibold,option:tint,MEM
+text=242,90,10,right,semibold,white,{net:mem}%
+text=18,136,10.5,left,regular,white,↓ {net:rx} Mbps
+text=106,136,10.5,left,regular,dim,↑ {net:tx} Mbps
+text=242,136,10,right,regular,dim,Up {net:days}d
+
+alert=offline,amber,60s,net:devstate&net:offline
+click=options

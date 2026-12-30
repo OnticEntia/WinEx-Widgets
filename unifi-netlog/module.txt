@@ -1,0 +1,78 @@
+format=26
+name=UniFi Network Log
+kind=widget
+author=WinEx
+version=1.0
+description=Latest UniFi Network events as a list, filtered by subsystem, with active alarm count. Signs in with a local account and only reads. Ctrl+click it for its options.
+category=UniFi Network
+entry=netlog.hlsl
+reads=pointer
+size=340x220
+anchor=top-right
+offset=40,1688
+
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+option=subsystem,choice,Subsystem,any,any|wan|wlan|lan
+option=tint,colour,Rim and labels,accent
+option=alert,colour,Active alarms,#FFB020
+option=glass,slider,Glass,0.8,0,1
+suite=unifi-network,UniFi Network
+shared=console,user,pass
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+fetch=ev,20s,https://{device:console}/proxy/network/api/s/default/stat/event?_limit=30
+where=ev,data,subsystem,is,{opt:subsystem}
+value=t0,ev,data.0.time,time,1781706720000
+value=s0,ev,data.0.subsystem,text,wan
+value=m0,ev,data.0.msg,text,Gateway WAN failover recovered
+value=t1,ev,data.1.time,time,1781706300000
+value=s1,ev,data.1.subsystem,text,lan
+value=m1,ev,data.1.msg,text,Core Switch connected
+value=t2,ev,data.2.time,time,1781705880000
+value=s2,ev,data.2.subsystem,text,wlan
+value=m2,ev,data.2.msg,text,Living Room AP channel changed
+value=t3,ev,data.3.time,time,1781705460000
+value=s3,ev,data.3.subsystem,text,wlan
+value=m3,ev,data.3.msg,text,MacBook Pro roamed to Office AP
+value=t4,ev,data.4.time,time,1781705040000
+value=s4,ev,data.4.subsystem,text,lan
+value=m4,ev,data.4.msg,text,Port 10 linked at 10 Gbps
+value=t5,ev,data.5.time,time,1781704620000
+value=s5,ev,data.5.subsystem,text,wan
+value=m5,ev,data.5.msg,text,Periodic speedtest completed
+words=k0,s0,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+words=k1,s1,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+words=k2,s2,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+words=k3,s3,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+words=k4,s4,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+words=k5,s5,wan:WAN|wlan:Wi-Fi|lan:LAN|www:ISP|*:Sys
+fetch=al,30s,https://{device:console}/proxy/network/api/s/default/stat/alarm?archived=false
+value=alarms,al,data,count,0
+
+text=16,12,11,left,semibold,option:tint,NETWORK LOG
+text=244,12,9.5,right,regular,option:tint,{net:status}
+text=306,12,10,right,semibold,option:alert?net:alarms>=1,{net:alarms} alarms
+text=170,110,11,center,regular,dim?!net:m0,No events yet
+text=30,46,10.5,left,regular,dim?net:m0,{net:t0}
+text=96,46,10,left,semibold,option:tint?net:m0,{net:k0}
+text=138,46,10.5,left:186:scroll,regular,white?net:m0,{net:m0}
+text=30,73,10.5,left,regular,dim?net:m1,{net:t1}
+text=96,73,10,left,semibold,option:tint?net:m1,{net:k1}
+text=138,73,10.5,left:186:scroll,regular,white?net:m1,{net:m1}
+text=30,100,10.5,left,regular,dim?net:m2,{net:t2}
+text=96,100,10,left,semibold,option:tint?net:m2,{net:k2}
+text=138,100,10.5,left:186:scroll,regular,white?net:m2,{net:m2}
+text=30,127,10.5,left,regular,dim?net:m3,{net:t3}
+text=96,127,10,left,semibold,option:tint?net:m3,{net:k3}
+text=138,127,10.5,left:186:scroll,regular,white?net:m3,{net:m3}
+text=30,154,10.5,left,regular,dim?net:m4,{net:t4}
+text=96,154,10,left,semibold,option:tint?net:m4,{net:k4}
+text=138,154,10.5,left:186:scroll,regular,white?net:m4,{net:m4}
+text=30,181,10.5,left,regular,dim?net:m5,{net:t5}
+text=96,181,10,left,semibold,option:tint?net:m5,{net:k5}
+text=138,181,10.5,left:186:scroll,regular,white?net:m5,{net:m5}
+
+alert=alarm,amber,60s,net:alarms>=1
+click=options

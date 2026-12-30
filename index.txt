@@ -65,20 +65,30 @@ ticker	1.1	WinEx	module.txt	ticker.hlsl
 #files	ticker	9202c20e285fb650	af23c9bb95f7987f
 unifi-camera	1.7	WinEx	camera.hlsl	module.txt	sample.jpg
 #files	unifi-camera	76725139b282f74d	40eb7ff1d67619d9	e85805941319aaa9
+unifi-clients	1.0	WinEx	clients.hlsl	module.txt
+#files	unifi-clients	e06791aee954c150	6cae0f69fdd23f45
 unifi-clips	1.20	WinEx	clips.hlsl	module.txt	sample.jpg
 #files	unifi-clips	47ffd63002e49340	8d4ea248efd0bd1f	e85805941319aaa9
+unifi-device	1.0	WinEx	device.hlsl	module.txt
+#files	unifi-device	c7b4fd707d87864f	346558947c53b758
 unifi-events	1.6	WinEx	events.hlsl	module.txt	sample.jpg
 #files	unifi-events	862260572ad6a8ae	a834637a765129e1	e85805941319aaa9
 unifi-live	1.10	WinEx	live.hlsl	module.txt	sample.jpg
 #files	unifi-live	e07dbc9a0c51c477	32d4790947b0f6bd	e85805941319aaa9
 unifi-log	1.13	WinEx	log.hlsl	module.txt
 #files	unifi-log	64831d077939ceb4	3ee1714250189e5d
+unifi-netlog	1.0	WinEx	module.txt	netlog.hlsl
+#files	unifi-netlog	775619f3cd26f1b1	0384e4003df5e353
 unifi-network	1.4	WinEx	module.txt	network.hlsl
 #files	unifi-network	360832f89223ff11	84d76d90888dff84
+unifi-ports	1.0	WinEx	module.txt	ports.hlsl
+#files	unifi-ports	fee28e09421331d1	3ea642dad7b35a8d
 unifi-protect	1.4	WinEx	module.txt	protect.hlsl
 #files	unifi-protect	e7765b47779c009e	9e0e5c9584039ebf
 unifi-sensor	1.8	WinEx	module.txt	sensor.hlsl
 #files	unifi-sensor	0a2174535d5b7203	80999e7df746188d
+unifi-wan	1.0	WinEx	module.txt	wan.hlsl
+#files	unifi-wan	136117b2e9ceb7f4	2b82272e5f18fdf3
 volume	1.0	WinEx	module.txt	volume.hlsl
 #files	volume	d7046d30a112f8c8	a060bdec4c5558bc
 vu	1.0	WinEx	module.txt	vu.hlsl

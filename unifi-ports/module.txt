@@ -1,0 +1,75 @@
+format=26
+name=UniFi Switch Ports
+kind=widget
+author=WinEx
+version=1.0
+description=Port link status and negotiated speed for a UniFi switch or gateway, with PoE count. Read-only via your console API key. Ctrl+click it for its options.
+category=UniFi Network
+entry=ports.hlsl
+reads=pointer
+size=340x154
+anchor=top-right
+offset=40,1138
+
+option=console,device,Console address,
+option=key,secret,API key,
+option=device,text,Switch or gateway,
+option=tint,colour,Rim and labels,accent
+option=alert,colour,When offline,#FFB020
+option=glass,slider,Glass,0.78,0,1
+suite=unifi-network,UniFi Network
+shared=console,key
+
+header=console,X-API-KEY,{secret:key}
+header=console,Accept,application/json
+fetch=sites,1h,https://{device:console}/proxy/network/integration/v1/sites?limit=1
+value=site,sites,data.0.id,text,default
+fetch=devs,5m,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices?limit=200
+list=device,devs,data,name
+value=devid,devs,data.name={opt:device}.id|data.0.id,text
+fetch=detail,30s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/devices/{net:devid}
+# Keep the 29 numeric shader values first so all 24 ports fit inside MAX_VALUES (32).
+value=ports,detail,interfaces.ports,count,24
+value=up,detail,interfaces.ports,count:state=UP,16
+value=poe,detail,interfaces.ports,count:poe.state=UP,6
+value=p0,detail,interfaces.ports.0.speedMbps,number:0,1000
+value=p1,detail,interfaces.ports.1.speedMbps,number:0,1000
+value=p2,detail,interfaces.ports.2.speedMbps,number:0,2500
+value=p3,detail,interfaces.ports.3.speedMbps,number:0,1000
+value=p4,detail,interfaces.ports.4.speedMbps,number:0,0
+value=p5,detail,interfaces.ports.5.speedMbps,number:0,100
+value=p6,detail,interfaces.ports.6.speedMbps,number:0,1000
+value=p7,detail,interfaces.ports.7.speedMbps,number:0,2500
+value=p8,detail,interfaces.ports.8.speedMbps,number:0,0
+value=p9,detail,interfaces.ports.9.speedMbps,number:0,1000
+value=p10,detail,interfaces.ports.10.speedMbps,number:0,10000
+value=p11,detail,interfaces.ports.11.speedMbps,number:0,0
+value=p12,detail,interfaces.ports.12.speedMbps,number:0,1000
+value=p13,detail,interfaces.ports.13.speedMbps,number:0,0
+value=p14,detail,interfaces.ports.14.speedMbps,number:0,1000
+value=p15,detail,interfaces.ports.15.speedMbps,number:0,2500
+value=p16,detail,interfaces.ports.16.speedMbps,number:0,1000
+value=p17,detail,interfaces.ports.17.speedMbps,number:0,0
+value=p18,detail,interfaces.ports.18.speedMbps,number:0,100
+value=p19,detail,interfaces.ports.19.speedMbps,number:0,1000
+value=p20,detail,interfaces.ports.20.speedMbps,number:0,0
+value=p21,detail,interfaces.ports.21.speedMbps,number:0,0
+value=p22,detail,interfaces.ports.22.speedMbps,number:0,10000
+value=p23,detail,interfaces.ports.23.speedMbps,number:0,0
+value=label,detail,name,text,Core Switch
+value=model,detail,model,text,USW-Pro-24-PoE
+value=devstate,detail,state,text,ONLINE
+words=offline,devstate,ONLINE:|*:offline
+
+text=18,14,12,left:175:scroll,semibold,white,{net:label}
+text=308,15,10.5,right,regular,dim,{net:up}/{net:ports} up · {net:poe} PoE
+text=18,32,9.5,left:185,regular,dim,{net:model}
+text=320,32,9.5,right,regular,option:tint,{net:status}
+text=32,129,9,left,regular,dim,100M
+text=90,129,9,left,regular,dim,1G
+text=132,129,9,left,regular,dim,2.5G
+text=182,129,9,left,regular,dim,10G
+text=230,129,9,left,regular,dim,Down
+
+alert=offline,amber,60s,net:devstate&net:offline
+click=options

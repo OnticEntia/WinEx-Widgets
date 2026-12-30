@@ -1,0 +1,52 @@
+format=26
+name=UniFi Clients
+kind=widget
+author=WinEx
+version=1.0
+description=Connected client totals split between Wi-Fi and wired, plus the top three active clients. Read-only via your console API key. Ctrl+click it for its options.
+category=UniFi Network
+entry=clients.hlsl
+reads=pointer
+size=300x168
+anchor=top-right
+offset=40,1312
+
+option=console,device,Console address,
+option=key,secret,API key,
+option=tint,colour,Rim and Wi-Fi,accent
+option=number,colour,Wired and numbers,highlight
+option=glass,slider,Glass,0.78,0,1
+suite=unifi-network,UniFi Network
+shared=console,key
+
+header=console,X-API-KEY,{secret:key}
+header=console,Accept,application/json
+fetch=sites,1h,https://{device:console}/proxy/network/integration/v1/sites?limit=1
+value=site,sites,data.0.id,text,default
+fetch=clients,30s,https://{device:console}/proxy/network/integration/v1/sites/{net:site}/clients?limit=200
+value=total,clients,totalCount,number:0,37
+value=wired,clients,data,count:type=WIRED,14
+value=wifi,clients,data,count:type=WIRELESS,23
+value=c0,clients,data.0.name,text,Workstation
+value=ip0,clients,data.0.ipAddress,text,192.168.1.42
+value=c1,clients,data.1.name,text,MacBook Pro
+value=ip1,clients,data.1.ipAddress,text,192.168.1.85
+value=c2,clients,data.2.name,text,Living Room TV
+value=ip2,clients,data.2.ipAddress,text,192.168.1.114
+
+text=18,14,10.5,left,semibold,option:tint,CLIENTS
+text=150,14,9.5,center,regular,option:tint,{net:status}
+text=264,14,10.5,right,regular,dim,{net:total} active
+text=58,32,26,right,light,option:number,{net:wifi}
+text=66,44,10.5,left,regular,dim,Wi-Fi
+text=202,32,26,right,light,option:number,{net:wired}
+text=210,44,10.5,left,regular,dim,Wired
+text=150,118,10.5,center,regular,dim?!net:c0,No active clients
+text=32,97,11,left:165:scroll,semibold,white?net:c0,{net:c0}
+text=282,97,10,right,regular,dim?net:c0,{net:ip0}
+text=32,118,11,left:165:scroll,semibold,white?net:c1,{net:c1}
+text=282,118,10,right,regular,dim?net:c1,{net:ip1}
+text=32,139,11,left:165:scroll,semibold,white?net:c2,{net:c2}
+text=282,139,10,right,regular,dim?net:c2,{net:ip2}
+
+click=options

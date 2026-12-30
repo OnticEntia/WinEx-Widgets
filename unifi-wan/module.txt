@@ -1,0 +1,48 @@
+format=26
+name=UniFi WAN
+kind=widget
+author=WinEx
+version=1.0
+description=Live WAN throughput, latency, ISP, status and speedtest results from your UniFi console. Signs in with a local account and only reads. Ctrl+click it for its options.
+category=UniFi Network
+entry=wan.hlsl
+reads=pointer
+size=320x168
+anchor=top-right
+offset=40,1500
+
+option=console,device,Console address,
+option=user,text,Local account,
+option=pass,secret,Password,
+option=show_ip,toggle,Show public IP,off
+option=tint,colour,Rim and bars,accent
+option=alert,colour,Alerts and high latency,#FFB020
+option=glass,slider,Glass,0.78,0,1
+suite=unifi-network,UniFi Network
+shared=console,user,pass
+
+signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
+fetch=health,10s,https://{device:console}/proxy/network/api/s/default/stat/health
+value=rx,health,data.subsystem=wan.rx_bytes-r|data.subsystem=www.rx_bytes-r,number:1*0.000008,142.6
+value=tx,health,data.subsystem=wan.tx_bytes-r|data.subsystem=www.tx_bytes-r,number:1*0.000008,38.4
+value=lat,health,data.subsystem=www.latency|data.subsystem=wan.latency_avg,number:0,11
+value=st_down,health,data.subsystem=www.speedtest.xput_download|data.subsystem=www.xput_down,number:0,940
+value=st_up,health,data.subsystem=www.speedtest.xput_upload|data.subsystem=www.xput_up,number:0,880
+value=link,health,data.subsystem=wan.status,text,ok
+value=isp,health,data.subsystem=wan.isp_name,text,Fiber ISP
+value=ip,health,data.subsystem=wan.wan_ip,text,203.0.113.50
+words=wan_down,link,ok:|*:down
+
+text=18,14,11,left:200:scroll,semibold,option:tint,WAN · {net:isp}
+text=264,14,10,center,semibold,white,{net:lat} ms
+text=18,30,9,left:220,regular,option:tint,{net:status}
+text=18,52,12,left,semibold,white,↓ {net:rx} Mbps
+text=302,54,9.5,right,regular,dim,DOWN
+text=18,89,12,left,semibold,white,↑ {net:tx} Mbps
+text=302,91,9.5,right,regular,dim,UP
+text=18,136,10,left,regular,dim,Speedtest {net:st_down} / {net:st_up} Mbps
+text=302,136,10,right,regular,dim?show_ip,{net:ip}
+
+alert=down,urgent,red,30s,net:link&net:wan_down
+alert=latency,amber,60s,net:lat>=100
+click=options
