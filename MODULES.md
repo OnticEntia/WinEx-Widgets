@@ -1559,7 +1559,7 @@ the devices trusted for it.
 | Command | Does |
 | --- | --- |
 | `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
-| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates the ones that came from that same collection. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
+| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
 | `winex --index <folder>` | Writes the `index.txt` and `catalog.txt` of a collection from the modules in it, and draws the previews that are missing. |
 | `winex --library` | Opens the Library. |
 | `winex --new-module <background\|widget> <id>` | Creates a working module to edit. |
@@ -1665,7 +1665,9 @@ runs, until you get it.
 - A host may hand out a file for a while after it changed.
   `raw.githubusercontent.com`, where the official collections are, does
   so for about five minutes: what was just pushed there can take that
-  long to show, and WinEx does nothing to get around it.
+  long to show. A module is never installed from such leftovers: see
+  [Old and mixed files](#old-and-mixed-files). Its button then says
+  **Not yet** for five minutes, and the status bar what stays as it is.
 - The same is said where you look at what you have: on the Backgrounds
   and Widgets tabs a module with a newer version shows `1.3 → 1.4` and
   an **Update** button, and the tab counts them. The newer version is
@@ -1701,13 +1703,55 @@ winex --set widgets_source D:\work\widgets # work from your own checkout
 
 Fetching installs the modules that are missing here and updates the ones
 that came from that same collection, when the collection's `version` of
-one is another than the installed one. A module that was installed from
+one is another than the installed one, and not an older one (an index
+that lists an older version is most likely an old index: to take a
+version back, publish the earlier files under a higher number). A module that was installed from
 anywhere else is left alone, whatever its `author`. Nothing is fetched
 until you ask: with the command, with **Get modules** in the Library, or
 one module at a time in its Store.
 
 What is fetched is checked exactly as a package is before it is
 installed, and holds the same: text and pictures, no program code.
+
+### Old and mixed files
+
+A host may hand out a file for some minutes after it changed, and each
+file has its own minutes. So just after a collection was updated, its new
+index can come with old module files, or with one new and one old. Before
+WinEx installs or replaces anything, every file of the module has to be
+the one the index names:
+
+- by its mark, where the [index](#the-index) has marks;
+- by the version, in every collection: the `version=` of the fetched
+  `module.txt` has to be the one in the index (`1.2` and `1.2.0` are the
+  same). In a collection without marks that is all there is to go by, so
+  there an old shader beside a new `module.txt` is not noticed;
+- and one that was picked in the Store has to be of the version shown
+  there, or a newer one.
+
+If a file is not, nothing is changed: an installed version stays and
+keeps working, a new module is not there at all. That is not a failure,
+and is said apart from one:
+
+```
+> winex --fetch
+clock: not ready yet, 1.3 stays. Its collection is still being updated: try again in a few minutes.
+week: not ready yet, nothing was installed. Its collection is still being updated: try again in a few minutes.
+1 updated, 60 up to date, 2 not ready yet. Try again in a few minutes.
+```
+
+It goes the other way as well: with an old index and newer files, a
+module that is not installed yet has to wait, and one that is installed
+as the old index lists it is up to date and nothing is fetched.
+
+On `raw.githubusercontent.com` WinEx first asks for a late file once more
+under the branch's long name (`refs/heads/main` for `main`), of which the
+host keeps its own copy. A query in the address or a `no-cache` header
+makes no difference there. If that is old too, waiting is what helps.
+
+This is about files being current and nothing else: the marks come from
+the same place as the files. A folder on this computer is read as it is,
+without any of it.
 
 ### Whose module it is
 
@@ -1767,22 +1811,31 @@ tabs.
 ```
 WinEx module index 1
 clock	1.3	WinEx	clock.hlsl	module.txt
+#files	clock	9f2c51d0a4b3e877	07b1e6c2d95f3a48
 ```
 
 That is the id, the `version` and `author` of its manifest, and its
-files. WinEx writes it, along with the catalog and the previews below:
+files. The line under it has the **mark** of each of those files, in the
+same order: the first 16 hex digits of its SHA-256, by which WinEx sees
+whether it was handed [the file that is meant](#old-and-mixed-files). In
+a text file CR LF counts as LF, so that a checkout on Windows gives the
+marks of what the site hands out; pictures are taken as they are. A line
+with a `#` is a note to a WinEx from before the marks. An index without
+them, or a line of them that does not have one for each file, is as good
+as it was. WinEx writes it all, along with the catalog and the previews below:
 
 ```powershell
 winex --index D:\work\widgets
 ```
 
 It refuses while any module in the folder is broken, and says which.
-Write it anew whenever a module is added, gains a file or changes its
-`version`: a module whose version in the index has not changed is not
+Write it anew whenever anything of a module changes, and publish it
+together with that: a file that is not the one the index names cannot be
+installed. A module whose version in the index has not changed is not
 fetched again. A folder is read as it is, index or not.
 
 The index is what installing goes by, and its format does not change:
-a WinEx from before the catalog reads the same collection.
+a WinEx from before the catalog or the marks reads the same collection.
 
 To add a module to a collection, put its folder in, raise its `version`
 when you change it later, run `winex --index`, and publish what it
