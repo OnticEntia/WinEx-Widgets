@@ -2,8 +2,8 @@ format=29
 name=UniFi Network Log
 kind=widget
 author=WinEx
-version=1.1
-description=Latest UniFi Network system log events filtered by severity, with critical and high alert counts. Signs in with a local account and only reads. Ctrl+click it for its options.
+version=1.2
+description=Latest UniFi Network system events (WAN, devices, security, updates, power, VPN) with severity filter and alerts. Signs in with a local account and only reads. Ctrl+click it for its options.
 category=UniFi Network
 entry=netlog.hlsl
 reads=pointer
@@ -23,23 +23,23 @@ shared=console,user,pass
 
 signin=console,/api/auth/login,username={opt:user};password={secret:pass};rememberMe=false
 fetch=ev,30s,https://{device:console}/proxy/network/v2/api/site/default/system-log/all
-body=ev,{"pageNumber":0,"pageSize":30,"timestampFrom":{ago:7d},"timestampTo":{now},"severities":["LOW","MEDIUM","HIGH","VERY_HIGH"],"categories":["SECURITY","UNIFI_DEVICES","SOFTWARE_UPDATES","VPN","POWER","CLIENT_DEVICES","INTERNET_AND_WAN"]}
+body=ev,{"pageNumber":0,"pageSize":30,"timestampFrom":{ago:30d},"timestampTo":{now},"severities":["LOW","MEDIUM","HIGH","VERY_HIGH"],"categories":["SECURITY","UNIFI_DEVICES","SOFTWARE_UPDATES","VPN","POWER","INTERNET_AND_WAN","AUDIT"]}
 where=ev,data,severity,is,{opt:severity}
 value=t0,ev,data.0.timestamp|data.0.time,time,1781706720000
 value=s0,ev,data.0.category|data.0.subsystem,text,INTERNET_AND_WAN
-value=m0,ev,data.0.title_raw|data.0.message|data.0.message_raw|data.0.msg|data.0.key,text,Primary WAN failover recovered
+value=m0,ev,data.0.title_raw|data.0.message|data.0.message_raw|data.0.msg|data.0.key,text,WAN failover recovered
 value=t1,ev,data.1.timestamp|data.1.time,time,1781706300000
 value=s1,ev,data.1.category|data.1.subsystem,text,UNIFI_DEVICES
-value=m1,ev,data.1.title_raw|data.1.message|data.1.message_raw|data.1.msg|data.1.key,text,Core Switch reconnected
+value=m1,ev,data.1.title_raw|data.1.message|data.1.message_raw|data.1.msg|data.1.key,text,Device reconnected
 value=t2,ev,data.2.timestamp|data.2.time,time,1781705880000
-value=s2,ev,data.2.category|data.2.subsystem,text,CLIENT_DEVICES
-value=m2,ev,data.2.title_raw|data.2.message|data.2.message_raw|data.2.msg|data.2.key,text,MacBook Pro roamed to Office AP
+value=s2,ev,data.2.category|data.2.subsystem,text,POWER
+value=m2,ev,data.2.title_raw|data.2.message|data.2.message_raw|data.2.msg|data.2.key,text,PoE budget near limit
 value=t3,ev,data.3.timestamp|data.3.time,time,1781705460000
 value=s3,ev,data.3.category|data.3.subsystem,text,SECURITY
-value=m3,ev,data.3.title_raw|data.3.message|data.3.message_raw|data.3.msg|data.3.key,text,Blocked suspicious inbound scan
+value=m3,ev,data.3.title_raw|data.3.message|data.3.message_raw|data.3.msg|data.3.key,text,Blocked inbound scan
 value=t4,ev,data.4.timestamp|data.4.time,time,1781705040000
 value=s4,ev,data.4.category|data.4.subsystem,text,SOFTWARE_UPDATES
-value=m4,ev,data.4.title_raw|data.4.message|data.4.message_raw|data.4.msg|data.4.key,text,Firmware update ready for U6 Pro
+value=m4,ev,data.4.title_raw|data.4.message|data.4.message_raw|data.4.msg|data.4.key,text,Firmware update ready
 value=t5,ev,data.5.timestamp|data.5.time,time,1781704620000
 value=s5,ev,data.5.category|data.5.subsystem,text,VPN
 value=m5,ev,data.5.title_raw|data.5.message|data.5.message_raw|data.5.msg|data.5.key,text,WireGuard peer connected
@@ -51,6 +51,12 @@ words=k4,s4,INTERNET_AND_WAN:WAN|UNIFI_DEVICES:Device|CLIENT_DEVICES:Client|SECU
 words=k5,s5,INTERNET_AND_WAN:WAN|UNIFI_DEVICES:Device|CLIENT_DEVICES:Client|SECURITY:Sec|SOFTWARE_UPDATES:Update|POWER:Power|VPN:VPN|AUDIT:Admin|wan:WAN|wlan:Wi-Fi|lan:LAN|*:Sys
 value=highs,ev,data,count:severity=HIGH,0
 value=crit,ev,data,count:severity=VERY_HIGH,0
+value=w0,ev,data.0.parameters.DEVICE.name|data.0.parameters.CLIENT.name|data.0.parameters.IP.name|data.0.parameters.ADMIN.name,text,UDM Pro
+value=w1,ev,data.1.parameters.DEVICE.name|data.1.parameters.CLIENT.name|data.1.parameters.IP.name|data.1.parameters.ADMIN.name,text,Core Switch
+value=w2,ev,data.2.parameters.DEVICE.name|data.2.parameters.CLIENT.name|data.2.parameters.IP.name|data.2.parameters.ADMIN.name,text,USW-Pro-24
+value=w3,ev,data.3.parameters.DEVICE.name|data.3.parameters.CLIENT.name|data.3.parameters.IP.name|data.3.parameters.ADMIN.name,text,185.220.101.4
+value=w4,ev,data.4.parameters.DEVICE.name|data.4.parameters.CLIENT.name|data.4.parameters.IP.name|data.4.parameters.ADMIN.name,text,U6 Pro
+value=w5,ev,data.5.parameters.DEVICE.name|data.5.parameters.CLIENT.name|data.5.parameters.IP.name|data.5.parameters.ADMIN.name,text,Office VPN
 
 text=16,12,11,left,semibold,option:tint,NETWORK LOG
 text=240,12,9.5,right,regular,option:tint,{net:status}
@@ -59,22 +65,22 @@ text=306,12,10,right,semibold,option:alert?net:crit<1&net:highs>=1,{net:highs} h
 text=170,110,11,center,regular,dim?!net:m0,No events yet
 text=30,46,10.5,left,regular,dim?net:m0,{net:t0}
 text=96,46,10,left,semibold,option:tint?net:m0,{net:k0}
-text=138,46,10.5,left:186:scroll,regular,white?net:m0,{net:m0}
+text=138,46,10.5,left:186:scroll,regular,white?net:m0,{net:m0}  {net:w0}
 text=30,73,10.5,left,regular,dim?net:m1,{net:t1}
 text=96,73,10,left,semibold,option:tint?net:m1,{net:k1}
-text=138,73,10.5,left:186:scroll,regular,white?net:m1,{net:m1}
+text=138,73,10.5,left:186:scroll,regular,white?net:m1,{net:m1}  {net:w1}
 text=30,100,10.5,left,regular,dim?net:m2,{net:t2}
 text=96,100,10,left,semibold,option:tint?net:m2,{net:k2}
-text=138,100,10.5,left:186:scroll,regular,white?net:m2,{net:m2}
+text=138,100,10.5,left:186:scroll,regular,white?net:m2,{net:m2}  {net:w2}
 text=30,127,10.5,left,regular,dim?net:m3,{net:t3}
 text=96,127,10,left,semibold,option:tint?net:m3,{net:k3}
-text=138,127,10.5,left:186:scroll,regular,white?net:m3,{net:m3}
+text=138,127,10.5,left:186:scroll,regular,white?net:m3,{net:m3}  {net:w3}
 text=30,154,10.5,left,regular,dim?net:m4,{net:t4}
 text=96,154,10,left,semibold,option:tint?net:m4,{net:k4}
-text=138,154,10.5,left:186:scroll,regular,white?net:m4,{net:m4}
+text=138,154,10.5,left:186:scroll,regular,white?net:m4,{net:m4}  {net:w4}
 text=30,181,10.5,left,regular,dim?net:m5,{net:t5}
 text=96,181,10,left,semibold,option:tint?net:m5,{net:k5}
-text=138,181,10.5,left:186:scroll,regular,white?net:m5,{net:m5}
+text=138,181,10.5,left:186:scroll,regular,white?net:m5,{net:m5}  {net:w5}
 
 alert=critical,urgent,red,30s,net:crit>=1
 alert=high,amber,60s,net:highs>=1
