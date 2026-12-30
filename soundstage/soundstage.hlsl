@@ -62,8 +62,8 @@ float4 draw_spectrum(float4 color, float2 q, float2 room_at, float2 room, float 
         peak_b = max(peak_b, wx_spectrum(((float)s + 0.5) / 16.0));
     }
     float raw = saturate(wx_spectrum((place + 0.5) / count));
-    float active = smoothstep(0.012, 0.055, peak_b);
-    float loud = pow(saturate(raw / max(peak_b, 0.08)) * active, 0.85);
+    float norm = saturate(raw / (peak_b * 0.65 + 0.20));
+    float loud = pow(norm, 0.90) * smoothstep(0.005, 0.025, peak_b);
     float half_w = pitch * (count > 30.0 ? 0.30 : 0.33);
     float mid_x = room_at.x + (place + 0.5) * pitch;
     float min_h = min(half_w * 1.15, 3.2);

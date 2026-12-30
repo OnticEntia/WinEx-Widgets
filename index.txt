@@ -67,8 +67,8 @@ ring	1.0	WinEx	module.txt	ring.hlsl
 #files	ring	a0d588bd4fcc9a8c	c611771368c6a70c
 sidedock	1.1	WinEx	module.txt	sidedock.hlsl
 #files	sidedock	4c374486b5612f6a	d62580e187862727
-soundstage	1.1	WinEx	cover.jpg	module.txt	soundstage.hlsl
-#files	soundstage	1f15447af2148244	e633c2eac4f3c089	22ec3093670f0180
+soundstage	1.2	WinEx	cover.jpg	module.txt	soundstage.hlsl
+#files	soundstage	1f15447af2148244	477ab20689b8ebe1	9b8a4c149027bae4
 spectrum	1.0	WinEx	module.txt	spectrum.hlsl
 #files	spectrum	45dd61351ff30931	299f068c0df92096
 square	1.2	WinEx	module.txt	square.hlsl
