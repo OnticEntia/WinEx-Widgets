@@ -1612,7 +1612,7 @@ the devices trusted for it.
 | Command | Does |
 | --- | --- |
 | `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
-| `winex --fetch [address\|folder]` | Gets the modules that are missing from the three official collections (widgets, wallpapers, lockscreens), or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
+| `winex --fetch [address\|folder]` | Gets the modules that are missing from the three official collections (widgets, wallpapers, lockscreens), or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. Settings offers the same as a button. |
 | `winex --index <folder>` | Writes the `index.txt` and `catalog.txt` of a collection from the modules in it, and draws the previews that are missing. |
 | `winex --library` | Opens Settings on the Widgets page. |
 | `winex --new-module <background\|widget\|lockscreen> <id>` | Creates a working module to edit. |
