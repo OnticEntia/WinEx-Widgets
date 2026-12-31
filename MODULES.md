@@ -136,26 +136,26 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `25` for one with a `cores` line; `26` for one with a line of text that scrolls; `27` for one with a `history` line, a region that changes an option (`option:...`), a `quiet` option, `volume` in its `reads` line, a `zone` or `until` line, or a `zone` or `date` option; `28` for a background with `text=` or online access, or any module using `%` coordinates in `text=` (`50%,42%`, `:80%`); `29` for a `body=` JSON-query POST payload on `fetch=` (with `{now}`, `{ago:...}` and `X-CSRF-Token` forwarding), `!=` / word comparisons in `alert=`, and reserved `value=status`; `30` for rolling `history=net:<key>,<seconds>` graphs of online numeric values; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
-| `kind` | both | **Required.** `background` or `widget`. |
-| `name` | both | Name shown in menus. Defaults to the id. |
-| `author`, `version`, `description` | both | Shown by `winex --modules`. |
-| `category` | both | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. Settings and the Store list the categories found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
-| `entry` | both | The shader file. Defaults to `module.hlsl`. |
+| `format` | all | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `25` for one with a `cores` line; `26` for one with a line of text that scrolls; `27` for one with a `history` line, a region that changes an option (`option:...`), a `quiet` option, `volume` in its `reads` line, a `zone` or `until` line, or a `zone` or `date` option; `28` for a background with `text=` or online access, or any module using `%` coordinates in `text=` (`50%,42%`, `:80%`); `29` for a `body=` JSON-query POST payload on `fetch=` (with `{now}`, `{ago:...}` and `X-CSRF-Token` forwarding), `!=` / word comparisons in `alert=`, and reserved `value=status`; `30` for rolling `history=net:<key>,<seconds>` graphs of online numeric values; `31` for one that switches the audio output, reads or opens the Recycle Bin (`bin`), has a power button (`power:...`), a focus timer (`timer`), the processor's temperature or fan (`cpu.temp`, `cpu.fan`), a `notes` option or text that wraps (`:wrap`); `32` for a lock screen (`kind=lockscreen`); `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `kind` | all | **Required.** `background`, `widget` or `lockscreen`. |
+| `name` | all | Name shown in menus. Defaults to the id. |
+| `author`, `version`, `description` | all | Shown by `winex --modules`. |
+| `category` | all | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. Settings and the Store list the categories found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
+| `entry` | all | The shader file. Defaults to `module.hlsl`. |
 | `launch` | widget | How many buttons the widget has for the user to fill with things to open, 1 to 12: `launch=6`. A number and nothing else. See [Buttons the user fills](#buttons-the-user-fills). |
-| `picture` | both | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
+| `picture` | all | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
 | `size` | widget | The widget's own size, `WIDTHxHEIGHT`, in units of one pixel at 100% scaling. Defaults to `240x240`. With `?condition` after it, the size while that holds. See [A size that follows the options](#a-size-that-follows-the-options). |
 | `scale` | widget | The option that makes the whole widget larger or smaller: `scale=icons,0.8,1,1.25`. See [A size that follows the options](#a-size-that-follows-the-options). |
 | `anchor` | widget | Where it sits until the user moves it: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Defaults to `top-right`. |
 | `offset` | widget | Distance from the anchored edges, `X,Y`. Defaults to `32,32`. |
-| `text` | both | A line of text drawn over the shader; up to 24. Backgrounds need `format=28`. See [Text on widgets](#text-on-widgets). |
-| `font` | both | The font family for the module's text. Defaults to `Segoe UI Variable Display`. |
+| `text` | all | A line of text drawn over the shader; up to 24. Backgrounds need `format=28`. See [Text on widgets](#text-on-widgets). |
+| `font` | all | The font family for the module's text. Defaults to `Segoe UI Variable Display`. |
 | `click` | widget | What Ctrl+click on the widget does. See [Clicks](#clicks). |
 | `region` | widget | A place on the widget that acts on a plain click: a button. Up to 16. See [Regions](#regions-buttons-on-a-widget). |
-| `option` | both | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
-| `site`, `fetch`, `body`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | both | What the module reads from the internet once the user allows it. Backgrounds need `format=28`; `body=` needs `format=29`. See [Online data](#online-data). |
-| `reads` | both | What the module reads of the machine it is on: `reads=cpu,memory`. Nothing is gathered that no module on the desktop reads. See [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
-| `reading` | both | One reading of the machine by name, such as the room on a drive: `reading=free,drive.free,{opt:disk},412`; up to 24. See [Readings by name](#readings-by-name). |
+| `option` | all | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
+| `site`, `fetch`, `body`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | widget, background | What the module reads from the internet once the user allows it. Backgrounds need `format=28`; `body=` needs `format=29`. See [Online data](#online-data). |
+| `reads` | all | What the module reads of the machine it is on: `reads=cpu,memory`. Nothing is gathered that no module on the desktop reads. See [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
+| `reading` | all | One reading of the machine by name, such as the room on a drive: `reading=free,drive.free,{opt:disk},412`; up to 24. See [Readings by name](#readings-by-name). |
 | `desktop` | widget | `on` if the shader also draws across the whole desktop. See [A layer across the desktop](#a-layer-across-the-desktop). |
 
 Keys this version does not know are ignored, so later formats can add to
@@ -241,8 +241,9 @@ returning **straight RGBA** (`rgb` colour, `a` coverage `0..1`). WinEx's
 epilogue premultiplies the output and composites text over the closed
 doors once they seal (`smoothstep(0.66, 0.98, wx_curtain_progress) *
 smoothstep(0.75, 0.98, a)`). Leave a calm, dark region slightly below the
-focal centre (`p.y` around `0.02..0.28`, `abs(p.x) < 0.25`) so the clock
-and date read clearly.
+focal centre (`p.y` around `0.02..0.41`, `abs(p.x) < 0.25`) so the clock,
+the date and the faint prompt under them (at `p.y` 0.37) read clearly: no
+bright line of the design should cross it.
 
 ### Curtain inputs and coordinate frame
 
@@ -1911,7 +1912,7 @@ clock	1.3	widget	WinEx	Time	-	1.3:b06948dc31ca772d	Clock	An analogue clock with 
 | Field | What it is |
 |---|---|
 | id, version | As in the index. |
-| kind | `widget` or `background`. |
+| kind | `widget`, `background` or `lockscreen`. |
 | author, category | From the manifest. |
 | online | `online` if the module reads from the internet, else `-`. |
 | preview | Whose picture `previews\<id>.jpg` is (below). |
