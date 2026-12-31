@@ -1669,7 +1669,8 @@ Only that is fetched; a module's own files are not, and no shader of it
 runs, until you get it.
 
 - **Get** installs one module, **Update** its newer version, the bin
-  removes it. **Get the whole Store** does what `winex --fetch` does.
+  removes it. **Get the whole Store** does what `winex --fetch` does, once
+  you have said yes to how many that is.
 - Type to search (name, id, author, category, description; every word
   has to be found), or pick a category. Twenty-one cards show at first
   and more as you scroll, and only the pictures of the cards that show
@@ -1764,8 +1765,11 @@ one is another than the installed one, and not an older one (an index
 that lists an older version is most likely an old index: to take a
 version back, publish the earlier files under a higher number). A module that was installed from
 anywhere else is left alone, whatever its `author`. Nothing is fetched
-until you ask: with the command, with **Get modules** in Settings, or
-one module at a time in the Store.
+until you ask: with the command, with **Get the whole Store**, or
+one module at a time in the Store. **Get modules** on the other pages of
+Settings leads there, and **Remove unused** beside it takes off what is
+neither on the desktop, a background nor the chosen lock screen. (What
+you made or installed by hand stays, since it could not be got again.)
 
 What is fetched is checked exactly as a package is before it is
 installed, and holds the same: text and pictures, no program code.

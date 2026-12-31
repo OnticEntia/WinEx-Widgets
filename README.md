@@ -6,8 +6,9 @@ optionally a picture. A module holds no program code.
 
 Download WinEx from <https://onticentia.ai/dl/winex>.
 
-WinEx fetches from this collection when you choose **Get modules** in its
-Settings, get one on the **Store** page, or run:
+WinEx fetches from this collection when you get one on the **Store** page
+of its Settings. **Get the whole Store** there gets everything you are
+missing from the three official collections, as does:
 
 ```powershell
 winex --fetch
