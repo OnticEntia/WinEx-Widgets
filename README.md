@@ -7,7 +7,7 @@ optionally a picture. A module holds no program code.
 Download WinEx from <https://onticentia.ai/dl/winex>.
 
 WinEx fetches from this collection when you choose **Get modules** in its
-Library, or run:
+Settings, get one on the **Store** page, or run:
 
 ```powershell
 winex --fetch
@@ -31,7 +31,7 @@ winex --fetch
   Windows account and is never shown again.
 - WinEx keeps where each module was installed from, and goes by that,
   not by what a manifest says. A module that is not from the official
-  collections is marked **Not official** or **Local** in the Library,
+  collections is marked **Not official** or **Local** on its card,
   and says so again when it asks to go online. Another collection never
   replaces a module that came from this one.
 

@@ -70,10 +70,10 @@ winex --render embers embers.bmp 1920 1080 30   # a background, 30 seconds in
 Previews use a fixed time (10:08:36) and fixed readings, so they are
 repeatable.
 
-Installed modules appear in the **Library** (from Personalize, or
-`winex --library`): a grid of previews with one tab for backgrounds and
-one for widgets. Click a background to use it, a widget to switch it on
-or off, and right-click a module to open its folder.
+Installed modules appear in WinEx's **Settings** (from the tray icon, or
+`winex --library`): a grid of previews on the **Background**, **Widgets**
+and **Lock screen** pages. Click a background or a lock screen to use it, a
+widget to switch it on or off, and right-click a module to open its folder.
 
 ## Where modules live
 
@@ -95,7 +95,7 @@ WinEx versions), or one of `same`,
 `windows`, `none`.
 
 No module is part of the program. The ones that go with it are kept in
-two repositories of their own, one of widgets and one of wallpapers (see
+three repositories of their own, of widgets, wallpapers and lock screens (see
 [Collections](#collections)). That split is only for finding them:
 installed modules all sit side by side in the folder above, and a
 module's `kind` says which it is.
@@ -114,9 +114,9 @@ mything=local
 
 | Source | Is |
 | --- | --- |
-| `official:widgets`, `official:wallpapers` | Fetched from one of the two official collections: the two addresses WinEx is built with, and nothing else. |
+| `official:widgets`, `official:wallpapers`, `official:lockscreens` | Fetched from one of the three official collections: the three addresses WinEx is built with, and nothing else. |
 | `collection:<address or folder>` | Fetched from any other collection, by the address or folder it was named with. A fork, another branch or a checkout of an official collection is another collection. |
-| `local` | Installed by hand on this computer: `--install` of a package or a folder, **Install package** in the Library, or `--new-module`. |
+| `local` | Installed by hand on this computer: `--install` of a package or a folder, **Install package** in Settings, or `--new-module`. |
 | *(no line)* | Installed by a WinEx from before sources were kept. |
 
 It decides three things, each described where it applies: a collection only
@@ -124,7 +124,7 @@ ever replaces the modules that came from it ([Collections](#collections)),
 a suite is shared only by modules of one source
 ([Suites](#suites-and-things-to-pick-from)), and the user is told when a
 module is not from the official collections. Such a module carries a mark
-on its Library card (**Not official** or **Local**), its card names the
+on its card (**Not official** or **Local**), its card names the
 source before the author and description, and the question that lets it go
 online or sign in says "Not from the official collections: *source*" above
 what it asks for. `winex --modules` and `winex --online` say the same.
@@ -140,7 +140,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
-| `category` | both | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. The Library shows one chip per category found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
+| `category` | both | A word or two (up to 20 letters) saying what kind of thing it is, such as `Time`, `System`, `Network` or `Nature`. Settings and the Store list the categories found, to filter by; modules without one are listed under Other. It travels in the package with the rest of the manifest. |
 | `entry` | both | The shader file. Defaults to `module.hlsl`. |
 | `launch` | widget | How many buttons the widget has for the user to fill with things to open, 1 to 12: `launch=6`. A number and nothing else. See [Buttons the user fills](#buttons-the-user-fills). |
 | `picture` | both | A picture in the folder (`.png .jpg .jpeg .bmp .webp`) the shader can sample as `wallpaper`. |
@@ -377,7 +377,7 @@ stands still, aligned as it is, exactly as without the suffix.
   `…`) and `fade`.
 - **When Windows' animation effects are off** (Settings, Accessibility,
   Visual effects), nothing scrolls: the line fades out as with `:fade`.
-- **In pictures** (the Library, the Store, `--render`) it is at rest.
+- **In pictures** (Settings, the Store, `--render`) it is at rest.
   `winex --render <module> out.bmp scroll=6.5` draws it as it is 6.5
   seconds after it first showed.
 - The words are drawn once and then only moved, so a line that scrolls
@@ -418,8 +418,8 @@ click=settings:dateandtime
 
 | Value | Ctrl+click on the widget |
 | --- | --- |
-| `personalize` | Opens WinEx's Personalize window. |
-| `library` | Opens the Library. |
+| `personalize` | Opens WinEx's Settings. |
+| `library` | Opens Settings on the Widgets page. |
 | `options` | Opens the module's own options window. |
 | `settings:<page>` | Opens a page of Windows Settings (`ms-settings:<page>`), such as `dateandtime`, `powersleep`, `display` or `about`. |
 | `https://...` | Opens that web page in the browser. Only `https://` addresses are accepted. |
@@ -454,8 +454,8 @@ region=more,0,60,300,40,library?!quiet
 
 | Action | A click on the region |
 | --- | --- |
-| `personalize` | Opens WinEx's Personalize window. |
-| `library` | Opens the Library. |
+| `personalize` | Opens WinEx's Settings. |
+| `library` | Opens Settings on the Widgets page. |
 | `options` | Opens the module's own options window. |
 | `media:toggle`, `media:next`, `media:previous` | Plays or pauses what is playing, or skips on or back: for a module that reads `media` and that the user has allowed. `format=21`. See [What is playing](#what-is-playing). |
 | `volume:slide`, `volume:mute`, `volume:up`, `volume:down` | Changes how loud Windows plays: for a module that reads `volume`. `format=27`. See [The volume](#the-volume). |
@@ -643,10 +643,10 @@ and draw an empty button yourself (a dashed square, a plus) where
   its own too, and a second one opened later has them, as it has its
   place and its options.
 - **Nothing is asked.** A module with buttons reads nothing of the PC,
-  so there is no permission to give; its card (in the Library and in
+  so there is no permission to give; its card (in Settings and in
   the Store, from the catalog) and its options window say "Has 6
   buttons you set to open things".
-- **In pictures** (the Library, the Store, `--render`) the buttons are
+- **In pictures** (Settings, the Store, `--render`) the buttons are
   made-up ones: Notes, Files, Music, Web, Mail, Photos, with icons WinEx
   draws, and the last left empty where there are three or more.
 - `winex --launch <widget>` lists a widget's buttons. No command sets
@@ -699,8 +699,8 @@ A colour option left on `accent` or `highlight` keeps following the
 user's colours. Text lines can use options too: see the `colour` part of
 [Text on widgets](#text-on-widgets).
 
-The window opens from the gear button on the module's card in the
-Library, and from Ctrl+click on a widget that says `click=options`. Changes
+The window opens from the gear button on the module's card in
+Settings, and from Ctrl+click on a widget that says `click=options`. Changes
 are saved as they are made, in `%APPDATA%\WinEx\module-options.txt` (one
 `id.key=value` per line), and the desktop follows at once without
 rebuilding the shader. "Back to defaults" forgets the module's choices.
@@ -860,13 +860,13 @@ something it does not. The time and the date (`clock`, `date`, `time`,
   that was declared or looked up, and warns about anything its shader or
   text names that its `reads=` line leaves out, going by the same parts
   of `stats`.
-- **The user sees it.** A module's card in the Library and in the Store
+- **The user sees it.** A module's card in Settings and in the Store
   says `Reads: processor, memory`, and so does its options window. A
   collection's catalog carries it, so it is known before the module is
   got.
 - **WinEx's own.** The effects around windows (the glow, the trails, the
   highlight of the active window) are WinEx's, not a module's: for them
-  WinEx follows where windows are while their strength, in Personalize,
+  WinEx follows where windows are while their strength, in Settings,
   is above nothing. Likewise it asks where the mouse is while you move a
   widget.
 
@@ -1111,7 +1111,7 @@ reads=audio
 ```
 
 **The user is asked first.** When such a module is put on the desktop,
-the Library asks whether it may read the sound, and keeps the answer
+WinEx asks whether it may read the sound, and keeps the answer
 either way. Until the answer is yes, and whenever it is no, the module
 is on the desktop all the same and everything below is 0: draw something
 that looks right in silence. The answer is for the module (every widget
@@ -1146,7 +1146,7 @@ every module and give 0 to one that does not.
 - **New about sixty times a second** while sound plays.
 - **Not in text.** There is no `{...}` for the sound in a `text=` line:
   text is written once a second, which is no use for sound.
-- **Pictures show made-up levels.** The module's card in the Library and
+- **Pictures show made-up levels.** The module's card in Settings and
   the Store, and `winex --render`, draw it with a made-up spectrum that
   moves with `time`; nothing is listened to for a picture.
 
@@ -1336,7 +1336,7 @@ that the button is there only when a click on it would do something, and
 draw it faint by `sys_next.w` when it is not. (`hit_<key>` stays 0 on a
 region that is not there.) Draw play or pause by `media_playing`.
 
-**In previews** (`--render`, the Library, the Store's pictures) nothing
+**In previews** (`--render`, Settings, the Store's pictures) nothing
 is read: each reading shows its sample, the bar stands at 38% (a
 position's share is 38% whatever its sample: pick samples that agree,
 like `83` of `217`), `media_playing` and `media_on` are 1, and the
@@ -1530,7 +1530,7 @@ bottom middle grows to both sides; a side dock against the right edge
 grows away from it. (The anchor is the manifest's until the user drags
 the widget, and then the part of the screen it was left in.)
 
-In pictures (the Library, the Store) a widget has the size its options
+In pictures (Settings, the Store) a widget has the size its options
 give it as they come, with made-up buttons. WinEx 0.5.0 and earlier
 refuse a module with `format=24` as made for a newer WinEx.
 
@@ -1600,7 +1600,7 @@ Installing checks everything before writing anything, writes to a
 temporary folder and moves it into place in one step.
 
 A module installed this way is a **local** one, whoever its manifest says
-made it: it is marked **Local** in the Library, and no collection will
+made it: it is marked **Local** on its card, and no collection will
 replace it afterwards. Installing over a module that is already there
 takes `--replace`, as before; if the one replaced came from somewhere
 else (a collection), the new module starts with nothing that was kept
@@ -1614,7 +1614,7 @@ the devices trusted for it.
 | `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
 | `winex --fetch [address\|folder]` | Gets the modules that are missing from the three official collections (widgets, wallpapers, lockscreens), or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
 | `winex --index <folder>` | Writes the `index.txt` and `catalog.txt` of a collection from the modules in it, and draws the previews that are missing. |
-| `winex --library` | Opens the Library. |
+| `winex --library` | Opens Settings on the Widgets page. |
 | `winex --new-module <background\|widget\|lockscreen> <id>` | Creates a working module to edit. |
 | `winex --install <folder\|file.winex> [--replace]` | Installs a module. |
 | `winex --pack <id\|folder> [out.winex]` | Packs a module into one file. |
@@ -1630,7 +1630,7 @@ the devices trusted for it.
 | `winex --media now` | Lists everything Windows says of every app that has something to play: title, subtitle, artist, album artist, album, kind, status, timeline, which buttons it takes, and which one is current. It only looks. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
-To remove a module, use the bin on its card in the Library's Store (it
+To remove a module, use the bin on its card in the Store (it
 asks first: its options, its online approval, whether it may read the
 sound and the devices it trusted are cleared with it), or switch it off and delete its folder.
 
@@ -1661,7 +1661,7 @@ checkout of the repository), or `none`.
 
 ### Looking through a collection: the Store
 
-The Library's **Store** tab shows what the collections hold before any of
+The **Store** page of Settings shows what the collections hold before any of
 it is installed: for each module its picture, name, version, author and
 description, from the collection's [catalog](#the-catalog-and-the-previews).
 Only that is fetched; a module's own files are not, and no shader of it
@@ -1677,25 +1677,27 @@ runs, until you get it.
   greater than the installed one, number by number (`1.12` over `1.4`).
   WinEx looks for that once a day in the collections you have (setting
   `store_check`, on by default; the switch is in the Store's footer) and
-  says how many there are on the Store tab and in the tray menu. Nothing
+  says how many there are on the Store page and in the tray menu. Nothing
   is installed by it.
 - The cards come in three groups, each by name from A to Z: first
   what has a newer version waiting, then what is not installed, then
-  what is. A module you get or update keeps its place while you look,
+  what is. A box in the row sorts them by name from Z to A instead, or by
+  when they were last updated, newest or oldest first (setting
+  `store_sort`: `name`, `name_desc`, `newest` or `oldest`); by date, only
+  what has a newer version waiting is kept apart, at the top. A module you get or update keeps its place while you look,
   and is in its new group the next time the list is made (a search, a
   choice in a box, coming back to the Store).
-- One row under the tabs narrows the list: a box for the kind
+- One row at the top narrows the list: a box for the kind
   (**Widgets**, **Backgrounds**, **Lockscreens** or **Everything**), a box
   for the category (each with how many modules it has), a box for what to
-  show, and the search. The Store shows one kind at a time, as the Library's
-  own tabs do: come to from the Backgrounds, Widgets or Lockscreens tab it
-  shows that kind, and opened by itself the kind last chosen in the box
-  (setting `store_kind`: `widgets`, `backgrounds` or `all`; widgets at
+  show, and the search. The Store shows one kind at a time, as the
+  other pages do. It opens on the kind last chosen in the box
+  (setting `store_kind`: `widgets`, `backgrounds`, `lockscreens` or `all`; widgets at
   first). The categories, the counts, the search and what is newer are
-  all of the kind that shows; newer versions waiting in the other kind
+  all of the kind that shows; newer versions waiting in the other kinds
   are said on the closed box (`All · 1 update · 2 in Backgrounds`), and
-  the tab counts them all. **Get the whole Store** in the footer gets
-  both kinds, whichever shows. A box opens on a list; click a line, or use the arrows and
+  the Store page's badge counts them all. **Get the whole Store** in the
+  footer gets every kind, whichever shows. A box opens on a list; click a line, or use the arrows and
   Enter; Esc closes it.
 - What to show is **All**, **Not installed** or **Updates**. Not
   installed leaves out what you have already, so that only what you
@@ -1703,8 +1705,8 @@ runs, until you get it.
   shows, and a module you get leaves the list once it is installed. It
   is kept as the setting `store_hide_installed` (off by default).
   Updates lists only what has a newer version; how many there are is
-  said on the closed box and on the Store's tab.
-- Each time you come to the Store (the Library opened on it, or its tab
+  said on the closed box and beside Store in the list of pages.
+- Each time you come to the Store (Settings opened on it, or its page
   chosen) the collections are read again in the background, though not
   sooner than 45 seconds after the last time. The list you had stays
   until the answer is there and then changes in place, where you were:
@@ -1722,21 +1724,21 @@ runs, until you get it.
   long to show. A module is never installed from such leftovers: see
   [Old and mixed files](#old-and-mixed-files). Its button then says
   **Not yet** for five minutes, and the status bar what stays as it is.
-- The same is said where you look at what you have: on the Backgrounds
-  and Widgets tabs a module with a newer version shows `1.3 → 1.4` and
-  an **Update** button, and the tab counts them. The newer version is
+- The same is said where you look at what you have: on the Background,
+  Widgets and Lock screen pages a module with a newer version shows `1.3 → 1.4` and
+  an **Update** button, and the list of pages counts them. The newer version is
   always the one of the collection the module came from: a module from a
   collection you added is never offered the official one's, and one
-  installed by hand is offered none. These tabs ask the collections
+  installed by hand is offered none. These pages ask the collections
   nothing per card; they go by what was last read of them (by the daily
-  look, or when the Library opened, which reads them in the background
+  look, or when Settings opened, which reads them in the background
   unless `store_check` is off).
 - Removing a module takes it off the desktop, deletes its folder and
   clears what was kept for it: its options, whether it may go online,
   and the devices it trusted. What it shared with a suite stays for the
   suite's other modules.
 
-**The Store is the two official collections**, at their own addresses,
+**The Store is the three official collections**, at their own addresses,
 and nothing else. Any other collection is added with **Add a
 collection** (an `https://` address or a folder; the setting is
 `collections`, entries parted by `|`) and is looked through as itself:
@@ -1744,13 +1746,13 @@ its own entry beside the official one (a third box in the Store's row,
 **Official** and each added one, there only once there is something to
 choose between), marked **unofficial**, every card marked
 **Not official**. That goes for a folder on your own computer too, and
-for `widgets_source` or `wallpapers_source` pointed anywhere but the
+for `widgets_source`, `wallpapers_source` or `lockscreens_source` pointed anywhere but the
 official address: to try out a checkout of a collection, add its folder.
 A collection without a catalog can still be looked through, by id,
 version and author, without pictures.
 
 ```powershell
-winex --fetch                              # from both collections
+winex --fetch                              # from all three collections
 winex --fetch D:\work\widgets              # from one, named on the spot
 winex --set widgets_source D:\work\widgets # work from your own checkout
 ```
@@ -1761,8 +1763,8 @@ one is another than the installed one, and not an older one (an index
 that lists an older version is most likely an old index: to take a
 version back, publish the earlier files under a higher number). A module that was installed from
 anywhere else is left alone, whatever its `author`. Nothing is fetched
-until you ask: with the command, with **Get modules** in the Library, or
-one module at a time in its Store.
+until you ask: with the command, with **Get modules** in Settings, or
+one module at a time in the Store.
 
 What is fetched is checked exactly as a package is before it is
 installed, and holds the same: text and pictures, no program code.
@@ -1823,9 +1825,9 @@ clock: skipped, it is installed from the official widgets collection
 ```
 
 - A skipped module is left exactly as it is and is named with the reason,
-  on the command line and in the Library's footer. Skipping is not a
+  on the command line and in the footer of the page. Skipping is not a
   failure: the rest of the collection is installed.
-- The **official collections** are the two addresses WinEx is built with.
+- The **official collections** are the three addresses WinEx is built with.
   Naming one of those addresses is fetching the official collection.
   Anything else is another collection, including a collection a setting
   points at: a fork, another branch, or a checkout of an official one in a
@@ -1835,8 +1837,8 @@ clock: skipped, it is installed from the official widgets collection
   came from another collection or was installed by hand, even under an id
   of their own. To get the official one, remove the module's folder and
   fetch again.
-- The two official collections are two sources as well: neither replaces
-  a module of the other.
+- The three official collections are three sources as well: none replaces
+  a module of another.
 - An id that passes to another source starts with nothing. If a module's
   folder was removed and a different source then installs a module under
   the same id, what was kept for that id (its options, its online
@@ -1932,8 +1934,8 @@ is passed over, and `--index` says so.
 a module as it comes: with the options at their defaults, WinEx's own
 colours, and, for a module that reads from the internet, the `sample=`
 values of its manifest. Nothing is fetched, and nothing of the computer
-it runs on shows. For the two official collections that comes to about
-190 KB and 100 KB, catalog and all.
+it runs on shows. For the largest official collection that comes to about
+550 KB, catalog and all.
 
 You can make a picture yourself instead: put your own `<id>.jpg` in
 `previews`. `--index` never draws over it. It tells its own pictures
@@ -1992,13 +1994,13 @@ before they are sent. A fetch whose slots are not all known yet waits; one
 that needs an option the user has left empty reports "Needs setting up".
 
 **What the user sees.** A module that names sites has a globe on its card
-in the Library (Widgets). Switching the widget on, or clicking the globe,
+in Settings. Switching the module on, or clicking the globe,
 asks "Let *name* go online?" and lists each site, how often it is asked and
 which options are sent to it. Nothing is asked of any site before the
 answer is Allow. "Don't allow" is remembered too, so the question is not
 repeated. Clicking the lit globe takes the permission back and forgets
-what was read. The **Online access** button under the Widgets tab lists
-every widget that names sites as allowed, denied or not asked, and each
+what was read. The **Online access** button on the Widgets page lists
+every module that names sites as allowed, denied or not asked, and each
 answer can be switched or removed there. `winex --online` lists
 the modules that go online; `winex --online allow|revoke|fetch <id>` does
 the same from a command line. A module that is not from the official
@@ -2107,7 +2109,7 @@ value=up,devs,data,count:state=ONLINE,11
 decoded in memory, scaled to at most 1600 pixels on its longer side, and
 never written to disk; it is dropped as soon as a fetch fails or the
 module is no longer allowed, so an old picture never passes for a current
-one. In previews (`--render`, the Library, and the pictures `--index`
+one. In previews (`--render`, Settings, and the pictures `--index`
 draws for the Store) a module's own `picture=` file stands in for it:
 `net_picture` is 1 and text lines that ask `?net:picture` show, as with
 a fetched one. On the desktop the stand-in is never shown as if it were
@@ -2213,7 +2215,7 @@ list=camera,cams,$,name
   set up by itself keeps its approval: it only brings its own values.
 - **A suite is one per source.** Modules share a suite only with modules
   that were installed from the same source (see
-  [Where modules live](#where-modules-live)). The two official collections
+  [Where modules live](#where-modules-live)). The three official collections
   count as one source here, and modules from before sources were kept go
   with them. A module from another collection, or a local one, that names
   the suite of an official module gets a suite of that name of its own
@@ -2236,7 +2238,7 @@ list=camera,cams,$,name
 ## Several of one widget
 
 A widget can be on the desktop up to six times: the `+` on its card in
-the Library adds another. Each one has its own place, size and options
+Settings adds another. Each one has its own place, size and options
 (the second UniFi Live can show another camera) and reads for itself;
 what was allowed, what a suite shares and which devices are trusted
 belong to the module and hold for all of them. In settings the further
@@ -2380,7 +2382,7 @@ alert=busy,option:tint,once,opt:watch=1&net:load>0.9
   what the alert is known by (the log says `alert: unifi-sensor leak began`).
 - **level**: how serious it is: `info`, `warning` (what it is when left
   out) or `urgent`. This is all a module says about what its alert does.
-  What a level looks and sounds like is the user's: in Personalize, under
+  What a level looks and sounds like is the user's: in Settings, under
   Alerts, each level has its pulse strength, its sound (one of WinEx's
   own, or a file the user chose), its loudness and how often it repeats.
   A module cannot name a sound, set a volume or ask to be repeated more
