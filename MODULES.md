@@ -1,7 +1,8 @@
 # WinEx modules
 
-A module adds a **background** (an animated wallpaper) or a **widget** (a
-small live panel on the desktop) to WinEx without rebuilding the program.
+A module adds a **background** (an animated wallpaper), a **widget** (a
+small live panel on the desktop), or a **lock screen** (an animated full-screen
+idle curtain or closing door) to WinEx without rebuilding the program.
 
 A module is a folder of plain files: a short manifest, one shader file and
 optionally a picture. It contains no program code. The shader runs on the
@@ -21,6 +22,7 @@ which never leave the machine (see
 - [The manifest: module.txt](#the-manifest-moduletxt)
 - [Writing a background](#writing-a-background)
 - [Writing a widget](#writing-a-widget)
+- [Writing a lock screen](#writing-a-lock-screen)
 - [Text on widgets](#text-on-widgets)
 - [Clicks](#clicks)
 - [Options the user can change](#options-the-user-can-change)
@@ -87,7 +89,9 @@ or off, and right-click a module to open its folder.
 
 The folder name is the module's **id**: 1 to 40 characters from `a-z`,
 `0-9`, `-` and `_`. It cannot be the name of a built-in background
-(`ember`, `aurora`, `tide`, `nebula`, `grid`, `image`) or one of `same`,
+(`winex`, `image`), a retired built-in background (`ember`, `aurora`,
+`tide`, `nebula`, `grid` — kept reserved for compatibility with older
+WinEx versions), or one of `same`,
 `windows`, `none`.
 
 No module is part of the program. The ones that go with it are kept in
@@ -132,7 +136,7 @@ One `key=value` per line. Lines starting with `#` are comments.
 
 | Key | For | Meaning |
 | --- | --- | --- |
-| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `25` for one with a `cores` line; `26` for one with a line of text that scrolls; `27` for one with a `history` line, a region that changes an option (`option:...`), a `quiet` option, `volume` in its `reads` line, a `zone` or `until` line, or a `zone` or `date` option; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
+| `format` | both | Manifest format: `1`; `2` for a module that uses `text`, `font` or `click`; `3` for one that uses `option`; `4` for one that uses `site`, `fetch`, `value`, `map`, `desktop` or a `text` option; `5` for one that uses `header`, a `device` or `secret` option, a `{device:key}` address or a `count` value; `6` for one that uses `image`, `pick` or `stream`; `7` for one that uses `signin`, `words` or a `time` value; `8` for one that plays a `stream`; `9` for one that uses `suite`, `shared` or `list`; `13` for one whose `alert` names a level; `14` for one with `{net:key?}` in an address; `15` for one with a `wake` line; `16` for one with a `spread` condition; `17` for one with a `marks` line; `18` for one with a `reading` line, a `list=key,sys:...` line, or `drives`, `network`, `disk` or `gpu` in its `reads` line; `19` for one with `audio` in its `reads` line; `20` for one with a `region` line; `21` for one with `media` in its `reads` line; `22` for one with a width on a `text` line; `23` for one with a `launch` line; `24` for one whose size follows its options (`size=...?...`, `scale`) or whose conditions compare (`?count>=6`); `25` for one with a `cores` line; `26` for one with a line of text that scrolls; `27` for one with a `history` line, a region that changes an option (`option:...`), a `quiet` option, `volume` in its `reads` line, a `zone` or `until` line, or a `zone` or `date` option; `28` for a background with `text=` or online access, or any module using `%` coordinates in `text=` (`50%,42%`, `:80%`); `29` for a `body=` JSON-query POST payload on `fetch=` (with `{now}`, `{ago:...}` and `X-CSRF-Token` forwarding), `!=` / word comparisons in `alert=`, and reserved `value=status`; `30` for rolling `history=net:<key>,<seconds>` graphs of online numeric values; `12` for one that uses `alert`; `11` for one that uses a scaled number (`number:1*1.8+32`) or alternative paths (`a|b`); `10` for one that uses `clip`, `where`, a path that chooses (`field=value`), or `?net:key`. A module with a higher number than the program knows is refused as "made for a newer WinEx". |
 | `kind` | both | **Required.** `background` or `widget`. |
 | `name` | both | Name shown in menus. Defaults to the id. |
 | `author`, `version`, `description` | both | Shown by `winex --modules`. |
@@ -144,12 +148,12 @@ One `key=value` per line. Lines starting with `#` are comments.
 | `scale` | widget | The option that makes the whole widget larger or smaller: `scale=icons,0.8,1,1.25`. See [A size that follows the options](#a-size-that-follows-the-options). |
 | `anchor` | widget | Where it sits until the user moves it: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Defaults to `top-right`. |
 | `offset` | widget | Distance from the anchored edges, `X,Y`. Defaults to `32,32`. |
-| `text` | widget | A line of text drawn over the shader; up to 16. See [Text on widgets](#text-on-widgets). |
-| `font` | widget | The font family for the widget's text. Defaults to `Segoe UI Variable Display`. |
+| `text` | both | A line of text drawn over the shader; up to 24. Backgrounds need `format=28`. See [Text on widgets](#text-on-widgets). |
+| `font` | both | The font family for the module's text. Defaults to `Segoe UI Variable Display`. |
 | `click` | widget | What Ctrl+click on the widget does. See [Clicks](#clicks). |
 | `region` | widget | A place on the widget that acts on a plain click: a button. Up to 16. See [Regions](#regions-buttons-on-a-widget). |
 | `option` | both | Something the user can change; up to 16. See [Options the user can change](#options-the-user-can-change). |
-| `site`, `fetch`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | widget | What the module reads from the internet once the user allows it. See [Online data](#online-data). |
+| `site`, `fetch`, `body`, `value`, `map`, `header`, `image`, `pick`, `stream`, `signin`, `words` | both | What the module reads from the internet once the user allows it. Backgrounds need `format=28`; `body=` needs `format=29`. See [Online data](#online-data). |
 | `reads` | both | What the module reads of the machine it is on: `reads=cpu,memory`. Nothing is gathered that no module on the desktop reads. See [What a module reads of the machine](#what-a-module-reads-of-the-machine). |
 | `reading` | both | One reading of the machine by name, such as the room on a drive: `reading=free,drive.free,{opt:disk},412`; up to 24. See [Readings by name](#readings-by-name). |
 | `desktop` | widget | `on` if the shader also draws across the whole desktop. See [A layer across the desktop](#a-layer-across-the-desktop). |
@@ -221,6 +225,50 @@ float4 widget(float2 uv, float2 px)
   that is not square, work in `px / resolution.y` (or `.x`) as the clock
   and meters examples do.
 
+## Writing a lock screen
+
+A lock screen module (`format=32`, `kind=lockscreen`) draws a full-screen
+idle curtain or locking door above all windows when the machine is idle or
+the user clicks **Lock screen** / **Preview**.
+
+Its shader defines:
+
+```hlsl
+float4 lockscreen(float2 uv, float2 px)
+```
+
+returning **straight RGBA** (`rgb` colour, `a` coverage `0..1`). WinEx's
+epilogue premultiplies the output and composites text over the closed
+doors once they seal (`smoothstep(0.66, 0.98, wx_curtain_progress) *
+smoothstep(0.75, 0.98, a)`). Leave a calm, dark region slightly below the
+focal centre (`p.y` around `0.02..0.28`, `abs(p.x) < 0.25`) so the clock
+and date read clearly.
+
+### Curtain inputs and coordinate frame
+
+| Input / Helper | Meaning |
+| --- | --- |
+| `wx_curtain_progress` | `0.0` when fully open, `1.0` when sealed shut. |
+| `wx_curtain_seal` | `0.0..1.0` luminous flash peaking as the curtain seals. |
+| `wx_curtain_single` | `1.0` for unified single-anchor display (`auto`, `left`, `center`, `right`), `0.0` for per-monitor repeat (`each`). |
+| `wx_curtain_locking` | `1.0` when sealing to call `LockWorkStation`, `0.0` for ambient idle or preview. |
+| `wx_curtain_frame(px, p, aa, span_L, span_R)` | Maps `px` into the chosen focal coordinate frame (origin at the seam/anchor centre, units of monitor height) and outputs `aa` (pixel size) and horizontal distances `span_L`, `span_R` to the left and right edges. Always use this so every lock screen automatically honours the user's multi-monitor placement setting. |
+
+### Text and manifest rules
+
+- If a lock screen omits `text=` lines, WinEx draws its built-in 12/24-hour
+  clock, date, and subtle wake/sealing prompt centered on the focal anchor
+  (or repeated per monitor in `each` mode), honouring the user's `12h`/`24h`
+  preference.
+- Custom `option=`, `picture=`, `text=`, `font=`, and local reads
+  (`reads=cpu,memory,battery,audio,pointer`) are allowed.
+- Lock screens **cannot** go online (`site=`, `fetch=`, etc.), use `alert=`,
+  `region=`, `launch=`, `desktop=`, `scale=`, conditional `size=`, or
+  `reads=windows` (monitor rectangles occupy `windows[]` in lockscreen
+  shaders).
+- Create a starter with `winex --new-module lockscreen <id>` and render a
+  frame at any closing stage with `winex --render <id|folder> out.bmp 1280 720 4 progress=0.65`.
+
 ## Text on widgets
 
 A shader draws shapes. Words and numbers are declared in the manifest and
@@ -232,7 +280,7 @@ text=x,y,size,align,weight,colour,template
 
 | Part | Meaning |
 | --- | --- |
-| `x`, `y` | Where the text goes, in the widget's own units (the ones `size` uses). `y` is the top of the line; `x` is its left edge, middle or right edge, according to `align`. |
+| `x`, `y` | Where the text goes, in the widget's own units (the ones `size` uses), or on a background in units of canvas height divided by 1080 (`height / 1080`). With `format=28`, `x`, `y` and `:width` may end in `%` for a share of the canvas width or height (`50%,42%`, `center:80%:scroll`). `y` is the top of the line; `x` is its left edge, middle or right edge, according to `align`. |
 | `size` | The font size, in the same units. |
 | `align` | `left`, `center` or `right`. With `:width` after it the line is held to that width: `left:390`. See [A width for a line](#a-width-for-a-line). |
 | `weight` | `light`, `regular`, `semibold` or `bold`. |
@@ -254,6 +302,7 @@ Placeholders in the template are replaced as the readings change:
 | `{battery}` | Battery charge `0` to `100`, or `--` without a battery. Needs `reads=battery`. |
 | `{opt:key}` | What the module's option `key` is set to. |
 | `{net:key}` `{net:status}` | What the module read online. See [Online data](#online-data). |
+| `{version}` | The running WinEx version (for example `0.8.4`). |
 
 Anything else in braces is shown as written. Names are in English. The
 `date` example is a widget whose shader draws only the card behind three
@@ -995,6 +1044,10 @@ history=up,120
 ```
 
 `history=key,seconds` or `history=key,seconds,sample`:
+With `format=30`, `key` may also be `net:<value>` for a numeric online
+value (`history=net:rx,180`, defining `past_rx` in the shader): it is
+recorded whenever its fetch refreshes (with gap/hold windows scaled to
+the fetch interval and gaps recorded whenever the module is not live).
 
 | Part | Meaning |
 | --- | --- |
@@ -1559,17 +1612,17 @@ the devices trusted for it.
 | Command | Does |
 | --- | --- |
 | `winex --modules` | Lists installed modules, their state and folders, where each was installed from, and what is wrong with broken ones. |
-| `winex --fetch [address\|folder]` | Gets the modules that are missing from the two collections, or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
+| `winex --fetch [address\|folder]` | Gets the modules that are missing from the three official collections (widgets, wallpapers, lockscreens), or from one named, and updates the ones that came from that same collection. One whose files are not all [the ones listed](#old-and-mixed-files) yet is left as it is and said to be not ready. A module that came from anywhere else is left as it is and listed as skipped, with why. The Library offers the same as a button. |
 | `winex --index <folder>` | Writes the `index.txt` and `catalog.txt` of a collection from the modules in it, and draws the previews that are missing. |
 | `winex --library` | Opens the Library. |
-| `winex --new-module <background\|widget> <id>` | Creates a working module to edit. |
+| `winex --new-module <background\|widget\|lockscreen> <id>` | Creates a working module to edit. |
 | `winex --install <folder\|file.winex> [--replace]` | Installs a module. |
 | `winex --pack <id\|folder> [out.winex]` | Packs a module into one file. |
 | `winex --widget <id> on\|off` | Shows or hides a widget. |
 | `winex --widget <id> place <anchor> [x y] [scale] [monitor]` | Moves a widget. |
 | `winex --effect <id>` | Uses a background module (or a built-in background). |
 | `winex --set effect_2 <id>` | Uses it on the second monitor only. |
-| `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. With `scroll=6.5`, text that scrolls is as it is after so many seconds; with `history=started` or `history=slept`, graphs are as after a start or a sleep; with `until=-3d` or `until=none`, countdowns are as three days after the date, or with none set. |
+| `winex --render <id\|folder> <out.bmp> [width height seconds]` | Draws one frame to a file. A module can be named by its folder, without installing it. What it reads online is shown by its samples. With `scroll=6.5`, text that scrolls is as it is after so many seconds; with `history=started` or `history=slept`, graphs are as after a start or a sleep; with `until=-3d` or `until=none`, countdowns are as three days after the date, or with none set; with `progress=0.65`, a lock screen is drawn mid-close. |
 | `winex --online [allow\|revoke\|fetch <id>]` | Lists the modules that go online, or allows one, takes that back, or asks its sites now. |
 | `winex --sound [allow\|refuse\|forget <id>]` | Lists the modules that read how loud the sound is and whether each may, or gives or forgets the answer for one. |
 | `winex --media [allow\|refuse\|forget <id>]` | The same for the modules that read what is playing. |
@@ -1601,9 +1654,10 @@ widgets\
     ...
 ```
 
-WinEx looks in two, named by the settings `widgets_source` and
-`wallpapers_source`. Each is an `https://` address the files sit under, a
-folder on this computer (a checkout of the repository), or `none`.
+WinEx looks in three official collections, named by the settings
+`widgets_source`, `wallpapers_source`, and `lockscreens_source`. Each is an
+`https://` address the files sit under, a folder on this computer (a
+checkout of the repository), or `none`.
 
 ### Looking through a collection: the Store
 
@@ -1631,11 +1685,11 @@ runs, until you get it.
   and is in its new group the next time the list is made (a search, a
   choice in a box, coming back to the Store).
 - One row under the tabs narrows the list: a box for the kind
-  (**Widgets**, **Backgrounds** or **Everything**), a box for the
-  category (each with how many modules it has), a box for what to show,
-  and the search. The Store shows one kind at a time, as the Library's
-  own tabs do: come to from the Backgrounds or the Widgets tab it shows
-  that kind, and opened by itself the kind last chosen in the box
+  (**Widgets**, **Backgrounds**, **Lockscreens** or **Everything**), a box
+  for the category (each with how many modules it has), a box for what to
+  show, and the search. The Store shows one kind at a time, as the Library's
+  own tabs do: come to from the Backgrounds, Widgets or Lockscreens tab it
+  shows that kind, and opened by itself the kind last chosen in the box
   (setting `store_kind`: `widgets`, `backgrounds` or `all`; widgets at
   first). The categories, the counts, the search and what is newer are
   all of the kind that shows; newer versions waiting in the other kind
@@ -1987,7 +2041,7 @@ before the values arrive.
 
 **What WinEx will and will not do for a module:**
 
-- HTTPS GET only, to the sites allowed, without following redirects.
+- HTTPS GET by default, or read-only JSON-query POST when a `fetch=` has a `body=fetch_name,<json>` line (`format=29`, up to 1000 characters; supports `{now}` and `{ago:<N><s|m|h|d>}` Unix-millisecond literals up to `365d`, plus JSON-escaped `{opt:key}` and `{net:key}`, never `{secret:...}`; forwards the sign-in `X-CSRF-Token` / `X-Updated-CSRF-Token` header on signed-in device POST queries). Without following redirects. `body=` changes re-prompt online approval. `value=status` is rejected, and `value=state` does not shadow the built-in `net_state` shader define.
 - No cookies and no sign-in. A header is sent only if the manifest
   declares it (see [Devices on your own network](#devices-on-your-own-network)).
 - A key or password never goes to a site. A `header` for a site cannot
@@ -2008,7 +2062,7 @@ before the values arrive.
   permissions in `%APPDATA%\WinEx\online.txt`.
 - Not checked: a public name that resolves to an address inside your own
   network. A site sees the computer's IP address, as with any request.
-- Backgrounds cannot go online yet; only widgets.
+- Backgrounds can also use `text=` and online access from `format=28` on, using the same approval prompt, globe button, Access tab, `winex --online` commands, and security rules as widgets. On backgrounds, text is drawn underneath window glow and alerts.
 
 The collection's `weather` widget is the worked example: two sites, a place
 looked up once a week, the weather twice an hour, a `map` from weather
@@ -2342,7 +2396,8 @@ alert=busy,option:tint,once,opt:watch=1&net:load>0.9
 - **condition**: terms joined by `&` (all of them), and such groups joined
   by `|` (any group). A term is `net:key` or `opt:key` (it has a value),
   the same after `!` (it has none), or two sides around `>=`, `<=`, `>`,
-  `<` or `=`, each side a name or a number. A comparison with a side that
+  `<`, `=` or `!=` (`format=29`), each side a name, a number, or (for `=`
+  and `!=`, case-insensitive) a plain word. A comparison with a side that
   is not known does not hold, so a mark that is not set never alerts.
 
 A module may declare up to 4 alerts; the first that holds is the one, and
