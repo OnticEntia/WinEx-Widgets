@@ -1662,15 +1662,16 @@ checkout of the repository), or `none`.
 
 ### Looking through a collection: the Store
 
-The **Store** page of Settings shows what the collections hold before any of
-it is installed: for each module its picture, name, version, author and
+The Background, Widgets and Lock screen pages of Settings each have a switch
+at the top, **Installed** and **Discover**. Discover is the Store for that
+page's kind of module: it shows what the collections hold before any of it
+is installed: for each module its picture, name, version, author and
 description, from the collection's [catalog](#the-catalog-and-the-previews).
 Only that is fetched; a module's own files are not, and no shader of it
 runs, until you get it.
 
 - **Get** installs one module, **Update** its newer version, the bin
-  removes it. **Get the whole Store** does what `winex --fetch` does, once
-  you have said yes to how many that is.
+  removes it.
 - Type to search (name, id, author, category, description; every word
   has to be found), or pick a category. Twenty-one cards show at first
   and more as you scroll, and only the pictures of the cards that show
@@ -1678,9 +1679,9 @@ runs, until you get it.
 - A module is offered as an **update** when the collection's version is
   greater than the installed one, number by number (`1.12` over `1.4`).
   WinEx looks for that once a day in the collections you have (setting
-  `store_check`, on by default; the switch is in the Store's footer) and
-  says how many there are on the Store page and in the tray menu. Nothing
-  is installed by it.
+  `store_check`, on by default; the switch is **Look for module updates
+  daily** on the System page) and says how many there are on each page and
+  in the tray menu. Nothing is installed by it.
 - The cards come in three groups, each by name from A to Z: first
   what has a newer version waiting, then what is not installed, then
   what is. A box in the row sorts them by name from Z to A instead, or by
@@ -1689,27 +1690,20 @@ runs, until you get it.
   what has a newer version waiting is kept apart, at the top. A module you get or update keeps its place while you look,
   and is in its new group the next time the list is made (a search, a
   choice in a box, coming back to the Store).
-- One row at the top narrows the list: a box for the kind
-  (**Widgets**, **Backgrounds**, **Lockscreens** or **Everything**), a box
-  for the category (each with how many modules it has), a box for what to
-  show, and the search. The Store shows one kind at a time, as the
-  other pages do. It opens on the kind last chosen in the box
-  (setting `store_kind`: `widgets`, `backgrounds`, `lockscreens` or `all`; widgets at
-  first). The categories, the counts, the search and what is newer are
-  all of the kind that shows; newer versions waiting in the other kinds
-  are said on the closed box (`All · 1 update · 2 in Backgrounds`), and
-  the Store page's badge counts them all. **Get the whole Store** in the
-  footer gets every kind, whichever shows. A box opens on a list; click a line, or use the arrows and
-  Enter; Esc closes it.
+- One row at the top narrows the list: a box for the category (each with
+  how many modules it has), a box for what to show, a box for the order,
+  and the search. The categories, the counts, the search and what is newer
+  are all of the page's own kind; newer versions waiting in another kind
+  are counted beside that kind's page in the list of pages. A box opens on
+  a list; click a line, or use the arrows and Enter; Esc closes it.
 - What to show is **All**, **Not installed** or **Updates**. Not
   installed leaves out what you have already, so that only what you
   could get is listed; a module with a newer version waiting still
   shows, and a module you get leaves the list once it is installed. It
   is kept as the setting `store_hide_installed` (off by default).
   Updates lists only what has a newer version; how many there are is
-  said on the closed box and beside Store in the list of pages.
-- Each time you come to the Store (Settings opened on it, or its page
-  chosen) the collections are read again in the background, though not
+  said on the closed box and on the switch (`Discover (2)`).
+- Each time you switch to Discover the collections are read again in the background, though not
   sooner than 45 seconds after the last time. The list you had stays
   until the answer is there and then changes in place, where you were:
   new modules appear, versions and Update buttons follow, withdrawn
@@ -1744,7 +1738,7 @@ runs, until you get it.
 and nothing else. Any other collection is added with **Add a
 collection** (an `https://` address or a folder; the setting is
 `collections`, entries parted by `|`) and is looked through as itself:
-its own entry beside the official one (a third box in the Store's row,
+its own entry beside the official one (another box in Discover's row,
 **Official** and each added one, there only once there is something to
 choose between), marked **unofficial**, every card marked
 **Not official**. That goes for a folder on your own computer too, and
@@ -1765,10 +1759,8 @@ one is another than the installed one, and not an older one (an index
 that lists an older version is most likely an old index: to take a
 version back, publish the earlier files under a higher number). A module that was installed from
 anywhere else is left alone, whatever its `author`. Nothing is fetched
-until you ask: with the command, with **Get the whole Store**, or
-one module at a time in the Store. **Get modules** on the other pages of
-Settings leads there, and **Remove unused** beside it takes off what is
-neither on the desktop, a background nor the chosen lock screen. (What
+until you ask: everything with the command, or one module at a time in
+Discover. **Remove unused** under **Installed** takes off what is neither on the desktop, a background nor the chosen lock screen. (What
 you made or installed by hand stays, since it could not be got again.)
 
 What is fetched is checked exactly as a package is before it is
