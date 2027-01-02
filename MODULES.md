@@ -1631,7 +1631,7 @@ the devices trusted for it.
 | `winex --media now` | Lists everything Windows says of every app that has something to play: title, subtitle, artist, album artist, album, kind, status, timeline, which buttons it takes, and which one is current. It only looks. |
 | `winex --online trust\|forget <id> <device>` | Trusts the certificate of the device a module's option points at, or forgets it. |
 
-To remove a module, use the bin on its card in the Store (it
+To remove a module, use the bin on its card under **Installed** (it
 asks first: its options, its online approval, whether it may read the
 sound and the devices it trusted are cleared with it), or switch it off and delete its folder.
 
@@ -1670,8 +1670,9 @@ description, from the collection's [catalog](#the-catalog-and-the-previews).
 Only that is fetched; a module's own files are not, and no shader of it
 runs, until you get it.
 
-- **Get** installs one module, **Update** its newer version, the bin
-  removes it.
+- **Get** installs one module, which then leaves Discover: what you have
+  is under **Installed**, and is updated and removed there. Discover
+  lists only what is not installed.
 - Type to search (name, id, author, category, description; every word
   has to be found), or pick a category. Twenty-one cards show at first
   and more as you scroll, and only the pictures of the cards that show
@@ -1682,32 +1683,18 @@ runs, until you get it.
   `store_check`, on by default; the switch is **Look for module updates
   daily** on the System page) and says how many there are on each page and
   in the tray menu. Nothing is installed by it.
-- The cards come in three groups, each by name from A to Z: first
-  what has a newer version waiting, then what is not installed, then
-  what is. A box in the row sorts them by name from Z to A instead, or by
-  when they were last updated, newest or oldest first (setting
-  `store_sort`: `name`, `name_desc`, `newest` or `oldest`); by date, only
-  what has a newer version waiting is kept apart, at the top. A module you get or update keeps its place while you look,
-  and is in its new group the next time the list is made (a search, a
-  choice in a box, coming back to the Store).
+- A box in the row sorts the cards: by when they were last updated,
+  newest or oldest first, or by name from A to Z or Z to A (setting
+  `store_sort`: `newest`, `oldest`, `name` or `name_desc`).
 - One row at the top narrows the list: a box for the category (each with
-  how many modules it has), a box for what to show, a box for the order,
-  and the search. The categories, the counts, the search and what is newer
-  are all of the page's own kind; newer versions waiting in another kind
-  are counted beside that kind's page in the list of pages. A box opens on
-  a list; click a line, or use the arrows and Enter; Esc closes it.
-- What to show is **All**, **Not installed** or **Updates**. Not
-  installed leaves out what you have already, so that only what you
-  could get is listed; a module with a newer version waiting still
-  shows, and a module you get leaves the list once it is installed. It
-  is kept as the setting `store_hide_installed` (off by default).
-  Updates lists only what has a newer version; how many there are is
-  said on the closed box and on the switch (`Discover (2)`).
+  how many modules it has), a box for the order, and the search. The
+  categories, the counts and the search are all of the page's own kind. A
+  box opens on a list; click a line, or use the arrows and Enter; Esc
+  closes it.
 - Each time you switch to Discover the collections are read again in the background, though not
   sooner than 45 seconds after the last time. The list you had stays
   until the answer is there and then changes in place, where you were:
-  new modules appear, versions and Update buttons follow, withdrawn
-  modules go. The status bar says `Looking for what is new…` and then
+  new modules appear, versions follow, withdrawn modules go. The status bar says `Looking for what is new…` and then
   what changed (`3 new in the Store.`), or nothing if nothing did. This
   happens with `store_check` off too: coming to the Store is asking.
   A collection read before is only asked whether its `index.txt` and
@@ -1720,16 +1707,18 @@ runs, until you get it.
   long to show. A module is never installed from such leftovers: see
   [Old and mixed files](#old-and-mixed-files). Its button then says
   **Not yet** for five minutes, and the status bar what stays as it is.
-- The same is said where you look at what you have: on the Background,
-  Widgets and Lock screen pages a module with a newer version shows `1.3 → 1.4` and
-  an **Update** button, and the list of pages counts them. The newer version is
+- What is newer is said where you look at what you have: under
+  **Installed** a module with a newer version shows `1.3 → 1.4` and an
+  **Update** button, a box there can show only those, and the list of
+  pages counts them. The newer version is
   always the one of the collection the module came from: a module from a
   collection you added is never offered the official one's, and one
   installed by hand is offered none. These pages ask the collections
   nothing per card; they go by what was last read of them (by the daily
   look, or when Settings opened, which reads them in the background
   unless `store_check` is off).
-- Removing a module takes it off the desktop, deletes its folder and
+- The bin on a card under **Installed** removes that module, once you have
+  said yes. (What is built in has none.) Removing a module takes it off the desktop, deletes its folder and
   clears what was kept for it: its options, whether it may go online,
   and the devices it trusted. What it shared with a suite stays for the
   suite's other modules.
